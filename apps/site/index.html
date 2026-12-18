@@ -1,0 +1,338 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bellotto · North Park</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px/1.5 system-ui,sans-serif;background:#f4f6fa;color:#192f4a}
+main{max-width:1650px;padding:2vw 3vw;margin:auto}header,nav,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+small,label,summary{display:block;color:#546781;font-weight:550;font-size:13px}
+header small{color:#2357cf;font-size:11px;letter-spacing:.18em}h1{font-size:clamp(24px,3vw,36px);margin:3px 0;letter-spacing:-.05em}
+button,select,input{font:inherit;color:#1c385b;border:1px solid #d5deeb;background:white;border-radius:8px;padding:9px;max-width:100%}
+button,select,summary{cursor:pointer}button:hover,select:hover{border-color:#2256d5}
+button[aria-pressed=true],#save{background:#2056d6;color:white;border-color:#2056d6}
+.grid{display:grid;grid-template-columns:255px minmax(0,1fr);gap:16px;margin:18px 0;align-items:start}
+aside,article,details{min-width:0;background:white;border:1px solid #dee5ec;border-radius:14px;padding:17px}
+article{position:sticky;top:10px}aside select{display:block;width:100%;margin:4px 0 11px}
+nav{justify-content:start}nav button{font-size:13px;padding:8px}
+#scene{max-height:70vh;overflow:auto;display:grid;align-items:center;min-height:290px;margin:12px 0}
+#scene svg{width:100%;height:auto;max-width:100%;display:block}
+#scene [tabindex]{cursor:pointer}#scene [tabindex]:hover{opacity:.82}
+#scene [tabindex]:focus-visible,#scene [aria-pressed=true]{outline:2px solid #ff971b}
+#scene.narrow svg{max-width:590px;margin:auto}
+footer{border-top:1px solid #edf0f4;padding-top:10px}#msg{overflow-wrap:anywhere;max-width:70%}
+textarea{width:100%;min-height:330px;font-family:monospace;padding:12px}
+#err{color:#aa2626}hr{border:none;border-top:1px solid #e3eaf3;margin:14px 0}
+@media(max-width:850px){.grid{grid-template-columns:1fr}article{grid-row:1;position:static;padding:9px}#scene{min-height:0;max-height:57vh}aside{display:grid;grid-template-columns:1fr 1fr;gap:8px}hr{display:none}label{min-width:0}button{font-size:12px}#msg{max-width:100%}}
+</style>
+<main><header><div><small>PRÜFWERK  /  BELLOTTO</small><h1 id="heading">North Park</h1></div>
+<div class="row"><button id="reset">Reset</button><button id="json">Save site</button><button id="save">Export SVG</button></div></header>
+<div class="grid"><aside>
+<label>Scene<select id="form"></select></label>
+<label>Selected building<select id="owner"></select></label>
+<label>Wing<select id="wing"></select></label>
+<label>Floor<select id="level"></select></label>
+<label>Roof geometry<select id="roof"></select></label>
+<label>Rotation<select id="rotation"></select></label>
+<label>Style<select id="style"></select></label><label>Rendering backend<select id="graphics"><option value="svg">Vector SVG</option><option value="auto">Auto preview</option><option value="gpu">GPU preview</option></select></label>
+<hr>
+<label><input id="overlay" type="checkbox" checked> Show overlays</label>
+<label>Grouping<select id="aggregation"></select></label>
+<label><input id="avoid" type="checkbox" checked> Separate overlapping markers</label>
+<label>Hidden objects<select id="visibility"></select></label>
+<label><input id="furniture" type="checkbox" checked> Show interiors</label>
+</aside><article>
+<nav id="tabs"></nav>
+<div id="scene"></div>
+<footer><small id="msg" aria-live="polite">Select a building to inspect a wing.</small><div class="row"><button id="minus" aria-label="Zoom out">−</button><button id="fit">Fit</button><button id="plus" aria-label="Zoom in">+</button></div></footer>
+<div id="actions" class="row"></div><p style="font-size:12px;color:#546781">Reference updates are presentation-only. Saved site JSON retains the source document; exported SVG includes the current presentation.</p><div class="row"><button id="pulse">Update reference values</button><button id="live">Start live updates</button><small id="renderStats" aria-live="off"></small></div>
+</article></div>
+<details><summary>Site document · edit or paste JSON</summary><p>Positions use metres. Applying a document replaces the current scene. Geometry edits remain local.</p>
+<textarea id="source" aria-label="Site JSON"></textarea><button id="apply">Apply document</button><p id="err" role="alert"></p></details>
+</main><script type="module">
+/*LIB*/
+const $ = (id) => document.getElementById(id)
+const { site, block, forms, styles, roofs, views, createScene, createViewer } = lib
+const menu = (key, values, id) => {
+  $(key).replaceChildren()
+  for (const [k, v] of values.map((x) =>
+    typeof x === 'string' ? [x, x[0].toUpperCase() + x.slice(1)] : x,
+  ))
+    $(key).add(new Option(v, k))
+  if (id !== undefined) $(key).value = id
+}
+let doc,
+  viewer,
+  scene,
+  displayedScene,
+  presentations,
+  view = 'site',
+  zoom = 1,
+  tick = 0,
+  timer = null
+const owner = () => doc.buildings.find((b) => b.id === $('owner').value)
+const wing = () => owner().wings.find((a) => a.id === $('wing').value)
+const wingId = () => owner().id + '/' + wing().id
+const host = $('scene')
+const msg = (s) => ($('msg').textContent = s)
+const viewLabels = [
+  'Site',
+  'Plan',
+  'Elevation',
+  'Section',
+  'Isometric',
+  'Floor',
+  'Exploded',
+  'Cutaway',
+  'Site layers',
+]
+views.forEach((v, i) => {
+  const b = document.createElement('button')
+  b.textContent = viewLabels[i]
+  b.dataset.view = v
+  b.onclick = () => {
+    view = v
+    zoom = 1
+    display()
+  }
+  $('tabs').append(b)
+})
+menu('form', [['demo', 'North Park · campus'], ...Object.keys(forms)])
+menu('style', styles)
+menu('rotation', ['0', '90', '180', '270'])
+menu('roof', roofs)
+menu('aggregation', [
+  'semantic',
+  'container',
+  'category',
+  'proximity',
+  'space',
+  'priority',
+  'individual',
+])
+menu('visibility', [
+  ['always', 'Show all'],
+  ['hide', 'Hide occluded'],
+  ['summarize', 'Group on roof'],
+])
+function display() {
+  const o = {
+    view,
+    wing: wingId(),
+    floor: $('level').value,
+    style: $('style').value,
+    zoom,
+    furnished: $('furniture').checked,
+    aggregate: $('aggregation').value,
+    collision: $('avoid').checked ? 'avoid' : 'fixed',
+    visibility: $('visibility').value,
+    overlays: $('overlay').checked ? presentations : [],
+  }
+  if (!viewer)
+    viewer = createViewer(host, scene, { ...o, acceleration: $('graphics').value || 'svg' })
+  else if (displayedScene !== scene) viewer.setScene(scene, o)
+  else viewer.update(o)
+  displayedScene = scene
+  renderStats()
+  host.className = view === 'exploded' ? 'narrow' : ''
+  host.scrollTop = 0
+  $('heading').textContent = doc.name
+  $('actions').replaceChildren()
+  for (const b of $('tabs').children) b.setAttribute('aria-pressed', b.dataset.view === view)
+  msg(owner().name + ' / ' + wing().id + ' · ' + Math.round(zoom * 100) + '%')
+}
+function rebuild() {
+  scene = createScene(doc)
+  presentations = structuredClone(doc.overlays)
+  tick = 0
+  $('source').value = JSON.stringify(doc, null, 2)
+  display()
+}
+function floors() {
+  $('roof').value = wing().roof
+  menu(
+    'level',
+    wing().model.floors.map((f) => [f.id, f.name]),
+  )
+}
+function wings(id) {
+  $('rotation').value = String(owner().rotation)
+  menu(
+    'wing',
+    owner().wings.map((w) => [w.id, w.id + ' · ' + w.width + ' × ' + w.depth + ' m']),
+    id,
+  )
+  floors()
+}
+function load(data) {
+  const candidate = createScene(data)
+  candidate.project()
+  doc = candidate.document()
+  menu(
+    'owner',
+    doc.buildings.map((b) => [b.id, b.name]),
+  )
+  wings()
+  zoom = 1
+  view = 'site'
+  rebuild()
+}
+function choose() {
+  const f = $('form').value
+  if (f === 'demo') return load(lib.demo())
+  const data = site(
+    [block('main', f, { name: f, type: f === 'hall' ? 'industrial' : 'residential' })],
+    f + ' · study',
+  )
+  data.attachments = [
+    { id: 'one', object: 'Point of interest', anchor: { element: 'main/w0/floor/f0/room/r0-0' } },
+  ]
+  data.overlays = [{ type: 'badge', attachment: 'one', text: '01' }]
+  load(data)
+}
+$('form').onchange = choose
+$('owner').onchange = () => {
+  wings()
+  display()
+}
+$('wing').onchange = () => {
+  floors()
+  display()
+}
+for (const id of ['level', 'style', 'aggregation', 'visibility', 'avoid', 'overlay', 'furniture'])
+  $(id).onchange = display
+$('rotation').onchange = () => {
+  owner().rotation = +$('rotation').value
+  rebuild()
+}
+$('roof').onchange = () => {
+  wing().roof = $('roof').value
+  rebuild()
+}
+$('reset').onclick = () => {
+  $('form').value = 'demo'
+  $('style').value = 'siteframe'
+  $('aggregation').value = 'semantic'
+  $('avoid').checked = true
+  $('visibility').value = 'always'
+  $('overlay').checked = $('furniture').checked = true
+  choose()
+}
+$('apply').onclick = () => {
+  try {
+    load(lib.parseInput($('source').value))
+    $('err').textContent = ''
+  } catch (e) {
+    $('err').textContent = e.message
+  }
+}
+function action(name, fn) {
+  const b = document.createElement('button')
+  b.textContent = name
+  b.onclick = fn
+  $('actions').append(b)
+}
+host.addEventListener('element.select', (e) => {
+  const id = e.detail.ids[0],
+    parts = id.split('/')
+  msg(e.detail.selection.join(' · ') || id)
+  $('actions').replaceChildren()
+  if (parts.length >= 2) {
+    $('owner').value = parts[0]
+    wings(parts[1])
+    if (parts[2] === 'floor') $('level').value = parts[3]
+    action('Open section', () => {
+      zoom = 1
+      view = 'section'
+      display()
+    })
+  }
+  action('Fit selection', () => viewer.fit(e.detail.selection))
+  action('Focus', () => {
+    if (viewer.focus(id, 2)) zoom = 2
+  })
+})
+host.addEventListener('attachment.select', (e) => {
+  $('actions').replaceChildren()
+  for (const id of e.detail.ids) {
+    const a = doc.attachments.find((t) => t.id === id)
+    action(a.object, () => {
+      msg(a.anchor.element)
+      viewer.reveal(id)
+      zoom = 2
+    })
+  }
+  msg(e.detail.ids.length + ' linked object(s)')
+})
+host.addEventListener('placement.propose', (e) => {
+  const { id, anchor } = e.detail
+  $('actions').replaceChildren()
+  msg('Proposed location · ' + anchor.element)
+  action('Apply move', () => {
+    doc = scene.move(id, anchor).document()
+    rebuild()
+  })
+  action('Cancel', display)
+})
+function renderStats() {
+  if (!viewer) return
+  const s = viewer.stats(),
+    p = scene.projectionStats(),
+    g = viewer.graphics()
+  $('renderStats').textContent =
+    `${p.builds} geometry builds · ${s.baseCommits} SVG base commits · ${s.overlayCommits} overlay commits · ${g.backend === 'webgl2' ? (g.display === 'raster' ? 'GPU preview' : 'SVG detail · GPU cached') : g.state === 'fallback' ? 'SVG fallback' : g.state === 'loading' ? 'Preparing preview' : 'SVG'}`
+  $('renderStats').title = g.reason ?? ''
+}
+function pulse() {
+  if (!viewer) return
+  tick++
+  presentations = presentations.map((o, i) =>
+    ['badge', 'marker', 'label', 'callout', 'icon'].includes(o.type)
+      ? {
+          ...o,
+          fill: tick % 3 === 0 ? '#b84732' : tick % 2 === 0 ? '#0e8069' : '#2359d1',
+          ...(['badge', 'label', 'callout'].includes(o.type)
+            ? { text: String((tick + i) % 100).padStart(2, '0') }
+            : {}),
+        }
+      : o,
+  )
+  viewer.updateOverlays($('overlay').checked ? presentations : [])
+  renderStats()
+}
+$('pulse').onclick = pulse
+$('live').onclick = () => {
+  if (timer !== null) {
+    clearInterval(timer)
+    timer = null
+    $('live').textContent = 'Start live updates'
+  } else {
+    timer = setInterval(pulse, 250)
+    $('live').textContent = 'Pause live updates'
+  }
+}
+$('graphics').onchange = () => {
+  viewer.setAcceleration($('graphics').value)
+  renderStats()
+}
+if (document.defaultView) setInterval(renderStats, 1000)
+function changeZoom(n) {
+  zoom = Math.min(6, Math.max(0.5, n))
+  viewer.update({ zoom })
+  msg(Math.round(zoom * 100) + '%')
+}
+$('plus').onclick = () => changeZoom(zoom * 1.25)
+$('minus').onclick = () => changeZoom(zoom / 1.25)
+$('fit').onclick = () => {
+  viewer.reset()
+  zoom = 1
+  msg('Fit to scene')
+}
+function download(text, ext, mime) {
+  const a = document.createElement('a')
+  a.href = URL.createObjectURL(new Blob([text], { type: mime }))
+  a.download = 'bellotto-' + view + '.' + ext
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000)
+}
+$('json').onclick = () => download(JSON.stringify(doc, null, 2), 'json', 'application/json')
+$('save').onclick = () => download(viewer.exportSVG(), 'svg', 'image/svg+xml')
+choose()
+</script></html>

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bellotto · Developer guide</title>
+<style>
+<!--STYLE--></style><!--PAGES_HEAD--></head>
+<body id="top"><header><strong>Prüfwerk</strong><nav aria-label="Main"><!--PAGES_HEADER--><a href="workbench.html">Studio</a><a href="styles.html">Atelier</a><a href="gallery.html">Gallery</a><a href="live-devices.html">Live devices</a></nav></header>
+<main><section class="hero"><div><div class="kicker">SVG architecture</div><h1>Bellotto</h1>
+<p class="lead">Draw a building, open an apartment and update its devices in place.</p>
+<a href="#start">Build from source</a> &nbsp; · &nbsp; <a href="#api">Explore the API</a></div>
+<figure><!--ART--><figcaption class="modes" aria-label="Drawing style"><!--MODES--></figcaption></figure></section>
+<div class="book"><aside aria-label="Guide"><a href="#start">Build from source</a><!--PAGES_NAV--><!--NAV--><a href="#api">API reference</a><a href="#license">License</a></aside>
+<article><section id="start"><div class="kicker">01 &nbsp; / &nbsp; Getting started</div><h2>Build from source</h2>
+<p>Use Node.js 24 and npm. From the Bellotto source checkout, install the development dependencies and run the build.</p>
+<pre>npm ci --ignore-scripts
+npm run build</pre>
+<p>The package exports ES modules from <code>src/</code>. The build regenerates the JSON Schema and example drawings and writes standalone apps to <code>dist/</code>.</p>
+<h3>Use Bellotto in a local project</h3>
+<p>Run this from your project directory with Node.js 22 or later. Replace <code>/path/to/bellotto</code> with the path to your checkout.</p>
+<pre>npm install "/path/to/bellotto"</pre>
+<h3>Render your first SVG</h3>
+<p>Save the example as <code>house.mjs</code>, run <code>node house.mjs</code> from your project directory, and open <code>house.svg</code>.</p>
+<pre><!--SAMPLE--></pre></section>
+<!--PAGES_CONTENT-->
+<!--GUIDE-->
+<!--REFERENCE-->
+<section id="license"><h2>Bellotto IBSA 1.1</h2>
+<p>This source-available license covers the library and the applications in this archive. Sections 2–5 distinguish distributing a drawing from providing the renderer. Section 12 covers commercial agreements.</p>
+<details id="terms"><summary>Read the full license</summary><pre><!--LICENSE--></pre></details>
+<p><a href="LICENSE" download>Save the license text</a></p></section>
+</article></div></main><footer>Bellotto · 0.1.0-beta.2<a href="#top">Back to top ↑</a></footer>
+<script>
+const $ = (id) => document.getElementById(id)
+for (const button of document.querySelectorAll('button[data-plate]'))
+  button.onclick = () => {
+    for (const b of document.querySelectorAll('button[data-plate]')) {
+      b.setAttribute('aria-pressed', String(b === button))
+      $(b.dataset.plate).hidden = b !== button
+    }
+  }
+</script></body></html>

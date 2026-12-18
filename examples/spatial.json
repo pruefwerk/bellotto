@@ -1,0 +1,3084 @@
+{
+  "version": 2,
+  "id": "site",
+  "name": "Birch House",
+  "buildings": [
+    {
+      "id": "birch",
+      "name": "Birch House",
+      "x": 10,
+      "y": 12,
+      "rotation": 0,
+      "wings": [
+        {
+          "id": "w0",
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "width": 20,
+          "depth": 12,
+          "pitch": 28,
+          "roof": "gabled",
+          "model": {
+            "version": 1,
+            "type": "residential",
+            "name": "Residential",
+            "roof": "pitched",
+            "basement": true,
+            "equipment": [
+              "solar",
+              "heatPump",
+              "ventilation",
+              "tanks"
+            ],
+            "floors": [
+              {
+                "id": "f0",
+                "name": "Garden level",
+                "rooms": [
+                  {
+                    "id": "slot0",
+                    "kind": "empty",
+                    "apartment": "a"
+                  }
+                ]
+              },
+              {
+                "id": "f1",
+                "name": "First floor",
+                "rooms": [
+                  {
+                    "id": "slot1",
+                    "kind": "empty",
+                    "apartment": "a"
+                  }
+                ]
+              },
+              {
+                "id": "f2",
+                "name": "Second floor",
+                "rooms": [
+                  {
+                    "id": "slot2",
+                    "kind": "empty",
+                    "apartment": "a"
+                  }
+                ]
+              }
+            ]
+          },
+          "cores": [
+            {
+              "kind": "stair",
+              "id": "s1",
+              "x": 16.55,
+              "y": 2,
+              "width": 2.9,
+              "depth": 4,
+              "from": -1,
+              "to": 2
+            },
+            {
+              "kind": "lift",
+              "id": "e1",
+              "x": 16.55,
+              "y": 7,
+              "width": 2.3,
+              "depth": 2.1,
+              "from": -1,
+              "to": 2
+            }
+          ],
+          "basements": [
+            2.6
+          ]
+        }
+      ]
+    }
+  ],
+  "features": [],
+  "attachments": [
+    {
+      "id": "L1",
+      "object": "Living room · 1",
+      "anchor": {
+        "element": "birch/w0/floor/f0/apartment/a/unit/l0-s0",
+        "mode": "named",
+        "name": "ceiling-center"
+      }
+    },
+    {
+      "id": "K1",
+      "object": "Kitchen · 1",
+      "anchor": {
+        "element": "birch/w0/floor/f0/apartment/a/unit/l0-s2",
+        "mode": "named",
+        "name": "ceiling-center"
+      }
+    },
+    {
+      "id": "B1",
+      "object": "Bathroom · 1",
+      "anchor": {
+        "element": "birch/w0/floor/f0/apartment/a/unit/l0-n3",
+        "mode": "named",
+        "name": "ceiling-center"
+      }
+    },
+    {
+      "id": "L2",
+      "object": "Living room · 2",
+      "anchor": {
+        "element": "birch/w0/floor/f1/apartment/a/unit/l0-s0",
+        "mode": "named",
+        "name": "ceiling-center"
+      }
+    },
+    {
+      "id": "K2",
+      "object": "Kitchen · 2",
+      "anchor": {
+        "element": "birch/w0/floor/f1/apartment/a/unit/l0-s2",
+        "mode": "named",
+        "name": "ceiling-center"
+      }
+    },
+    {
+      "id": "B2",
+      "object": "Bathroom · 2",
+      "anchor": {
+        "element": "birch/w0/floor/f1/apartment/a/unit/l0-n3",
+        "mode": "named",
+        "name": "ceiling-center"
+      }
+    },
+    {
+      "id": "L3",
+      "object": "Living room · 3",
+      "anchor": {
+        "element": "birch/w0/floor/f2/apartment/a/unit/l0-s0",
+        "mode": "named",
+        "name": "ceiling-center"
+      }
+    },
+    {
+      "id": "K3",
+      "object": "Kitchen · 3",
+      "anchor": {
+        "element": "birch/w0/floor/f2/apartment/a/unit/l0-s2",
+        "mode": "named",
+        "name": "ceiling-center"
+      }
+    },
+    {
+      "id": "B3",
+      "object": "Bathroom · 3",
+      "anchor": {
+        "element": "birch/w0/floor/f2/apartment/a/unit/l0-n3",
+        "mode": "named",
+        "name": "ceiling-center"
+      }
+    }
+  ],
+  "overlays": [
+    {
+      "type": "badge",
+      "attachment": "L1",
+      "text": "L1",
+      "fill": "#116359"
+    },
+    {
+      "type": "badge",
+      "attachment": "K1",
+      "text": "K1",
+      "fill": "#235bab"
+    },
+    {
+      "type": "badge",
+      "attachment": "B1",
+      "text": "B1",
+      "fill": "#80519c"
+    },
+    {
+      "type": "badge",
+      "attachment": "L2",
+      "text": "L2",
+      "fill": "#116359"
+    },
+    {
+      "type": "badge",
+      "attachment": "K2",
+      "text": "K2",
+      "fill": "#235bab"
+    },
+    {
+      "type": "badge",
+      "attachment": "B2",
+      "text": "B2",
+      "fill": "#80519c"
+    },
+    {
+      "type": "badge",
+      "attachment": "L3",
+      "text": "L3",
+      "fill": "#116359"
+    },
+    {
+      "type": "badge",
+      "attachment": "K3",
+      "text": "K3",
+      "fill": "#235bab"
+    },
+    {
+      "type": "badge",
+      "attachment": "B3",
+      "text": "B3",
+      "fill": "#80519c"
+    }
+  ],
+  "interiors": {
+    "birch/w0/floor/f0/apartment/a": {
+      "version": 3,
+      "id": "unit",
+      "name": "Apartment 1",
+      "source": "generated",
+      "levels": [
+        {
+          "id": "l0",
+          "name": "Main floor",
+          "z": 0,
+          "height": 3.1,
+          "spaces": [
+            {
+              "id": "l0-hall",
+              "kind": "corridor",
+              "polygon": [
+                [
+                  0,
+                  4.225
+                ],
+                [
+                  14,
+                  4.225
+                ],
+                [
+                  14,
+                  5.7749999999999995
+                ],
+                [
+                  0,
+                  5.7749999999999995
+                ]
+              ],
+              "items": [],
+              "omitted": []
+            },
+            {
+              "id": "l0-n0",
+              "kind": "bedroom",
+              "polygon": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  3.5,
+                  0
+                ],
+                [
+                  3.5,
+                  4.225
+                ],
+                [
+                  0,
+                  4.225
+                ]
+              ],
+              "items": [
+                {
+                  "kind": "bed",
+                  "id": "l0-n0-i0",
+                  "x": 0.875,
+                  "y": 1.1,
+                  "z": 0,
+                  "width": 1.55,
+                  "depth": 2,
+                  "height": 0.56,
+                  "rotation": 0
+                },
+                {
+                  "kind": "sideTable",
+                  "id": "l0-n0-i1",
+                  "x": 3.19,
+                  "y": 0.325,
+                  "z": 0,
+                  "width": 0.42,
+                  "depth": 0.45,
+                  "height": 0.5,
+                  "rotation": 0
+                },
+                {
+                  "kind": "wardrobe",
+                  "id": "l0-n0-i2",
+                  "x": 3.105,
+                  "y": 2.1125,
+                  "z": 0,
+                  "width": 1.6,
+                  "depth": 0.62,
+                  "height": 2.1,
+                  "rotation": 90
+                }
+              ],
+              "omitted": []
+            },
+            {
+              "id": "l0-n1",
+              "kind": "bedroom",
+              "polygon": [
+                [
+                  3.5,
+                  0
+                ],
+                [
+                  7,
+                  0
+                ],
+                [
+                  7,
+                  4.225
+                ],
+                [
+                  3.5,
+                  4.225
+                ]
+              ],
+              "items": [
+                {
+                  "kind": "bed",
+                  "id": "l0-n1-i0",
+                  "x": 4.375,
+                  "y": 1.1,
+                  "z": 0,
+                  "width": 1.55,
+                  "depth": 2,
+                  "height": 0.56,
+                  "rotation": 0
+                },
+                {
+                  "kind": "sideTable",
+                  "id": "l0-n1-i1",
+                  "x": 6.6899999999999995,
+                  "y": 0.325,
+                  "z": 0,
+                  "width": 0.42,
+                  "depth": 0.45,
+                  "height": 0.5,
+                  "rotation": 0
+                },
+                {
+                  "kind": "wardrobe",
+                  "id": "l0-n1-i2",
+                  "x": 6.605,
+                  "y": 2.1125,
+                  "z": 0,
+                  "width": 1.6,
+                  "depth": 0.62,
+                  "height": 2.1,
+                  "rotation": 90
+                }
+              ],
+              "omitted": []
+            },
+            {
+              "id": "l0-n2",
+              "kind": "nursery",
+              "polygon": [
+                [
+                  7,
+                  0
+                ],
+                [
+                  10.5,
+                  0
+                ],
+                [
+                  10.5,
+                  4.225
+                ],
+                [
+                  7,
+                  4.225
+                ]
+              ],
+              "items": [
+                {
+                  "kind": "cot",
+                  "id": "l0-n2-i0",
+                  "x": 7.46,
+                  "y": 0.725,
+                  "z": 0,
+                  "width": 0.72,
+                  "depth": 1.25,
+                  "height": 1,
+                  "rotation": 0
+                },
+                {
+                  "kind": "dresser",
+                  "id": "l0-n2-i1",
+                  "x": 9.85,
+                  "y": 0.35,
+                  "z": 0,
+                  "width": 1.1,
+                  "depth": 0.5,
+                  "height": 0.9,
+                  "rotation": 0
+                },
+                {
+                  "kind": "rug",
+                  "id": "l0-n2-i2",
+                  "x": 8.75,
+                  "y": 2.1125,
+                  "z": 0,
+                  "width": 1.6,
+                  "depth": 1.1,
+                  "height": 0.02,
+                  "rotation": 0
+                }
+              ],
+              "omitted": []
+            },
+            {
+              "id": "l0-n3",
+              "kind": "bathroom",
+              "polygon": [
+                [
+                  10.5,
+                  0
+                ],
+                [
+                  14,
+                  0
+                ],
+                [
+                  14,
+                  4.225
+                ],
+                [
+                  10.5,
+                  4.225
+                ]
+              ],
+              "items": [
+                {
+                  "kind": "bath",
+                  "id": "l0-n3-i0",
+                  "x": 11.45,
+                  "y": 0.48,
+                  "z": 0,
+                  "width": 1.7,
+                  "depth": 0.76,
+                  "height": 0.58,
+                  "rotation": 0
+                },
+                {
+                  "kind": "basin",
+                  "id": "l0-n3-i1",
+                  "x": 13.575,
+                  "y": 0.345,
+                  "z": 0,
+                  "width": 0.65,
+                  "depth": 0.49,
+                  "height": 0.87,
+                  "rotation": 0
+                },
+                {
+                  "kind": "toilet",
+                  "id": "l0-n3-i2",
+                  "x": 13.68,
+                  "y": 3.7649999999999997,
+                  "z": 0,
+                  "width": 0.44,
+                  "depth": 0.72,
+                  "height": 0.75,
+                  "rotation": 0
+                },
+                {
+                  "kind": "towelRail",
+                  "id": "l0-n3-i3",
+                  "x": 10.635,
+                  "y": 2.1125,
+                  "z": 0.52,
+                  "width": 0.6,
+                  "depth": 0.1,
+                  "height": 1.3,
+                  "rotation": -90
+                }
+              ],
+              "omitted": []
+            },
+            {
+              "id": "l0-s0",
+              "kind": "living",
+              "polygon": [
+                [
+                  0,
+                  5.7749999999999995
+                ],
+                [
+                  3.5,
+                  5.7749999999999995
+                ],
+                [
+                  3.5,
+                  10
+                ],
+                [
+                  0,
+                  10
+                ]
+              ],
+              "items": [
+                {
+                  "kind": "sofa",
+                  "id": "l0-s0-i0",
+                  "x": 1.75,
+                  "y": 7.887499999999999,
+                  "z": 0,
+                  "width": 2,
+                  "depth": 0.88,
+                  "height": 0.79,
+                  "rotation": 0
+                },
+                {
+                  "kind": "plant",
+                  "id": "l0-s0-i1",
+                  "x": 0.325,
+                  "y": 6.1,
+                  "z": 0,
+                  "width": 0.45,
+                  "depth": 0.45,
+                  "height": 1.05,
+                  "rotation": 0
+                },
+                {
+                  "kind": "armchair",
+                  "id": "l0-s0-i2",
+                  "x": 2.9899999999999998,
+                  "y": 6.284999999999999,
+                  "z": 0,
+                  "width": 0.82,
+                  "depth": 0.82,
+                  "height": 0.9,
+                  "rotation": 0
+                },
+                {
+                  "kind": "coffeeTable",
+                  "id": "l0-s0-i3",
+                  "x": 2.9,
+                  "y": 9.64,
+                  "z": 0,
+                  "width": 1,
+                  "depth": 0.52,
+                  "height": 0.43,
+                  "rotation": 0
+                },
+                {
+                  "kind": "tv",
+                  "id": "l0-s0-i4",
+                  "x": 0.125,
+                  "y": 7.887499999999999,
+                  "z": 1.04,
+                  "width": 1.2,
+                  "depth": 0.08,
+                  "height": 0.7,
+                  "rotation": -90
+                }
+              ],
+              "omitted": []
+            },
+            {
+              "id": "l0-outside",
+              "kind": "balcony",
+              "polygon": [
+                [
+                  0,
+                  10
+                ],
+                [
+                  3.5,
+                  10
+                ],
+                [
+                  3.5,
+                  11.9
+                ],
+                [
+                  -1.9,
+                  11.9
+                ],
+                [
+                  -1.9,
+                  7
+                ],
+                [
+                  0,
+                  7
+                ]
+              ],
+              "variant": "corner",
+              "rail": "glass",
+              "items": [
+                {
+                  "kind": "planter",
+                  "id": "l0-outside-i0",
+                  "x": -1.4,
+                  "y": 7.27,
+                  "z": 0,
+                  "width": 0.8,
+                  "depth": 0.34,
+                  "height": 0.6,
+                  "rotation": 0
+                },
+                {
+                  "kind": "chair",
+                  "id": "l0-outside-i1",
+                  "x": 3.150000000000001,
+                  "y": 11.540000000000001,
+                  "z": 0,
+                  "width": 0.5,
+                  "depth": 0.52,
+                  "height": 0.86,
+                  "rotation": 0
+                },
+                {
+                  "kind": "stool",
+                  "id": "l0-outside-i2",
+                  "x": -1.5899999999999999,
+                  "y": 11.59,
+                  "z": 0,
+                  "width": 0.42,
+                  "depth": 0.42,
+                  "height": 0.55,
+                  "rotation": 0
+                }
+              ],
+              "omitted": []
+            },
+            {
+              "id": "l0-s1",
+              "kind": "dining",
+              "polygon": [
+                [
+                  3.5,
+                  5.7749999999999995
+                ],
+                [
+                  7,
+                  5.7749999999999995
+                ],
+                [
+                  7,
+                  10
+                ],
+                [
+                  3.5,
+                  10
+                ]
+              ],
+              "items": [
+                {
+                  "kind": "table",
+                  "id": "l0-s1-i0",
+                  "x": 5.25,
+                  "y": 7.887499999999999,
+                  "z": 0,
+                  "width": 1.55,
+                  "depth": 0.84,
+                  "height": 0.76,
+                  "rotation": 0
+                },
+                {
+                  "kind": "chair",
+                  "id": "l0-s1-i1",
+                  "x": 4.14,
+                  "y": 7.887499999999999,
+                  "z": 0,
+                  "width": 0.5,
+                  "depth": 0.52,
+                  "height": 0.86,
+                  "rotation": 0
+                },
+                {
+                  "kind": "chair",
+                  "id": "l0-s1-i2",
+                  "x": 6.36,
+                  "y": 7.887499999999999,
+                  "z": 0,
+                  "width": 0.5,
+                  "depth": 0.52,
+                  "height": 0.86,
+                  "rotation": 0
+                },
+                {
+                  "kind": "plant",
+                  "id": "l0-s1-i3",
+                  "x": 3.825,
+                  "y": 6.1,
+                  "z": 0,
+                  "width": 0.45,
+                  "depth": 0.45,
+                  "height": 1.05,
+                  "rotation": 0
+                }
+              ],
+              "omitted": []
+            },
+            {
+              "id": "l0-s2",
+              "kind": "kitchen",
+              "polygon": [
+                [
+                  7,
+                  5.7749999999999995
+                ],
+                [
+                  10.5,
+                  5.7749999999999995
+                ],
+                [
+                  10.5,
+                  10
+                ],
+                [
+                  7,
+                  10
+                ]
+              ],
+              "items": [
+                {
+                  "kind": "fridge",
+                  "id": "l0-s2-i0",
+                  "x": 7.41,
+                  "y": 9.59,
+                  "z": 0,
+                  "width": 0.65,
+                  "depth": 0.65,
+                  "height": 2,
+                  "rotation": 180
+                },
+                {
+                  "kind": "sink",
+                  "id": "l0-s2-i1",
+                  "x": 8.046,
+                  "y": 9.59,
+                  "z": 0,
+                  "width": 0.6,
+                  "depth": 0.6,
+                  "height": 0.91,
+                  "rotation": 180
+                },
+                {
+                  "kind": "hob",
+                  "id": "l0-s2-i2",
+                  "x": 8.671,
+                  "y": 9.59,
+                  "z": 0,
+                  "width": 0.6,
+                  "depth": 0.6,
+                  "height": 0.91,
+                  "rotation": 180
+                },
+                {
+                  "kind": "dishwasher",
+                  "id": "l0-s2-i3",
+                  "x": 9.296,
+                  "y": 9.59,
+                  "z": 0,
+                  "width": 0.6,
+                  "depth": 0.6,
+                  "height": 0.91,
+                  "rotation": 180
+                },
+                {
+                  "kind": "oven",
+                  "id": "l0-s2-i4",
+                  "x": 9.921,
+                  "y": 9.59,
+                  "z": 0,
+                  "width": 0.6,
+                  "depth": 0.6,
+                  "height": 0.91,
+                  "rotation": 180
+                },
+                {
+                  "kind": "counter",
+                  "id": "l0-s2-i5",
+                  "x": 7.39,
+                  "y": 8.95,
+                  "z": 0,
+                  "width": 0.6,
+                  "depth": 0.6,
+                  "height": 0.91,
+                  "rotation": -90
+                },
+                {
+                  "kind": "cabinet",
+                  "id": "l0-s2-i6",
+                  "x": 7.39,
+                  "y": 8.325,
+                  "z": 0,
+                  "width": 0.6,
+                  "depth": 0.6,
+                  "height": 0.91,
+                  "rotation": -90
+                },
+                {
+                  "kind": "cabinet",
+                  "id": "l0-s2-i7",
+                  "x": 7.39,
+                  "y": 7.7,
+                  "z": 0,
+                  "width": 0.6,
+                  "depth": 0.6,
+                  "height": 0.91,
+                  "rotation": -90
+                },
+                {
+                  "kind": "cabinet",
+                  "id": "l0-s2-i8",
+                  "x": 7.39,
+                  "y": 7.075,
+                  "z": 0,
+                  "width": 0.6,
+                  "depth": 0.6,
+                  "height": 0.91,
+                  "rotation": -90
+                },
+                {
+                  "kind": "cabinet",
+                  "id": "l0-s2-i9",
+                  "x": 7.39,
+                  "y": 6.45,
+                  "z": 0,
+                  "width": 0.6,
+                  "depth": 0.6,
+                  "height": 0.91,
+                  "rotation": -90
+                }
+              ],
+              "omitted": []
+            },
+            {
+              "id": "l0-s3",
+              "kind": "wc",
+              "polygon": [
+                [
+                  10.5,
+                  5.7749999999999995
+                ],
+                [
+                  14,
+                  5.7749999999999995
+                ],
+                [
+                  14,
+                  10
+                ],
+                [
+                  10.5,
+                  10
+                ]
+              ],
+              "items": [
+                {
+                  "kind": "toilet",
+                  "id": "l0-s3-i0",
+                  "x": 10.82,
+                  "y": 6.234999999999999,
+                  "z": 0,
+                  "width": 0.44,
+                  "depth": 0.72,
+                  "height": 0.75,
+                  "rotation": 0
+                },
+                {
+                  "kind": "basin",
+                  "id": "l0-s3-i1",
+                  "x": 13.575,
+                  "y": 6.119999999999999,
+                  "z": 0,
+                  "width": 0.65,
+                  "depth": 0.49,
+                  "height": 0.87,
+                  "rotation": 0
+                }
+              ],
+              "omitted": []
+            }
+          ],
+          "openings": [
+            {
+              "id": "l0-o0",
+              "kind": "entrance",
+              "a": "l0-hall",
+              "b": null,
+              "start": [
+                0,
+                4.5
+              ],
+              "end": [
+                0,
+                5.5
+              ],
+              "swing": "out"
+            },
+            {
+              "id": "l0-o1",
+              "kind": "door",
+              "a": "l0-n0",
+              "b": "l0-hall",
+              "start": [
+                1.27,
+                4.225
+              ],
+              "end": [
+                2.23,
+                4.225
+              ],
+              "hinge": "left",
+              "swing": "out"
+            },
+            {
+              "id": "l0-o2",
+              "kind": "window",
+              "a": "l0-n0",
+              "b": null,
+              "start": [
+                0.84,
+                0
+              ],
+              "end": [
+                2.66,
+                0
+              ]
+            },
+            {
+              "id": "l0-o3",
+              "kind": "door",
+              "a": "l0-n1",
+              "b": "l0-hall",
+              "start": [
+                4.77,
+                4.225
+              ],
+              "end": [
+                5.73,
+                4.225
+              ],
+              "hinge": "left",
+              "swing": "out"
+            },
+            {
+              "id": "l0-o4",
+              "kind": "window",
+              "a": "l0-n1",
+              "b": null,
+              "start": [
+                4.34,
+                0
+              ],
+              "end": [
+                6.16,
+                0
+              ]
+            },
+            {
+              "id": "l0-o5",
+              "kind": "door",
+              "a": "l0-n2",
+              "b": "l0-hall",
+              "start": [
+                8.27,
+                4.225
+              ],
+              "end": [
+                9.23,
+                4.225
+              ],
+              "hinge": "left",
+              "swing": "out"
+            },
+            {
+              "id": "l0-o6",
+              "kind": "window",
+              "a": "l0-n2",
+              "b": null,
+              "start": [
+                7.84,
+                0
+              ],
+              "end": [
+                9.66,
+                0
+              ]
+            },
+            {
+              "id": "l0-o7",
+              "kind": "door",
+              "a": "l0-n3",
+              "b": "l0-hall",
+              "start": [
+                11.77,
+                4.225
+              ],
+              "end": [
+                12.73,
+                4.225
+              ],
+              "hinge": "left",
+              "swing": "out"
+            },
+            {
+              "id": "l0-o8",
+              "kind": "window",
+              "a": "l0-n3",
+              "b": null,
+              "start": [
+                11.34,
+                0
+              ],
+              "end": [
+                13.16,
+                0
+              ]
+            },
+            {
+              "id": "l0-o9",
+              "kind": "door",
+              "a": "l0-s0",
+              "b": "l0-hall",
+              "start": [
+                1.27,
+                5.7749999999999995
+              ],
+              "end": [
+                2.23,
+                5.7749999999999995
+              ],
+              "hinge": "left",
+              "swing": "in"
+            },
+            {
+              "id": "l0-o10",
+              "kind": "balconyDoor",
+              "a": "l0-s0",
+              "b": "l0-outside",
+              "start": [
+                1.27,
+                10
+              ],
+              "end": [
+                2.23,
+                10
+              ]
+            },
+            {
+              "id": "l0-o11",
+              "kind": "door",
+              "a": "l0-s1",
+              "b": "l0-hall",
+              "start": [
+                4.77,
+                5.7749999999999995
+              ],
+              "end": [
+                5.73,
+                5.7749999999999995
+              ],
+              "hinge": "left",
+              "swing": "in"
+            },
+            {
+              "id": "l0-o12",
+              "kind": "window",
+              "a": "l0-s1",
+              "b": null,
+              "start": [
+                4.34,
+                10
+              ],
+              "end": [
+                6.16,
+                10
+              ]
+            },
+            {
+              "id": "l0-o13",
+              "kind": "door",
+              "a": "l0-s2",
+              "b": "l0-hall",
+              "start": [
+                8.27,
+                5.7749999999999995
+              ],
+              "end": [
+                9.23,
+                5.7749999999999995
+              ],
+              "hinge": "left",
+              "swing": "in"
+            },
+            {
+              "id": "l0-o14",
+              "kind": "window",
+              "a": "l0-s2",
+              "b": null,
+              "start": [
+                7.84,
+                10
+              ],
+              "end": [
+                9.66,
+                10
+              ]
+            },
+            {
+              "id": "l0-o15",
+              "kind": "door",
+              "a": "l0-s3",
+              "b": "l0-hall",
+              "start": [
+                11.77,
+                5.7749999999999995
+              ],
+              "end": [
+                12.73,
+                5.7749999999999995
+              ],
+              "hinge": "left",
+              "swing": "in"
+            },
+            {
+              "id": "l0-o16",
+              "kind": "window",
+              "a": "l0-s3",
+              "b": null,
+              "start": [
+                11.34,
+                10
+              ],
+              "end": [
+                13.16,
+                10
+              ]
+            }
+          ]
+        }
+      ],
+      "links": [],
+      "attachments": [],
+      "overlays": []
+    },
+    "birch/w0/floor/f1/apartment/a": {
+      "version": 3,
+      "id": "unit",
+      "name": "Apartment 2",
+      "source": "generated",
+      "levels": [
+        {
+          "id": "l0",
+          "name": "Main floor",
+          "z": 0,
+          "height": 2.85,
+          "spaces": [
+            {
+              "id": "l0-hall",
+              "kind": "corridor",
+              "polygon": [
+                [
+                  0,
+                  4.225
+                ],
+                [
+                  14,
+                  4.225
+                ],
+                [
+                  14,
+                  5.7749999999999995
+                ],
+                [
+                  0,
+                  5.7749999999999995
+                ]
+              ],
+              "items": [],
+              "omitted": []
+            },
+            {
+              "id": "l0-n0",
+              "kind": "bedroom",
+              "polygon": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  3.5,
+                  0
+                ],
+                [
+                  3.5,
+                  4.225
+                ],
+                [
+                  0,
+                  4.225
+                ]
+              ],
+              "items": [
+                {
+                  "kind": "bed",
+                  "id": "l0-n0-i0",
+                  "x": 0.875,
+                  "y": 1.1,
+                  "z": 0,
+                  "width": 1.55,
+                  "depth": 2,
+                  "height": 0.56,
+                  "rotation": 0
+                },
+                {
+                  "kind": "sideTable",
+                  "id": "l0-n0-i1",
+                  "x": 3.19,
+                  "y": 0.325,
+                  "z": 0,
+                  "width": 0.42,
+                  "depth": 0.45,
+                  "height": 0.5,
+                  "rotation": 0
+                },
+                {
+                  "kind": "wardrobe",
+                  "id": "l0-n0-i2",
+                  "x": 3.105,
+                  "y": 2.1125,
+                  "z": 0,
+                  "width": 1.6,
+                  "depth": 0.62,
+                  "height": 2.1,
+                  "rotation": 90
+                }
+              ],
+              "omitted": []
+            },
+            {
+              "id": "l0-n1",
+              "kind": "bedroom",
+              "polygon": [
+                [
+                  3.5,
+                  0
+                ],
+                [
+                  7,
+                  0
+                ],
+                [
+                  7,
+                  4.225
+                ],
+                [
+                  3.5,
+                  4.225
+                ]
+              ],
+              "items": [
+                {
+                  "kind": "bed",
+                  "id": "l0-n1-i0",
+                  "x": 4.375,
+                  "y": 1.1,
+                  "z": 0,
+                  "width": 1.55,
+                  "depth": 2,
+                  "height": 0.56,
+                  "rotation": 0
+                },
+                {
+                  "kind": "sideTable",
+                  "id": "l0-n1-i1",
+                  "x": 6.6899999999999995,
+                  "y": 0.325,
+                  "z": 0,
+                  "width": 0.42,
+                  "depth": 0.45,
+                  "height": 0.5,
+                  "rotation": 0
+                },
+                {
+                  "kind": "wardrobe",
+                  "id": "l0-n1-i2",
+                  "x": 6.605,
+                  "y": 2.1125,
+                  "z": 0,
+                  "width": 1.6,
+                  "depth": 0.62,
+                  "height": 2.1,
+                  "rotation": 90
+                }
+              ],
+              "omitted": []
+            },
+            {
+              "id": "l0-n2",
+              "kind": "nursery",
+              "polygon": [
+                [
+                  7,
+                  0
+                ],
+                [
+                  10.5,
+                  0
+                ],
+                [
+                  10.5,
+                  4.225
+                ],
+                [
+                  7,
+                  4.225
+                ]
+              ],
+              "items": [
+                {
+                  "kind": "cot",
+                  "id": "l0-n2-i0",
+                  "x": 7.46,
+                  "y": 0.725,
+                  "z": 0,
+                  "width": 0.72,
+                  "depth": 1.25,
+                  "height": 1,
+                  "rotation": 0
+                },
+                {
+                  "kind": "dresser",
+                  "id": "l0-n2-i1",
+                  "x": 9.85,
+                  "y": 0.35,
+                  "z": 0,
+                  "width": 1.1,
+                  "depth": 0.5,
+                  "height": 0.9,
+                  "rotation": 0
+                },
+                {
+                  "kind": "rug",
+                  "id": "l0-n2-i2",
+                  "x": 8.75,
+                  "y": 2.1125,
+                  "z": 0,
+                  "width": 1.6,
+                  "depth": 1.1,
+                  "height": 0.02,
+                  "rotation": 0
+                }
+              ],
+              "omitted": []
+            },
+            {
+              "id": "l0-n3",
+              "kind": "bathroom",
+              "polygon": [
+                [
+                  10.5,
+                  0
+                ],
+                [
+                  14,
+                  0
+                ],
+                [
+                  14,
+                  4.225
+                ],
+                [
+                  10.5,
+                  4.225
+                ]
+              ],
+              "items": [
+                {
+                  "kind": "bath",
+                  "id": "l0-n3-i0",
+                  "x": 11.45,
+                  "y": 0.48,
+                  "z": 0,
+                  "width": 1.7,
+                  "depth": 0.76,
+                  "height": 0.58,
+                  "rotation": 0
+                },
+                {
+                  "kind": "basin",
+                  "id": "l0-n3-i1",
+                  "x": 13.575,
+                  "y": 0.345,
+                  "z": 0,
+                  "width": 0.65,
+                  "depth": 0.49,
+                  "height": 0.87,
+                  "rotation": 0
+                },
+                {
+                  "kind": "toilet",
+                  "id": "l0-n3-i2",
+                  "x": 13.68,
+                  "y": 3.7649999999999997,
+                  "z": 0,
+                  "width": 0.44,
+                  "depth": 0.72,
+                  "height": 0.75,
+                  "rotation": 0
+                },
+                {
+                  "kind": "towelRail",
+                  "id": "l0-n3-i3",
+                  "x": 10.635,
+                  "y": 2.1125,
+                  "z": 0.52,
+                  "width": 0.6,
+                  "depth": 0.1,
+                  "height": 1.3,
+                  "rotation": -90
+                }
+              ],
+              "omitted": []
+            },
+            {
+              "id": "l0-s0",
+              "kind": "living",
+              "polygon": [
+                [
+                  0,
+                  5.7749999999999995
+                ],
+                [
+                  3.5,
+                  5.7749999999999995
+                ],
+                [
+                  3.5,
+                  10
+                ],
+                [
+                  0,
+                  10
+                ]
+              ],
+              "items": [
+                {
+                  "kind": "sofa",
+                  "id": "l0-s0-i0",
+                  "x": 1.75,
+                  "y": 7.887499999999999,
+                  "z": 0,
+                  "width": 2,
+                  "depth": 0.88,
+                  "height": 0.79,
+                  "rotation": 0
+                },
+                {
+                  "kind": "plant",
+                  "id": "l0-s0-i1",
+                  "x": 0.325,
+                  "y": 6.1,
+                  "z": 0,
+                  "width": 0.45,
+                  "depth": 0.45,
+                  "height": 1.05,
+                  "rotation": 0
+                },
+                {
+                  "kind": "armchair",
+                  "id": "l0-s0-i2",
+                  "x": 2.9899999999999998,
+                  "y": 6.284999999999999,
+                  "z": 0,
+                  "width": 0.82,
+                  "depth": 0.82,
+                  "height": 0.9,
+                  "rotation": 0
+                },
+                {
+                  "kind": "coffeeTable",
+                  "id": "l0-s0-i3",
+                  "x": 2.9,
+                  "y": 9.64,
+                  "z": 0,
+                  "width": 1,
+                  "depth": 0.52,
+                  "height": 0.43,
+                  "rotation": 0
+                },
+                {
+                  "kind": "tv",
+                  "id": "l0-s0-i4",
+                  "x": 0.125,
+                  "y": 7.887499999999999,
+                  "z": 1.04,
+                  "width": 1.2,
+                  "depth": 0.08,
+                  "height": 0.7,
+                  "rotation": -90
+                }
+              ],
+              "omitted": []
+            },
+            {
+              "id": "l0-outside",
+              "kind": "balcony",
+              "polygon": [
+                [
+                  0,
+                  10
+                ],
+                [
+                  3.5,
+                  10
+                ],
+                [
+                  3.5,
+                  11.9
+                ],
+                [
+                  -1.9,
+                  11.9
+                ],
+                [
+                  -1.9,
+                  7
+                ],
+                [
+                  0,
+                  7
+                ]
+              ],
+              "variant": "corner",
+              "rail": "glass",
+              "items": [
+                {
+                  "kind": "planter",
+                  "id": "l0-outside-i0",
+                  "x": -1.4,
+                  "y": 7.27,
+                  "z": 0,
+                  "width": 0.8,
+                  "depth": 0.34,
+                  "height": 0.6,
+                  "rotation": 0
+                },
+                {
+                  "kind": "chair",
+                  "id": "l0-outside-i1",
+                  "x": 3.150000000000001,
+                  "y": 11.540000000000001,
+                  "z": 0,
+                  "width": 0.5,
+                  "depth": 0.52,
+                  "height": 0.86,
+                  "rotation": 0
+                },
+                {
+                  "kind": "stool",
+                  "id": "l0-outside-i2",
+                  "x": -1.5899999999999999,
+                  "y": 11.59,
+                  "z": 0,
+                  "width": 0.42,
+                  "depth": 0.42,
+                  "height": 0.55,
+                  "rotation": 0
+                }
+              ],
+              "omitted": []
+            },
+            {
+              "id": "l0-s1",
+              "kind": "dining",
+              "polygon": [
+                [
+                  3.5,
+                  5.7749999999999995
+                ],
+                [
+                  7,
+                  5.7749999999999995
+                ],
+                [
+                  7,
+                  10
+                ],
+                [
+                  3.5,
+                  10
+                ]
+              ],
+              "items": [
+                {
+                  "kind": "table",
+                  "id": "l0-s1-i0",
+                  "x": 5.25,
+                  "y": 7.887499999999999,
+                  "z": 0,
+                  "width": 1.55,
+                  "depth": 0.84,
+                  "height": 0.76,
+                  "rotation": 0
+                },
+                {
+                  "kind": "chair",
+                  "id": "l0-s1-i1",
+                  "x": 4.14,
+                  "y": 7.887499999999999,
+                  "z": 0,
+                  "width": 0.5,
+                  "depth": 0.52,
+                  "height": 0.86,
+                  "rotation": 0
+                },
+                {
+                  "kind": "chair",
+                  "id": "l0-s1-i2",
+                  "x": 6.36,
+                  "y": 7.887499999999999,
+                  "z": 0,
+                  "width": 0.5,
+                  "depth": 0.52,
+                  "height": 0.86,
+                  "rotation": 0
+                },
+                {
+                  "kind": "plant",
+                  "id": "l0-s1-i3",
+                  "x": 3.825,
+                  "y": 6.1,
+                  "z": 0,
+                  "width": 0.45,
+                  "depth": 0.45,
+                  "height": 1.05,
+                  "rotation": 0
+                }
+              ],
+              "omitted": []
+            },
+            {
+              "id": "l0-s2",
+              "kind": "kitchen",
+              "polygon": [
+                [
+                  7,
+                  5.7749999999999995
+                ],
+                [
+                  10.5,
+                  5.7749999999999995
+                ],
+                [
+                  10.5,
+                  10
+                ],
+                [
+                  7,
+                  10
+                ]
+              ],
+              "items": [
+                {
+                  "kind": "fridge",
+                  "id": "l0-s2-i0",
+                  "x": 7.41,
+                  "y": 9.59,
+                  "z": 0,
+                  "width": 0.65,
+                  "depth": 0.65,
+                  "height": 2,
+                  "rotation": 180
+                },
+                {
+                  "kind": "sink",
+                  "id": "l0-s2-i1",
+                  "x": 8.046,
+                  "y": 9.59,
+                  "z": 0,
+                  "width": 0.6,
+                  "depth": 0.6,
+                  "height": 0.91,
+                  "rotation": 180
+                },
+                {
+                  "kind": "hob",
+                  "id": "l0-s2-i2",
+                  "x": 8.671,
+                  "y": 9.59,
+                  "z": 0,
+                  "width": 0.6,
+                  "depth": 0.6,
+                  "height": 0.91,
+                  "rotation": 180
+                },
+                {
+                  "kind": "dishwasher",
+                  "id": "l0-s2-i3",
+                  "x": 9.296,
+                  "y": 9.59,
+                  "z": 0,
+                  "width": 0.6,
+                  "depth": 0.6,
+                  "height": 0.91,
+                  "rotation": 180
+                },
+                {
+                  "kind": "oven",
+                  "id": "l0-s2-i4",
+                  "x": 9.921,
+                  "y": 9.59,
+                  "z": 0,
+                  "width": 0.6,
+                  "depth": 0.6,
+                  "height": 0.91,
+                  "rotation": 180
+                },
+                {
+                  "kind": "counter",
+                  "id": "l0-s2-i5",
+                  "x": 7.39,
+                  "y": 8.95,
+                  "z": 0,
+                  "width": 0.6,
+                  "depth": 0.6,
+                  "height": 0.91,
+                  "rotation": -90
+                },
+                {
+                  "kind": "cabinet",
+                  "id": "l0-s2-i6",
+                  "x": 7.39,
+                  "y": 8.325,
+                  "z": 0,
+                  "width": 0.6,
+                  "depth": 0.6,
+                  "height": 0.91,
+                  "rotation": -90
+                },
+                {
+                  "kind": "cabinet",
+                  "id": "l0-s2-i7",
+                  "x": 7.39,
+                  "y": 7.7,
+                  "z": 0,
+                  "width": 0.6,
+                  "depth": 0.6,
+                  "height": 0.91,
+                  "rotation": -90
+                },
+                {
+                  "kind": "cabinet",
+                  "id": "l0-s2-i8",
+                  "x": 7.39,
+                  "y": 7.075,
+                  "z": 0,
+                  "width": 0.6,
+                  "depth": 0.6,
+                  "height": 0.91,
+                  "rotation": -90
+                },
+                {
+                  "kind": "cabinet",
+                  "id": "l0-s2-i9",
+                  "x": 7.39,
+                  "y": 6.45,
+                  "z": 0,
+                  "width": 0.6,
+                  "depth": 0.6,
+                  "height": 0.91,
+                  "rotation": -90
+                }
+              ],
+              "omitted": []
+            },
+            {
+              "id": "l0-s3",
+              "kind": "wc",
+              "polygon": [
+                [
+                  10.5,
+                  5.7749999999999995
+                ],
+                [
+                  14,
+                  5.7749999999999995
+                ],
+                [
+                  14,
+                  10
+                ],
+                [
+                  10.5,
+                  10
+                ]
+              ],
+              "items": [
+                {
+                  "kind": "toilet",
+                  "id": "l0-s3-i0",
+                  "x": 10.82,
+                  "y": 6.234999999999999,
+                  "z": 0,
+                  "width": 0.44,
+                  "depth": 0.72,
+                  "height": 0.75,
+                  "rotation": 0
+                },
+                {
+                  "kind": "basin",
+                  "id": "l0-s3-i1",
+                  "x": 13.575,
+                  "y": 6.119999999999999,
+                  "z": 0,
+                  "width": 0.65,
+                  "depth": 0.49,
+                  "height": 0.87,
+                  "rotation": 0
+                }
+              ],
+              "omitted": []
+            }
+          ],
+          "openings": [
+            {
+              "id": "l0-o0",
+              "kind": "entrance",
+              "a": "l0-hall",
+              "b": null,
+              "start": [
+                0,
+                4.5
+              ],
+              "end": [
+                0,
+                5.5
+              ],
+              "swing": "out"
+            },
+            {
+              "id": "l0-o1",
+              "kind": "door",
+              "a": "l0-n0",
+              "b": "l0-hall",
+              "start": [
+                1.27,
+                4.225
+              ],
+              "end": [
+                2.23,
+                4.225
+              ],
+              "hinge": "left",
+              "swing": "out"
+            },
+            {
+              "id": "l0-o2",
+              "kind": "window",
+              "a": "l0-n0",
+              "b": null,
+              "start": [
+                0.84,
+                0
+              ],
+              "end": [
+                2.66,
+                0
+              ]
+            },
+            {
+              "id": "l0-o3",
+              "kind": "door",
+              "a": "l0-n1",
+              "b": "l0-hall",
+              "start": [
+                4.77,
+                4.225
+              ],
+              "end": [
+                5.73,
+                4.225
+              ],
+              "hinge": "left",
+              "swing": "out"
+            },
+            {
+              "id": "l0-o4",
+              "kind": "window",
+              "a": "l0-n1",
+              "b": null,
+              "start": [
+                4.34,
+                0
+              ],
+              "end": [
+                6.16,
+                0
+              ]
+            },
+            {
+              "id": "l0-o5",
+              "kind": "door",
+              "a": "l0-n2",
+              "b": "l0-hall",
+              "start": [
+                8.27,
+                4.225
+              ],
+              "end": [
+                9.23,
+                4.225
+              ],
+              "hinge": "left",
+              "swing": "out"
+            },
+            {
+              "id": "l0-o6",
+              "kind": "window",
+              "a": "l0-n2",
+              "b": null,
+              "start": [
+                7.84,
+                0
+              ],
+              "end": [
+                9.66,
+                0
+              ]
+            },
+            {
+              "id": "l0-o7",
+              "kind": "door",
+              "a": "l0-n3",
+              "b": "l0-hall",
+              "start": [
+                11.77,
+                4.225
+              ],
+              "end": [
+                12.73,
+                4.225
+              ],
+              "hinge": "left",
+              "swing": "out"
+            },
+            {
+              "id": "l0-o8",
+              "kind": "window",
+              "a": "l0-n3",
+              "b": null,
+              "start": [
+                11.34,
+                0
+              ],
+              "end": [
+                13.16,
+                0
+              ]
+            },
+            {
+              "id": "l0-o9",
+              "kind": "door",
+              "a": "l0-s0",
+              "b": "l0-hall",
+              "start": [
+                1.27,
+                5.7749999999999995
+              ],
+              "end": [
+                2.23,
+                5.7749999999999995
+              ],
+              "hinge": "left",
+              "swing": "in"
+            },
+            {
+              "id": "l0-o10",
+              "kind": "balconyDoor",
+              "a": "l0-s0",
+              "b": "l0-outside",
+              "start": [
+                1.27,
+                10
+              ],
+              "end": [
+                2.23,
+                10
+              ]
+            },
+            {
+              "id": "l0-o11",
+              "kind": "door",
+              "a": "l0-s1",
+              "b": "l0-hall",
+              "start": [
+                4.77,
+                5.7749999999999995
+              ],
+              "end": [
+                5.73,
+                5.7749999999999995
+              ],
+              "hinge": "left",
+              "swing": "in"
+            },
+            {
+              "id": "l0-o12",
+              "kind": "window",
+              "a": "l0-s1",
+              "b": null,
+              "start": [
+                4.34,
+                10
+              ],
+              "end": [
+                6.16,
+                10
+              ]
+            },
+            {
+              "id": "l0-o13",
+              "kind": "door",
+              "a": "l0-s2",
+              "b": "l0-hall",
+              "start": [
+                8.27,
+                5.7749999999999995
+              ],
+              "end": [
+                9.23,
+                5.7749999999999995
+              ],
+              "hinge": "left",
+              "swing": "in"
+            },
+            {
+              "id": "l0-o14",
+              "kind": "window",
+              "a": "l0-s2",
+              "b": null,
+              "start": [
+                7.84,
+                10
+              ],
+              "end": [
+                9.66,
+                10
+              ]
+            },
+            {
+              "id": "l0-o15",
+              "kind": "door",
+              "a": "l0-s3",
+              "b": "l0-hall",
+              "start": [
+                11.77,
+                5.7749999999999995
+              ],
+              "end": [
+                12.73,
+                5.7749999999999995
+              ],
+              "hinge": "left",
+              "swing": "in"
+            },
+            {
+              "id": "l0-o16",
+              "kind": "window",
+              "a": "l0-s3",
+              "b": null,
+              "start": [
+                11.34,
+                10
+              ],
+              "end": [
+                13.16,
+                10
+              ]
+            }
+          ]
+        }
+      ],
+      "links": [],
+      "attachments": [],
+      "overlays": []
+    },
+    "birch/w0/floor/f2/apartment/a": {
+      "version": 3,
+      "id": "unit",
+      "name": "Apartment 3",
+      "source": "generated",
+      "levels": [
+        {
+          "id": "l0",
+          "name": "Main floor",
+          "z": 0,
+          "height": 2.85,
+          "spaces": [
+            {
+              "id": "l0-hall",
+              "kind": "corridor",
+              "polygon": [
+                [
+                  0,
+                  4.225
+                ],
+                [
+                  14,
+                  4.225
+                ],
+                [
+                  14,
+                  5.7749999999999995
+                ],
+                [
+                  0,
+                  5.7749999999999995
+                ]
+              ],
+              "items": [],
+              "omitted": []
+            },
+            {
+              "id": "l0-n0",
+              "kind": "bedroom",
+              "polygon": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  3.5,
+                  0
+                ],
+                [
+                  3.5,
+                  4.225
+                ],
+                [
+                  0,
+                  4.225
+                ]
+              ],
+              "items": [
+                {
+                  "kind": "bed",
+                  "id": "l0-n0-i0",
+                  "x": 0.875,
+                  "y": 1.1,
+                  "z": 0,
+                  "width": 1.55,
+                  "depth": 2,
+                  "height": 0.56,
+                  "rotation": 0
+                },
+                {
+                  "kind": "sideTable",
+                  "id": "l0-n0-i1",
+                  "x": 3.19,
+                  "y": 0.325,
+                  "z": 0,
+                  "width": 0.42,
+                  "depth": 0.45,
+                  "height": 0.5,
+                  "rotation": 0
+                },
+                {
+                  "kind": "wardrobe",
+                  "id": "l0-n0-i2",
+                  "x": 3.105,
+                  "y": 2.1125,
+                  "z": 0,
+                  "width": 1.6,
+                  "depth": 0.62,
+                  "height": 2.1,
+                  "rotation": 90
+                }
+              ],
+              "omitted": []
+            },
+            {
+              "id": "l0-n1",
+              "kind": "bedroom",
+              "polygon": [
+                [
+                  3.5,
+                  0
+                ],
+                [
+                  7,
+                  0
+                ],
+                [
+                  7,
+                  4.225
+                ],
+                [
+                  3.5,
+                  4.225
+                ]
+              ],
+              "items": [
+                {
+                  "kind": "bed",
+                  "id": "l0-n1-i0",
+                  "x": 4.375,
+                  "y": 1.1,
+                  "z": 0,
+                  "width": 1.55,
+                  "depth": 2,
+                  "height": 0.56,
+                  "rotation": 0
+                },
+                {
+                  "kind": "sideTable",
+                  "id": "l0-n1-i1",
+                  "x": 6.6899999999999995,
+                  "y": 0.325,
+                  "z": 0,
+                  "width": 0.42,
+                  "depth": 0.45,
+                  "height": 0.5,
+                  "rotation": 0
+                },
+                {
+                  "kind": "wardrobe",
+                  "id": "l0-n1-i2",
+                  "x": 6.605,
+                  "y": 2.1125,
+                  "z": 0,
+                  "width": 1.6,
+                  "depth": 0.62,
+                  "height": 2.1,
+                  "rotation": 90
+                }
+              ],
+              "omitted": []
+            },
+            {
+              "id": "l0-n2",
+              "kind": "nursery",
+              "polygon": [
+                [
+                  7,
+                  0
+                ],
+                [
+                  10.5,
+                  0
+                ],
+                [
+                  10.5,
+                  4.225
+                ],
+                [
+                  7,
+                  4.225
+                ]
+              ],
+              "items": [
+                {
+                  "kind": "cot",
+                  "id": "l0-n2-i0",
+                  "x": 7.46,
+                  "y": 0.725,
+                  "z": 0,
+                  "width": 0.72,
+                  "depth": 1.25,
+                  "height": 1,
+                  "rotation": 0
+                },
+                {
+                  "kind": "dresser",
+                  "id": "l0-n2-i1",
+                  "x": 9.85,
+                  "y": 0.35,
+                  "z": 0,
+                  "width": 1.1,
+                  "depth": 0.5,
+                  "height": 0.9,
+                  "rotation": 0
+                },
+                {
+                  "kind": "rug",
+                  "id": "l0-n2-i2",
+                  "x": 8.75,
+                  "y": 2.1125,
+                  "z": 0,
+                  "width": 1.6,
+                  "depth": 1.1,
+                  "height": 0.02,
+                  "rotation": 0
+                }
+              ],
+              "omitted": []
+            },
+            {
+              "id": "l0-n3",
+              "kind": "bathroom",
+              "polygon": [
+                [
+                  10.5,
+                  0
+                ],
+                [
+                  14,
+                  0
+                ],
+                [
+                  14,
+                  4.225
+                ],
+                [
+                  10.5,
+                  4.225
+                ]
+              ],
+              "items": [
+                {
+                  "kind": "bath",
+                  "id": "l0-n3-i0",
+                  "x": 11.45,
+                  "y": 0.48,
+                  "z": 0,
+                  "width": 1.7,
+                  "depth": 0.76,
+                  "height": 0.58,
+                  "rotation": 0
+                },
+                {
+                  "kind": "basin",
+                  "id": "l0-n3-i1",
+                  "x": 13.575,
+                  "y": 0.345,
+                  "z": 0,
+                  "width": 0.65,
+                  "depth": 0.49,
+                  "height": 0.87,
+                  "rotation": 0
+                },
+                {
+                  "kind": "toilet",
+                  "id": "l0-n3-i2",
+                  "x": 13.68,
+                  "y": 3.7649999999999997,
+                  "z": 0,
+                  "width": 0.44,
+                  "depth": 0.72,
+                  "height": 0.75,
+                  "rotation": 0
+                },
+                {
+                  "kind": "towelRail",
+                  "id": "l0-n3-i3",
+                  "x": 10.635,
+                  "y": 2.1125,
+                  "z": 0.52,
+                  "width": 0.6,
+                  "depth": 0.1,
+                  "height": 1.3,
+                  "rotation": -90
+                }
+              ],
+              "omitted": []
+            },
+            {
+              "id": "l0-s0",
+              "kind": "living",
+              "polygon": [
+                [
+                  0,
+                  5.7749999999999995
+                ],
+                [
+                  3.5,
+                  5.7749999999999995
+                ],
+                [
+                  3.5,
+                  10
+                ],
+                [
+                  0,
+                  10
+                ]
+              ],
+              "items": [
+                {
+                  "kind": "sofa",
+                  "id": "l0-s0-i0",
+                  "x": 1.75,
+                  "y": 7.887499999999999,
+                  "z": 0,
+                  "width": 2,
+                  "depth": 0.88,
+                  "height": 0.79,
+                  "rotation": 0
+                },
+                {
+                  "kind": "plant",
+                  "id": "l0-s0-i1",
+                  "x": 0.325,
+                  "y": 6.1,
+                  "z": 0,
+                  "width": 0.45,
+                  "depth": 0.45,
+                  "height": 1.05,
+                  "rotation": 0
+                },
+                {
+                  "kind": "armchair",
+                  "id": "l0-s0-i2",
+                  "x": 2.9899999999999998,
+                  "y": 6.284999999999999,
+                  "z": 0,
+                  "width": 0.82,
+                  "depth": 0.82,
+                  "height": 0.9,
+                  "rotation": 0
+                },
+                {
+                  "kind": "coffeeTable",
+                  "id": "l0-s0-i3",
+                  "x": 2.9,
+                  "y": 9.64,
+                  "z": 0,
+                  "width": 1,
+                  "depth": 0.52,
+                  "height": 0.43,
+                  "rotation": 0
+                },
+                {
+                  "kind": "tv",
+                  "id": "l0-s0-i4",
+                  "x": 0.125,
+                  "y": 7.887499999999999,
+                  "z": 1.04,
+                  "width": 1.2,
+                  "depth": 0.08,
+                  "height": 0.7,
+                  "rotation": -90
+                }
+              ],
+              "omitted": []
+            },
+            {
+              "id": "l0-outside",
+              "kind": "balcony",
+              "polygon": [
+                [
+                  0,
+                  10
+                ],
+                [
+                  3.5,
+                  10
+                ],
+                [
+                  3.5,
+                  11.9
+                ],
+                [
+                  -1.9,
+                  11.9
+                ],
+                [
+                  -1.9,
+                  7
+                ],
+                [
+                  0,
+                  7
+                ]
+              ],
+              "variant": "corner",
+              "rail": "glass",
+              "items": [
+                {
+                  "kind": "planter",
+                  "id": "l0-outside-i0",
+                  "x": -1.4,
+                  "y": 7.27,
+                  "z": 0,
+                  "width": 0.8,
+                  "depth": 0.34,
+                  "height": 0.6,
+                  "rotation": 0
+                },
+                {
+                  "kind": "chair",
+                  "id": "l0-outside-i1",
+                  "x": 3.150000000000001,
+                  "y": 11.540000000000001,
+                  "z": 0,
+                  "width": 0.5,
+                  "depth": 0.52,
+                  "height": 0.86,
+                  "rotation": 0
+                },
+                {
+                  "kind": "stool",
+                  "id": "l0-outside-i2",
+                  "x": -1.5899999999999999,
+                  "y": 11.59,
+                  "z": 0,
+                  "width": 0.42,
+                  "depth": 0.42,
+                  "height": 0.55,
+                  "rotation": 0
+                }
+              ],
+              "omitted": []
+            },
+            {
+              "id": "l0-s1",
+              "kind": "dining",
+              "polygon": [
+                [
+                  3.5,
+                  5.7749999999999995
+                ],
+                [
+                  7,
+                  5.7749999999999995
+                ],
+                [
+                  7,
+                  10
+                ],
+                [
+                  3.5,
+                  10
+                ]
+              ],
+              "items": [
+                {
+                  "kind": "table",
+                  "id": "l0-s1-i0",
+                  "x": 5.25,
+                  "y": 7.887499999999999,
+                  "z": 0,
+                  "width": 1.55,
+                  "depth": 0.84,
+                  "height": 0.76,
+                  "rotation": 0
+                },
+                {
+                  "kind": "chair",
+                  "id": "l0-s1-i1",
+                  "x": 4.14,
+                  "y": 7.887499999999999,
+                  "z": 0,
+                  "width": 0.5,
+                  "depth": 0.52,
+                  "height": 0.86,
+                  "rotation": 0
+                },
+                {
+                  "kind": "chair",
+                  "id": "l0-s1-i2",
+                  "x": 6.36,
+                  "y": 7.887499999999999,
+                  "z": 0,
+                  "width": 0.5,
+                  "depth": 0.52,
+                  "height": 0.86,
+                  "rotation": 0
+                },
+                {
+                  "kind": "plant",
+                  "id": "l0-s1-i3",
+                  "x": 3.825,
+                  "y": 6.1,
+                  "z": 0,
+                  "width": 0.45,
+                  "depth": 0.45,
+                  "height": 1.05,
+                  "rotation": 0
+                }
+              ],
+              "omitted": []
+            },
+            {
+              "id": "l0-s2",
+              "kind": "kitchen",
+              "polygon": [
+                [
+                  7,
+                  5.7749999999999995
+                ],
+                [
+                  10.5,
+                  5.7749999999999995
+                ],
+                [
+                  10.5,
+                  10
+                ],
+                [
+                  7,
+                  10
+                ]
+              ],
+              "items": [
+                {
+                  "kind": "fridge",
+                  "id": "l0-s2-i0",
+                  "x": 7.41,
+                  "y": 9.59,
+                  "z": 0,
+                  "width": 0.65,
+                  "depth": 0.65,
+                  "height": 2,
+                  "rotation": 180
+                },
+                {
+                  "kind": "sink",
+                  "id": "l0-s2-i1",
+                  "x": 8.046,
+                  "y": 9.59,
+                  "z": 0,
+                  "width": 0.6,
+                  "depth": 0.6,
+                  "height": 0.91,
+                  "rotation": 180
+                },
+                {
+                  "kind": "hob",
+                  "id": "l0-s2-i2",
+                  "x": 8.671,
+                  "y": 9.59,
+                  "z": 0,
+                  "width": 0.6,
+                  "depth": 0.6,
+                  "height": 0.91,
+                  "rotation": 180
+                },
+                {
+                  "kind": "dishwasher",
+                  "id": "l0-s2-i3",
+                  "x": 9.296,
+                  "y": 9.59,
+                  "z": 0,
+                  "width": 0.6,
+                  "depth": 0.6,
+                  "height": 0.91,
+                  "rotation": 180
+                },
+                {
+                  "kind": "oven",
+                  "id": "l0-s2-i4",
+                  "x": 9.921,
+                  "y": 9.59,
+                  "z": 0,
+                  "width": 0.6,
+                  "depth": 0.6,
+                  "height": 0.91,
+                  "rotation": 180
+                },
+                {
+                  "kind": "counter",
+                  "id": "l0-s2-i5",
+                  "x": 7.39,
+                  "y": 8.95,
+                  "z": 0,
+                  "width": 0.6,
+                  "depth": 0.6,
+                  "height": 0.91,
+                  "rotation": -90
+                },
+                {
+                  "kind": "cabinet",
+                  "id": "l0-s2-i6",
+                  "x": 7.39,
+                  "y": 8.325,
+                  "z": 0,
+                  "width": 0.6,
+                  "depth": 0.6,
+                  "height": 0.91,
+                  "rotation": -90
+                },
+                {
+                  "kind": "cabinet",
+                  "id": "l0-s2-i7",
+                  "x": 7.39,
+                  "y": 7.7,
+                  "z": 0,
+                  "width": 0.6,
+                  "depth": 0.6,
+                  "height": 0.91,
+                  "rotation": -90
+                },
+                {
+                  "kind": "cabinet",
+                  "id": "l0-s2-i8",
+                  "x": 7.39,
+                  "y": 7.075,
+                  "z": 0,
+                  "width": 0.6,
+                  "depth": 0.6,
+                  "height": 0.91,
+                  "rotation": -90
+                },
+                {
+                  "kind": "cabinet",
+                  "id": "l0-s2-i9",
+                  "x": 7.39,
+                  "y": 6.45,
+                  "z": 0,
+                  "width": 0.6,
+                  "depth": 0.6,
+                  "height": 0.91,
+                  "rotation": -90
+                }
+              ],
+              "omitted": []
+            },
+            {
+              "id": "l0-s3",
+              "kind": "wc",
+              "polygon": [
+                [
+                  10.5,
+                  5.7749999999999995
+                ],
+                [
+                  14,
+                  5.7749999999999995
+                ],
+                [
+                  14,
+                  10
+                ],
+                [
+                  10.5,
+                  10
+                ]
+              ],
+              "items": [
+                {
+                  "kind": "toilet",
+                  "id": "l0-s3-i0",
+                  "x": 10.82,
+                  "y": 6.234999999999999,
+                  "z": 0,
+                  "width": 0.44,
+                  "depth": 0.72,
+                  "height": 0.75,
+                  "rotation": 0
+                },
+                {
+                  "kind": "basin",
+                  "id": "l0-s3-i1",
+                  "x": 13.575,
+                  "y": 6.119999999999999,
+                  "z": 0,
+                  "width": 0.65,
+                  "depth": 0.49,
+                  "height": 0.87,
+                  "rotation": 0
+                }
+              ],
+              "omitted": []
+            }
+          ],
+          "openings": [
+            {
+              "id": "l0-o0",
+              "kind": "entrance",
+              "a": "l0-hall",
+              "b": null,
+              "start": [
+                0,
+                4.5
+              ],
+              "end": [
+                0,
+                5.5
+              ],
+              "swing": "out"
+            },
+            {
+              "id": "l0-o1",
+              "kind": "door",
+              "a": "l0-n0",
+              "b": "l0-hall",
+              "start": [
+                1.27,
+                4.225
+              ],
+              "end": [
+                2.23,
+                4.225
+              ],
+              "hinge": "left",
+              "swing": "out"
+            },
+            {
+              "id": "l0-o2",
+              "kind": "window",
+              "a": "l0-n0",
+              "b": null,
+              "start": [
+                0.84,
+                0
+              ],
+              "end": [
+                2.66,
+                0
+              ]
+            },
+            {
+              "id": "l0-o3",
+              "kind": "door",
+              "a": "l0-n1",
+              "b": "l0-hall",
+              "start": [
+                4.77,
+                4.225
+              ],
+              "end": [
+                5.73,
+                4.225
+              ],
+              "hinge": "left",
+              "swing": "out"
+            },
+            {
+              "id": "l0-o4",
+              "kind": "window",
+              "a": "l0-n1",
+              "b": null,
+              "start": [
+                4.34,
+                0
+              ],
+              "end": [
+                6.16,
+                0
+              ]
+            },
+            {
+              "id": "l0-o5",
+              "kind": "door",
+              "a": "l0-n2",
+              "b": "l0-hall",
+              "start": [
+                8.27,
+                4.225
+              ],
+              "end": [
+                9.23,
+                4.225
+              ],
+              "hinge": "left",
+              "swing": "out"
+            },
+            {
+              "id": "l0-o6",
+              "kind": "window",
+              "a": "l0-n2",
+              "b": null,
+              "start": [
+                7.84,
+                0
+              ],
+              "end": [
+                9.66,
+                0
+              ]
+            },
+            {
+              "id": "l0-o7",
+              "kind": "door",
+              "a": "l0-n3",
+              "b": "l0-hall",
+              "start": [
+                11.77,
+                4.225
+              ],
+              "end": [
+                12.73,
+                4.225
+              ],
+              "hinge": "left",
+              "swing": "out"
+            },
+            {
+              "id": "l0-o8",
+              "kind": "window",
+              "a": "l0-n3",
+              "b": null,
+              "start": [
+                11.34,
+                0
+              ],
+              "end": [
+                13.16,
+                0
+              ]
+            },
+            {
+              "id": "l0-o9",
+              "kind": "door",
+              "a": "l0-s0",
+              "b": "l0-hall",
+              "start": [
+                1.27,
+                5.7749999999999995
+              ],
+              "end": [
+                2.23,
+                5.7749999999999995
+              ],
+              "hinge": "left",
+              "swing": "in"
+            },
+            {
+              "id": "l0-o10",
+              "kind": "balconyDoor",
+              "a": "l0-s0",
+              "b": "l0-outside",
+              "start": [
+                1.27,
+                10
+              ],
+              "end": [
+                2.23,
+                10
+              ]
+            },
+            {
+              "id": "l0-o11",
+              "kind": "door",
+              "a": "l0-s1",
+              "b": "l0-hall",
+              "start": [
+                4.77,
+                5.7749999999999995
+              ],
+              "end": [
+                5.73,
+                5.7749999999999995
+              ],
+              "hinge": "left",
+              "swing": "in"
+            },
+            {
+              "id": "l0-o12",
+              "kind": "window",
+              "a": "l0-s1",
+              "b": null,
+              "start": [
+                4.34,
+                10
+              ],
+              "end": [
+                6.16,
+                10
+              ]
+            },
+            {
+              "id": "l0-o13",
+              "kind": "door",
+              "a": "l0-s2",
+              "b": "l0-hall",
+              "start": [
+                8.27,
+                5.7749999999999995
+              ],
+              "end": [
+                9.23,
+                5.7749999999999995
+              ],
+              "hinge": "left",
+              "swing": "in"
+            },
+            {
+              "id": "l0-o14",
+              "kind": "window",
+              "a": "l0-s2",
+              "b": null,
+              "start": [
+                7.84,
+                10
+              ],
+              "end": [
+                9.66,
+                10
+              ]
+            },
+            {
+              "id": "l0-o15",
+              "kind": "door",
+              "a": "l0-s3",
+              "b": "l0-hall",
+              "start": [
+                11.77,
+                5.7749999999999995
+              ],
+              "end": [
+                12.73,
+                5.7749999999999995
+              ],
+              "hinge": "left",
+              "swing": "in"
+            },
+            {
+              "id": "l0-o16",
+              "kind": "window",
+              "a": "l0-s3",
+              "b": null,
+              "start": [
+                11.34,
+                10
+              ],
+              "end": [
+                13.16,
+                10
+              ]
+            }
+          ]
+        }
+      ],
+      "links": [],
+      "attachments": [],
+      "overlays": []
+    }
+  },
+  "placements": {
+    "birch/w0/floor/f0/apartment/a": {
+      "x": 2.1,
+      "y": 0.04,
+      "rotation": 0
+    },
+    "birch/w0/floor/f1/apartment/a": {
+      "x": 2.1,
+      "y": 0.04,
+      "rotation": 0
+    },
+    "birch/w0/floor/f2/apartment/a": {
+      "x": 2.1,
+      "y": 0.04,
+      "rotation": 0
+    }
+  }
+}

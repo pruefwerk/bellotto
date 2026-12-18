@@ -1,0 +1,22 @@
+<section id="api"><!--API_HEADING--><p>Search public values and types from the packaged TypeScript declarations.</p>
+<!--API_RESOURCES-->
+<label for="query">Symbol or module</label><input id="query" type="search" placeholder="Try createScene, MarkerPatch or /engine">
+<p id="count" role="status"></p><div id="entries"><!--API--></div></section>
+<script>
+{
+  const entries = Array.from(document.getElementById('entries').children)
+  const query = document.getElementById('query')
+  const count = document.getElementById('count')
+  function filterReference() {
+    const term = query.value.toLowerCase().trim()
+    let visible = 0
+    for (const entry of entries) {
+      entry.hidden = !entry.querySelector('summary').textContent.toLowerCase().includes(term)
+      if (!entry.hidden) visible++
+    }
+    count.textContent = visible + (visible === 1 ? ' entry' : ' entries')
+  }
+  query.addEventListener('input', filterReference)
+  filterReference()
+}
+</script>

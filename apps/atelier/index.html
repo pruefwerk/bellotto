@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Birch House · Bellotto Atelier · Prüfwerk</title>
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#f8f7f1;color:#232f28;font:15px/1.45 system-ui,sans-serif}
+main,header{width:min(94%,1560px);margin:auto}
+header,.row,.switches,.meta,.controls,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{height:58px;border-bottom:1px solid #bdc3b9}
+header b{font-size:20px;letter-spacing:-.7px}header span,.small{font:600 11px/1.5 system-ui;letter-spacing:1.75px;text-transform:uppercase;color:#4d6257}
+.grow{flex:1}
+h1,h2,p{margin:0}h1{font:normal clamp(37px,4vw,70px)/1.07 Georgia,serif;letter-spacing:-.045em;margin-bottom:8px}h2{font-size:18px;letter-spacing:-.5px}
+.row{margin:22px 0 20px;align-items:end}p{color:#4a5b51}
+button,select{font:inherit;font-weight:550;padding:9px 13px;border:1px solid #aeb9af;background:transparent;color:inherit;border-radius:6px;max-width:100%;cursor:pointer}
+button:hover,select:hover{border-color:#1a4939;background:#ffffff}
+button:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:3px solid #b7561f;outline-offset:3px}
+.switches{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin-bottom:18px}
+@media(max-width:1110px){.switches{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:550px){.switches{display:flex;flex-flow:column wrap;align-items:stretch;overflow-x:auto;height:102px;scroll-snap-type:x proximity;scrollbar-width:thin}.switches button{scroll-snap-align:start;min-width:126px}}
+.switches button{display:flex;gap:9px;align-items:center;padding:9px 10px;font-size:14px}
+button[aria-pressed=true]{color:white;background:#203e34;border-color:#203e34}
+i{border-radius:50%;width:18px;height:18px;border:1px solid #0002;display:inline-block;background:linear-gradient(125deg,var(--a) 50%,var(--b) 50%)}
+main{padding-bottom:28px}
+.grid{display:grid;grid-template-columns:1fr 1.14fr;gap:16px}
+article{border-radius:9px;background:white;border:1px solid #c5cdc5;overflow:hidden}
+.meta{padding:13px 18px;font-size:14px;border-bottom:1px solid #e0e4dd}
+.art{height:clamp(320px,47vh,720px);background:var(--paper)}
+.art svg{width:100%;height:100%;display:block}
+footer{padding:12px 18px;border-top:1px solid #e0e4dd;color:#44564b;font-size:13px}
+footer button{border:0;padding:4px 0;text-decoration:underline;text-underline-offset:4px;color:#154e3d}
+section{margin-top:20px;padding:20px 0;border-top:1px solid #c5cdc5;display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+.controls{font-size:14px}
+#caption{max-width:760px;flex:1 1 400px}
+label{display:flex;align-items:center;gap:7px}
+input[type=checkbox]{accent-color:#203e34;width:18px;height:18px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}.row{margin:20px 0}.art{height:clamp(265px,64vw,550px)}.switches button{padding:8px 10px;font-size:14px}.switches{gap:6px}.meta,footer{padding:12px}.row .grow{flex-basis:100%}header{gap:6px}header span{font-size:10px;letter-spacing:1px}}
+@media(max-width:480px){.meta h2{flex-basis:100%}.meta{gap:6px}header span:last-child{display:none}.art{height:68vw}.small{letter-spacing:1px}footer{font-size:12px}}
+details{margin:0 0 16px;border-block:1px solid #cad3c9;padding:10px 0}
+summary{cursor:pointer;font-weight:650}details .controls{padding-top:12px}
+input[type=color]{cursor:pointer;width:40px;height:32px;padding:2px;border:1px solid #97a89f;border-radius:4px;background:white}
+#issue{color:#8e3017}details label{display:flex;align-items:center;gap:6px}
+</style></head>
+<body>
+<header><svg width="30" height="32" viewBox="0 0 30 32" aria-hidden="true"><path d="M1 22V10L15 2L29 10V22L15 30Z" fill="#326454"/><path d="M1 10L15 18L29 10M15 18V30M8 6L22 14V26" stroke="#fff" fill="none" stroke-width="1.7"/></svg><b>Bellotto</b><span class="grow">Atelier</span><span>Drawing styles · 0.1.0 beta</span></header>
+<main>
+<div class="row"><div class="grow"><h1>Birch House</h1><p>Compare the same building and apartment across drawing styles.</p></div><label><input id="show" type="checkbox">Show work order</label><div class="controls" id="tools"><label>Work order 42<select id="status"><option>Pending</option><option>Assigned</option><option>Closed</option></select></label></div></div>
+<nav class="switches" id="styles" aria-label="Drawing style"></nav>
+<details id="mix"><summary>Customize the selected style</summary>
+<div class="controls">
+<label>Roof<input id="roofTone" type="color"></label>
+<label>Foliage<input id="leafTone" type="color"></label>
+<label>Floor<input id="floorTone" type="color"></label>
+<label>Walls<select id="texture"><option value="">As preset</option><option>solid</option><option>hatch</option><option>stipple</option><option>wash</option><option>pencil</option><option>block</option></select></label>
+<label>Exterior lines<input type="range" min="0.1" max="5" step="0.01" id="weight"></label>
+<button id="resetStyle">Reset</button><button id="saveStyle">Save style JSON</button>
+<button id="loadStyle">Open style JSON</button><input id="styleFile" type="file" accept=".json" hidden>
+</div><p role="alert" id="issue"></p></details>
+<div class="grid">
+<article><div class="meta"><h2 class="grow">Building</h2><select aria-label="Building view" id="exterior"><option value="site">Exterior</option><option value="elevation">Elevation</option><option value="section">Section</option><option value="exploded">Exploded</option></select></div>
+<div class="art" id="house"></div><footer><span class="grow">Three storeys · Three apartments</span><button id="saveSite">Save building SVG</button></footer></article>
+<article><div class="meta"><h2 class="grow">Garden apartment</h2><select aria-label="Apartment view" id="interior"><option value="isometric">Interior</option><option value="floor">Floor plan</option><option value="cutaway">Cutaway</option><option value="section">Section</option></select></div>
+<div class="art" id="unit"></div><footer><span class="grow">Furnished · Corner balcony</span><button id="saveUnit">Save apartment SVG</button></footer></article>
+</div>
+<section><p id="caption" role="status"></p></section>
+</main>
+<script type="module">
+/*LIB*/
+const $ = (id) => document.getElementById(id)
+const choices = [
+  [
+    'storybook',
+    'Storybook',
+    '#cf6844',
+    '#acc870',
+    'Terracotta roof tiles, warm plaster and timber floors. Seeded foliage keeps exports repeatable.',
+  ],
+  [
+    'ink',
+    'Ink',
+    '#161713',
+    '#fff',
+    'Black and white linework with hatched shadows. Turn off the work order for a monochrome print.',
+  ],
+  [
+    'watercolor',
+    'Watercolor',
+    '#c97259',
+    '#80a76f',
+    'Layered washes, pigment pools and fine flecks on warm paper. All texture is vector artwork.',
+  ],
+  [
+    'graphite',
+    'Graphite',
+    '#363738',
+    '#c0bfb8',
+    'Pencil shading, cross strokes and a second light pass along the contours.',
+  ],
+  [
+    'technical',
+    'Technical',
+    '#1a3854',
+    '#9cccd6',
+    'Fine engineering lines, standing roof seams and a measured grid on the apartment plan.',
+  ],
+  [
+    'minimal',
+    'Minimal',
+    '#384644',
+    '#dfe5e1',
+    'Muted surfaces with fewer facade details, fine outlines and simplified vegetation.',
+  ],
+  [
+    'clay',
+    'Clay',
+    '#cb9272',
+    '#f5dfc9',
+    'Warm monochrome materials with soft gradients and contact shadows.',
+  ],
+  [
+    'night',
+    'Night',
+    '#101c35',
+    '#ffca70',
+    'Illuminated windows stand out against deep blue walls and a dark ground.',
+  ],
+  [
+    'industrial',
+    'Industrial',
+    '#495d66',
+    '#f9ac31',
+    'Sheet metal, panel joints and a striped entry distinguish service buildings.',
+  ],
+  [
+    'sandstone',
+    'Sandstone',
+    '#b16d48',
+    '#d6b284',
+    'Warm masonry and timber with a tiled roof and a pale stone courtyard.',
+  ],
+  [
+    'wireframe',
+    'Wireframe',
+    '#25455f',
+    '#ecf5fc',
+    'Projected edges show the construction through unfilled faces.',
+  ],
+  [
+    'siteframe',
+    'Siteframe',
+    '#476787',
+    '#cbdbe9',
+    'The original technical illustration with neutral finishes and full furniture detail.',
+  ],
+  [
+    'indigo',
+    'Indigo',
+    '#19355b',
+    '#d0e3ef',
+    'An optional print palette with dark blue outlines, fine stippling and hatched roofs.',
+  ],
+  [
+    'orchard',
+    'Orchard',
+    '#59787e',
+    '#d97889',
+    'An optional Storybook variation with a slate roof, rose upholstery and pink trees.',
+  ],
+  [
+    'blueprint',
+    'Blueprint',
+    '#142f58',
+    '#99dbff',
+    'A dark technical drawing with a grid and a scale bar on the apartment floor plan.',
+  ],
+  ['sketch', 'Sketch', '#735842', '#e0d4c4', 'Broken pen lines and a warm paper background.'],
+]
+const site = lib.createScene(initial),
+  unit = site.openApartment(Object.keys(initial.interiors)[0])
+const markerChannel = lib.createMarkerChannel(site)
+let current = 'watercolor'
+const common = { style: current, markerChannel, aggregate: 'individual', overlays: [] }
+const house = lib.createViewer($('house'), site, { ...common, prefix: 'house', view: 'site' })
+const flat = lib.createViewer($('unit'), unit, {
+  ...common,
+  prefix: 'home',
+  view: 'isometric',
+  labelPlacement: 'clear',
+})
+let base, mixed
+function populate() {
+  $('roofTone').value = base.palette.roof
+  $('leafTone').value = base.palette.leaf
+  $('floorTone').value = base.palette.floor
+  $('weight').value = base.outlines.exterior
+  $('texture').value = ''
+  $('issue').textContent = ''
+}
+function choose(key) {
+  const style = packs[key] ?? key
+  house.update({ style })
+  flat.update({ style })
+  current = key
+  base = packs[key] ?? lib.defineStyle({ name: 'local', base: key })
+  mixed = null
+  populate()
+  const colors = lib.styleInfo(style)
+  document.body.style.setProperty('--paper', colors.paper)
+  for (const b of $('styles').children) b.setAttribute('aria-pressed', String(b.id === key))
+  const nav = $('styles'),
+    active = $(key)
+  if (nav.scrollWidth > nav.clientWidth)
+    nav.scrollLeft +=
+      active.getBoundingClientRect().left -
+      nav.getBoundingClientRect().left -
+      (nav.clientWidth - active.offsetWidth) / 2
+  $('caption').textContent = choices.find((a) => a[0] === key)[4]
+}
+for (const [id, title, a, b] of choices) {
+  const button = document.createElement('button')
+  button.id = id
+  button.innerHTML = '<i aria-hidden="true" style="--a:' + a + ';--b:' + b + '"></i>' + title
+  button.onclick = () => choose(id)
+  $('styles').append(button)
+}
+$('exterior').onchange = () => house.update({ view: $('exterior').value })
+$('interior').onchange = () => flat.update({ view: $('interior').value })
+function preview(style) {
+  house.update({ style })
+  flat.update({ style })
+  mixed = style
+  document.body.style.setProperty('--paper', style.palette.paper)
+  $('caption').textContent =
+    'Custom style · ' + style.base + ' · ' + style.outlines.exterior + ' exterior line weight'
+  for (const b of $('styles').children) b.setAttribute('aria-pressed', 'false')
+  $('issue').textContent = ''
+}
+function adjust() {
+  try {
+    const palette = {
+      ...base.palette,
+      roof: $('roofTone').value,
+      leaf: $('leafTone').value,
+      floor: $('floorTone').value,
+    }
+    const materials = { ...base.materials }
+    if ($('texture').value) materials.wall = $('texture').value
+    preview(
+      lib.defineStyle({
+        ...base,
+        name: 'custom',
+        palette,
+        materials,
+        outlines: { ...base.outlines, exterior: +$('weight').value },
+      }),
+    )
+  } catch (e) {
+    $('issue').textContent = e.message
+  }
+}
+for (const id of ['roofTone', 'leafTone', 'floorTone', 'texture', 'weight']) $(id).onchange = adjust
+$('resetStyle').onclick = () => choose(current)
+$('loadStyle').onclick = () => $('styleFile').click()
+$('styleFile').onchange = async (e) => {
+  const file = e.target.files[0]
+  e.target.value = ''
+  if (!file) return
+  try {
+    if (file.size > 32768) throw Error('Style file exceeds 32 KiB.')
+    const style = lib.defineStyle(
+      lib.parseInput(await file.text(), { maxBytes: 32768, maxDepth: 5, maxNodes: 256 }),
+    )
+    preview(style)
+    current = style.base
+    base = style
+    populate()
+  } catch (err) {
+    $('issue').textContent = err.message
+  }
+}
+$('saveStyle').onclick = () => {
+  const link = document.createElement('a')
+  link.href = URL.createObjectURL(
+    new Blob([JSON.stringify(mixed ?? base, null, 2)], { type: 'application/json' }),
+  )
+  link.download = 'bellotto-' + (mixed?.name ?? current) + '.json'
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000)
+}
+function status() {
+  const text = $('status').value
+  markerChannel.patchMarkers([
+    {
+      attachment: 'ticket42',
+      text,
+      fill: { Pending: '#854328', Assigned: '#284981', Closed: '#17604d' }[text],
+    },
+  ])
+}
+$('show').onchange = () => {
+  const enabled = $('show').checked
+  $('tools').style.display = enabled ? 'flex' : 'none'
+  const overlays = enabled ? [{ type: 'label', attachment: 'ticket42' }] : []
+  house.updateOverlays(overlays)
+  flat.updateOverlays(overlays)
+}
+function save(viewer, name) {
+  const link = document.createElement('a')
+  link.href = URL.createObjectURL(new Blob([viewer.exportSVG()], { type: 'image/svg+xml' }))
+  link.download = 'birch-' + name + '-' + (mixed?.name ?? current) + '.svg'
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000)
+}
+$('saveSite').onclick = () => save(house, $('exterior').value)
+$('saveUnit').onclick = () => save(flat, 'unit-' + $('interior').value)
+$('status').onchange = status
+choose(current)
+status()
+$('show').onchange()
+</script></body></html>

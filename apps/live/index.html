@@ -1,0 +1,171 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bellotto · Live rendering lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f8;color:#182f46;font:14px/1.5 system-ui,sans-serif}main{max-width:1700px;margin:auto;padding:2vw 3vw}header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}h1{font-size:clamp(23px,3vw,34px);letter-spacing:-.04em;margin:5px 0}small{color:#536b81}header small{letter-spacing:.16em;font-size:11px;color:#2459a6}section{border:1px solid #dfe5ec;border-radius:12px;background:white;padding:15px;margin-top:12px}nav,.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}label{display:grid;gap:3px;font-size:12px;color:#50657b}select,button,input{font:inherit;border:1px solid #cbd6df;background:white;border-radius:6px;padding:8px;max-width:100%;color:#18334d}button{cursor:pointer}button.primary{background:#1b50a6;color:white;border-color:#1b50a6}button:disabled{opacity:.5}#scene{height:clamp(300px,65vh,1000px);overflow:hidden;background:#fbfcfe;display:grid;align-items:center;justify-items:center}#scene>svg{width:100%;height:100%;display:block;min-height:0}#scene [tabindex]{cursor:pointer}#scene [tabindex]:focus-visible{outline:2px solid #e29b1f}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}.stat{padding:10px 12px;border:1px solid #e1e7ed;border-radius:7px}.stat b{display:block;font:600 19px/1.4 system-ui;font-variant-numeric:tabular-nums}.stat small{font-size:12px}#status{overflow-wrap:anywhere;min-height:1.5em;margin:10px 0 0}.spacer{flex:1}@media(max-width:600px){main{padding:10px}section{padding:10px}nav>label{flex:1;min-width:120px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}#scene{height:50vh}}
+@media(max-width:600px){*{min-width:0}nav>label{min-width:128px}select,button{width:100%;min-height:42px}.row .spacer{display:none}.row button{width:auto}.stat{overflow-wrap:anywhere}#scene{grid-template-columns:1fr}}
+</style><main><header><div><small>PRÜFWERK / BELLOTTO</small><h1>Live rendering lab</h1></div><button id="export">Export SVG</button></header>
+<section><nav><label>Buildings<select id="size"><option value="25">25 · 200 references</option><option value="100">100 · 800 references</option><option value="400">400 · 3,200 references</option></select></label><label>Update mode<select id="mode"><option value="sparse">Sparse marker patch</option><option value="snapshot">Complete overlay snapshot</option></select></label><label>Batch size<select id="batch"><option value="1">1 reference</option><option value="10">10 references</option><option value="100">100 references</option></select></label><label>Graphics<select id="graphics"><option value="svg">Native SVG</option><option value="auto">Auto preview</option><option value="gpu">GPU preview</option></select></label><div class="spacer"></div><button id="step">Update once</button><button class="primary" id="run">Start updates</button><button id="reset">Reset sample</button></nav>
+<div class="stats"><div class="stat"><small>Median update time</small><b id="time">—</b></div><div class="stat"><small>Median incl. 2 frames</small><b id="frames">—</b></div><div class="stat"><small>Geometry / base builds</small><b id="base">—</b></div><div class="stat"><small>Overlay commits / sparse</small><b id="commits">—</b></div><div class="stat"><small>Changed marker nodes</small><b id="nodes">—</b></div></div><p id="status" role="status">Synthetic fixed-size, nonaggregated references. No application-specific data.</p></section>
+<section><div class="row"><b>Campus</b><div class="spacer"></div><button id="out" aria-label="Zoom out">−</button><button id="fit">Fit</button><button id="in" aria-label="Zoom in">+</button></div><div id="scene"></div></section><p><small>Update timings exclude initialization and use the latest 60 samples. Frame timings include two animation-frame callbacks; they are not GPU timing or a guaranteed display latency. GPU preview is experimental and may fall back to SVG. Export always uses the vector scene.</small></p></main>
+<script type="module">
+/*LIB*/
+const $ = (id) => document.getElementById(id),
+  host = $('scene')
+let viewer,
+  scene,
+  doc,
+  overlays,
+  serial = 0,
+  zoom = 1,
+  timer = null,
+  samples = [],
+  generation = 0,
+  busy = false
+const median = (a) => {
+  const s = [...a].sort((a, b) => a - b),
+    i = Math.floor(s.length / 2)
+  return s.length ? (s[i] + s[Math.floor((s.length - 1) / 2)]) / 2 : null
+}
+function metrics() {
+  const s = viewer.stats(),
+    p = scene.projectionStats(),
+    g = viewer.graphics(),
+    t = median(samples.map((x) => x.sync)),
+    f = median(samples.map((x) => x.frame))
+  $('time').textContent = t === null ? '—' : t.toFixed(2) + ' ms'
+  $('frames').textContent = f === null ? '—' : f.toFixed(1) + ' ms'
+  $('base').textContent = p.builds + ' / ' + s.baseCommits
+  $('commits').textContent = s.overlayCommits + ' / ' + s.sparseCommits
+  $('nodes').textContent = s.replaced.toLocaleString()
+  $('status').textContent =
+    `${doc.buildings.length} buildings · ${overlays.length} references · ${g.backend === 'webgl2' ? (g.display === 'raster' ? 'WebGL2 raster preview' : 'Vector detail; GPU texture cached') : g.state === 'fallback' ? 'Native SVG fallback' : g.state === 'loading' ? 'Preparing GPU preview' : 'Native SVG'}${g.reason ? ' · ' + g.reason : ''}`
+}
+function pause() {
+  if (timer !== null) clearInterval(timer)
+  timer = null
+  $('run').textContent = 'Start updates'
+}
+function load() {
+  pause()
+  generation++
+  busy = false
+  viewer?.destroy()
+  const count = +$('size').value
+  doc = lib.site(
+    Array.from({ length: count }, (_, i) =>
+      lib.block('b' + i, 'rectangle', {
+        x: (i % 20) * 30,
+        y: Math.floor(i / 20) * 28,
+        floors: 3,
+        roof: 'flat',
+      }),
+    ),
+    'Synthetic campus',
+  )
+  for (let i = 0; i < count; i++)
+    for (let j = 0; j < 8; j++) {
+      const id = 'r' + i + '-' + j,
+        level = Math.floor(j / 3)
+      doc.attachments.push({
+        id,
+        object: 'Reference ' + id,
+        anchor: { element: 'b' + i + '/w0/floor/f' + level + '/room/r' + level + '-' + (j % 3) },
+      })
+      doc.overlays.push({ type: 'badge', attachment: id, text: '00' })
+    }
+  overlays = structuredClone(doc.overlays)
+  scene = lib.createScene(doc)
+  viewer = lib.createViewer(host, scene, {
+    detail: 'overview',
+    aggregate: 'individual',
+    overlays,
+    acceleration: $('graphics').value,
+  })
+  zoom = 1
+  serial = 0
+  samples = []
+  metrics()
+}
+async function step() {
+  if (busy) return
+  busy = true
+  const token = generation,
+    batch = Math.min(+$('batch').value, overlays.length),
+    changes = []
+  try {
+    for (let j = 0; j < batch; j++) {
+      const i = serial++ % overlays.length,
+        o = overlays[i],
+        patch = {
+          attachment: o.attachment,
+          text: String((serial % 99) + 1).padStart(2, '0'),
+          fill: serial % 3 === 0 ? '#b84732' : serial % 2 === 0 ? '#0e8069' : '#2359d1',
+        }
+      changes.push(patch)
+      overlays[i] = { ...o, ...patch }
+    }
+    const start = performance.now()
+    if ($('mode').value === 'sparse') viewer.patchMarkers(changes)
+    else viewer.updateOverlays(overlays.slice())
+    const sync = performance.now() - start
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
+    if (token !== generation) return
+    samples.push({ sync, frame: performance.now() - start })
+    if (samples.length > 60) samples.shift()
+    metrics()
+  } catch (e) {
+    pause()
+    $('status').textContent = e.message
+  } finally {
+    if (token === generation) busy = false
+  }
+}
+$('size').onchange = load
+$('reset').onclick = load
+$('step').onclick = step
+$('mode').onchange = () => {
+  samples = []
+  metrics()
+}
+$('batch').onchange = () => {
+  samples = []
+  metrics()
+}
+$('graphics').onchange = () => {
+  viewer.setAcceleration($('graphics').value)
+  samples = []
+  metrics()
+}
+$('run').onclick = () => {
+  if (timer !== null) pause()
+  else {
+    timer = setInterval(step, 100)
+    $('run').textContent = 'Pause updates'
+  }
+}
+function scale(n) {
+  zoom = Math.max(0.5, Math.min(6, n))
+  viewer.update({ zoom })
+  metrics()
+}
+$('out').onclick = () => scale(zoom / 1.25)
+$('in').onclick = () => scale(zoom * 1.25)
+$('fit').onclick = () => {
+  zoom = 1
+  viewer.reset()
+  metrics()
+}
+$('export').onclick = () => {
+  const a = document.createElement('a'),
+    url = URL.createObjectURL(new Blob([viewer.exportSVG()], { type: 'image/svg+xml' }))
+  a.href = url
+  a.download = 'campus.svg'
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(url), 2000)
+}
+window.addEventListener('pagehide', () => {
+  pause()
+  viewer?.destroy()
+})
+setInterval(metrics, 1000)
+load()
+</script></html>

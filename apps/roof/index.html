@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Roof studio · Bellotto by Prüfwerk</title>
+<style>
+*{box-sizing:border-box;min-width:0}body{margin:0;color:#1b3444;background:#f1f4f6;font:14px/1.45 system-ui,sans-serif}
+main{width:min(1550px,100%);margin:auto;padding:24px clamp(14px,3vw,48px)}
+header,.line,.buttons,.legend{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:13px}h1,h2,p{margin:0}h1{font-size:clamp(23px,2.4vw,30px);letter-spacing:-.04em;line-height:1.13}
+h2{font-size:17px;letter-spacing:-.02em}small,.over{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:#516575;font-weight:650}
+button,select,input{font:500 14px/1.25 system-ui,sans-serif;border:1px solid #c7d2db;border-radius:7px;padding:10px 12px;color:#16344b;background:white;min-height:42px}
+button,select{cursor:pointer}button:disabled{opacity:.52}button:enabled:hover{background:#e2ecf6}
+button.primary{background:#215596;color:white;border:1px solid #13427d}button.primary:hover{background:#153e70}
+:focus-visible{outline:3px solid #2067a9;outline-offset:2px}
+label{font-size:13px;color:#415a6b;font-weight:550;display:grid;gap:5px}
+select,input{width:100%;text-overflow:ellipsis}
+.buttons{gap:7px;justify-content:flex-start}.top{margin:23px 0 15px;display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr;gap:12px}
+.grid{display:grid;grid-template-columns:1fr 300px;gap:16px;align-items:start}
+section,aside{border:1px solid #d5dfe6;background:#fff;border-radius:12px;overflow:hidden}
+.pad{padding:16px 18px}.legend{gap:16px;justify-content:flex-start;font-size:12px;font-weight:550;min-height:48px}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend i{display:inline-block;width:20px;border-top:3px solid}
+#drawing{height:clamp(380px,56vh,720px);background:radial-gradient(#dce4ec .8px,transparent 1px) 0 0/19px 19px,#fafcfe;border-block:1px solid #e3eaf0}
+#drawing svg{width:100%;height:100%;display:block}
+#angle{padding:0;accent-color:#1a558b;min-height:30px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);background:#f8fafc;border-top:1px solid #dce5ec}
+.stats div{padding:13px 15px}.stats b{font-size:19px;display:block;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+aside .pad,.pair{display:grid;gap:12px}aside .pad+.pad{border-top:1px solid #dde5eb}.pair{grid-template-columns:1fr 1fr}
+input[type=checkbox]{width:17px;min-height:17px;accent-color:#205b8d;margin:0}
+.check{display:flex;gap:8px;align-items:center;min-height:28px}
+#status,footer,.hint{color:#536777;font-size:13px;overflow-wrap:anywhere}#status{min-height:38px}#status[data-invalid=true]{color:#a63621}
+footer{padding:14px 0}output{font-variant-numeric:tabular-nums}.turn{flex:1}
+#closed{font-size:12px;font-weight:600;color:#145d54}#closed[data-closed=false]{color:#9e3b27}
+details{border-top:1px solid #dde5eb}summary{cursor:pointer;font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:12px}th,td{text-align:left;padding:6px;border-bottom:1px solid #e1e9ee}td:last-child,th:last-child{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:950px){.grid{grid-template-columns:1fr}#drawing{height:45vh;min-height:300px}aside .pad{grid-template-columns:1fr 1fr}aside .pad>*:is(h2,.line,.buttons,p){grid-column:1/-1}.top{grid-template-columns:1fr 1fr}}
+@media(max-width:550px){main{padding-top:15px}.top{margin-top:13px}#drawing{height:37vh;min-height:240px}.stats{grid-template-columns:1fr 1fr}.pad{padding:12px}.legend{gap:9px}.stats b{font-size:17px}aside .pad{grid-template-columns:1fr}button,select,input{font-size:13px;padding:9px}.turn{min-width:116px}}
+</style></head>
+<body><main>
+<header><div class="logo"><svg width="44" height="44" aria-hidden="true" viewBox="0 0 44 44"><path d="M22 1 42 12V32L22 43 2 32V12Z" fill="#1d3e56"/><path d="M22 1 42 12 22 23 2 12Z" fill="#7ca6d4"/><path d="M22 23 42 12V32L22 43Z" fill="#416d9a"/><path d="M3 22 22 32 41 22M22 23V42" stroke="#fff" fill="none" stroke-width="1.7"/></svg>
+<div><div class="over">Prüfwerk · Bellotto</div><h1>Roof studio</h1></div></div>
+<div class="buttons"><input id="importDoc" hidden type="file" accept=".json"><button id="openDoc">Open</button><button id="save">Save site JSON</button><button class="primary" id="export">Export SVG</button></div></header>
+<div class="top">
+<label>Building<select id="type"><option value="cross">Cross gables</option><option value="offset">Garden wings</option><option value="court">Courtyard</option><option value="atrium">Stepped tower</option><option value="sawtooth">Workshop</option><option value="polygon">Polygonal house</option></select></label>
+<label>Projection<select id="view"><option value="isometric">Isometric</option><option value="plan">Roof plan</option><option value="elevation">Elevation</option></select></label>
+<label>Palette<select id="palette"><option value="slate">Slate blue</option><option value="tile">Terracotta</option><option value="graphite">Graphite</option><option value="ink">Drawing ink</option></select></label>
+<label>Selected wing<select id="wing"></select></label>
+</div>
+<div class="grid">
+<section aria-label="Building projection">
+<div class="line pad"><div class="legend"><span><i style="border-color:#008880"></i>Ridge or hip</span><span><i style="border-color:#dd5627"></i>Valley</span><span><i style="border-color:#975baf"></i>Abutment</span></div><span id="closed"></span></div>
+<div id="drawing"></div>
+<div class="pad line"><label class="turn">Camera rotation<input type="range" min="-180" max="180" value="-12" id="angle"></label><output id="deg" for="angle">−12°</output><button id="turn">Rotate 45°</button></div>
+<div class="stats"><div><small>Roof valleys</small><b id="valleys"></b></div><div><small>Ridges</small><b id="ridges"></b></div><div><small>Volume</small><b id="volume"></b></div><div><small>Outer area</small><b id="area"></b></div></div>
+</section>
+<aside aria-label="Wing settings">
+<form class="pad" id="form"><div class="line"><h2>Wing geometry</h2><div class="buttons"><button type="button" id="undo">Undo</button><button type="button" id="redo">Redo</button></div></div>
+<label>Roof profile<select id="roof"></select></label>
+<div class="pair"><label>Ridge axis<select id="axis"><option value="x">Along X</option><option value="y">Along Y</option></select></label><label>Pitch (°)<input id="pitch" type="number" step=".1" min="5" max="65" required></label></div>
+<div class="pair"><label>X offset (m)<input id="x" type="number" min="-60" max="60" step=".1" required></label><label>Y offset (m)<input id="y" type="number" min="-60" max="60" step=".1" required></label></div>
+<div class="pair"><label>Width (m)<input id="width" type="number" min="4" max="80" step=".1" required></label><label>Depth (m)<input id="depth" type="number" min="4" max="80" step=".1" required></label></div>
+<button class="primary" id="apply">Apply to wing</button>
+<p role="status" id="status"></p></form>
+<div class="pad"><label class="check"><input id="edges" type="checkbox" checked>Highlight roof junctions</label><label class="check"><input id="detail" type="checkbox" checked>Show façade and roof detail</label><button id="reset">Reset building</button></div>
+<details class="pad"><summary>Roof edge lengths</summary><table><thead><tr><th>Kind</th><th>Length</th></tr></thead><tbody id="lines"></tbody></table></details>
+</aside>
+</div>
+<footer>Lengths use the exposed roof surfaces. Outer area includes the underside. Windows and entrances are illustrations. Changing buildings starts a new edit history.</footer>
+</main><script type="module">
+/*LIB*/
+const $ = (id) => document.getElementById(id)
+const pretty = (k) => k[0].toUpperCase() + k.slice(1).replace(/([A-Z])/g, ' $1')
+const num = (n, s) => n.toLocaleString('en-GB', { maximumFractionDigits: 1 }) + ' ' + s
+const fields = ['x', 'y', 'width', 'depth', 'pitch']
+let original,
+  doc,
+  result,
+  back = [],
+  forward = []
+const settings = () => ({
+  view: $('view').value,
+  rotation: +$('angle').value,
+  palette: $('palette').value,
+  facade: $('detail').checked,
+  showEdges: $('edges').checked,
+})
+function status(message, invalid = false) {
+  $('status').textContent = message
+  $('status').dataset.invalid = String(invalid)
+}
+function draw(next = doc) {
+  if (original && next.id === doc.id && next !== doc)
+    lib.createScene({ ...original, buildings: [next] })
+  const r = lib.renderEnvelope(next, settings())
+  if (!r.report.closed)
+    throw Error('Open or non-manifold junction. Change the wing position or pitch.')
+  result = r
+  doc = next
+  $('drawing').innerHTML = r.svg
+  $('deg').textContent = $('angle').value + '°'
+  $('closed').textContent = 'Closed shell'
+  $('valleys').textContent = r.runs.filter((e) => e.kind === 'valley').length
+  $('ridges').textContent = r.runs.filter((e) => e.kind === 'ridge').length
+  $('area').textContent = num(r.report.surfaceArea, 'm²')
+  $('volume').textContent = num(r.report.volume, 'm³')
+  const total = new Map()
+  for (const e of r.runs) total.set(e.kind, (total.get(e.kind) || 0) + e.length)
+  $('lines').replaceChildren(
+    ...Array.from(total, ([k, n]) => {
+      const tr = document.createElement('tr')
+      for (const s of [pretty(k), num(n, 'm')]) {
+        const cell = document.createElement('td')
+        cell.textContent = s
+        tr.append(cell)
+      }
+      return tr
+    }),
+  )
+}
+function inspect() {
+  const w = doc.wings[$('wing').selectedIndex]
+  $('roof').value = w.roof
+  $('axis').value = w.roofAxis || 'x'
+  for (const k of fields) $(k).value = w[k]
+  $('undo').disabled = !back.length
+  $('redo').disabled = !forward.length
+  status(
+    'Editing ' +
+      pretty(w.id) +
+      '. The building has ' +
+      doc.wings.length +
+      (doc.wings.length === 1 ? ' wing.' : ' wings.'),
+  )
+}
+function load() {
+  const next = lib.junction($('type').value)
+  draw(next)
+  original = null
+  back = []
+  forward = []
+  $('wing').replaceChildren(...doc.wings.map((w) => new Option(pretty(w.id), w.id)))
+  inspect()
+}
+$('roof').replaceChildren(...lib.roofs.map((k) => new Option(pretty(k), k)))
+$('type').onchange = load
+$('reset').onclick = load
+$('wing').onchange = inspect
+$('form').onsubmit = (e) => {
+  e.preventDefault()
+  try {
+    const prior = doc,
+      next = structuredClone(doc),
+      i = $('wing').selectedIndex,
+      w = next.wings[i],
+      old = doc.wings[i]
+    for (const k of fields) w[k] = $(k).valueAsNumber
+    if (old.footprint)
+      w.footprint = old.footprint.map(([x, y]) => [
+        (x * w.width) / old.width,
+        (y * w.depth) / old.depth,
+      ])
+    w.roof = $('roof').value
+    w.roofAxis = $('axis').value
+    draw(next)
+    back.push(prior)
+    if (back.length > 60) back.shift()
+    forward = []
+    inspect()
+    status(
+      'Applied to ' + pretty(w.id) + '. ' + $('valleys').textContent + ' exposed valley segments.',
+    )
+  } catch (err) {
+    status(err.message, true)
+  }
+}
+function travel(from, to) {
+  if (!from.length) return
+  const d = doc
+  draw(from.at(-1))
+  to.push(d)
+  from.pop()
+  inspect()
+}
+$('undo').onclick = () => travel(back, forward)
+$('redo').onclick = () => travel(forward, back)
+for (const name of ['detail', 'edges', 'view', 'palette']) $(name).onchange = () => draw()
+let pending = false
+$('angle').oninput = () => {
+  if (!pending) {
+    pending = true
+    requestAnimationFrame(() => {
+      pending = false
+      draw()
+    })
+  }
+}
+$('turn').onclick = () => {
+  $('angle').value = ((+$('angle').value + 225) % 360) - 180
+  draw()
+}
+function download(name, data, type) {
+  const url = URL.createObjectURL(new Blob([data], { type })),
+    a = document.createElement('a')
+  a.download = name
+  a.href = url
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(url), 1200)
+}
+$('save').onclick = () =>
+  download(
+    'roof-site.json',
+    JSON.stringify(
+      original ? { ...original, buildings: [doc] } : lib.site([doc], doc.name),
+      null,
+      2,
+    ),
+    'application/json',
+  )
+$('export').onclick = () => {
+  draw()
+  download('roof-' + $('view').value + '.svg', result.svg, 'image/svg+xml')
+}
+load()
+const docInput = $('importDoc')
+if (docInput && $('openDoc')) {
+  $('openDoc').onclick = () => docInput.click()
+  docInput.onchange = async () => {
+    const file = docInput.files[0]
+    if (!file) return
+    try {
+      const text = await (file.size > lib.inputLimits.maxBytes
+        ? Promise.reject(Error('File exceeds 8 MiB'))
+        : file.text())
+      const d = lib.createScene(lib.parseInput(text)).document()
+      if (d.version !== 2 || d.buildings.length !== 1) throw Error('Open a single building site.')
+      const b = d.buildings[0]
+      if (d.interiors && Object.keys(d.interiors).length)
+        throw Error('Use Spatial studio to edit linked interiors.')
+      const old = original
+      original = null
+      try {
+        draw(b)
+      } catch (e) {
+        original = old
+        throw e
+      }
+      original = d
+      back = []
+      forward = []
+      $('wing').replaceChildren(...b.wings.map((w) => new Option(pretty(w.id), w.id)))
+      inspect()
+      status('Opened ' + d.name)
+    } catch (e) {
+      status(e.message, true)
+    } finally {
+      docInput.value = ''
+    }
+  }
+}
+</script></body></html>

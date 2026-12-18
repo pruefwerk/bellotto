@@ -1,0 +1,12 @@
+{
+  "overrides": [
+    {
+      "files": "*.{js,mjs,cjs,jsx}",
+      "options": {
+        "printWidth": 100,
+        "semi": false,
+        "singleQuote": true
+      }
+    }
+  ]
+}

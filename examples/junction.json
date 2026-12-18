@@ -1,0 +1,203 @@
+{
+  "version": 2,
+  "id": "site",
+  "name": "Intersecting wings",
+  "buildings": [
+    {
+      "id": "arc",
+      "name": "arc",
+      "x": 0,
+      "y": 0,
+      "rotation": 24,
+      "wings": [
+        {
+          "id": "w0",
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "width": 24,
+          "depth": 14,
+          "pitch": 27,
+          "roof": "gabled",
+          "model": {
+            "version": 1,
+            "type": "residential",
+            "name": "Residential",
+            "roof": "pitched",
+            "basement": true,
+            "equipment": [
+              "solar",
+              "heatPump",
+              "ventilation",
+              "tanks"
+            ],
+            "floors": [
+              {
+                "id": "f0",
+                "name": "Ground",
+                "rooms": [
+                  {
+                    "id": "r0-0",
+                    "kind": "living"
+                  },
+                  {
+                    "id": "r0-1",
+                    "kind": "dining"
+                  },
+                  {
+                    "id": "r0-2",
+                    "kind": "bedroom"
+                  }
+                ]
+              },
+              {
+                "id": "f1",
+                "name": "Floor 1",
+                "rooms": [
+                  {
+                    "id": "r1-0",
+                    "kind": "living"
+                  },
+                  {
+                    "id": "r1-1",
+                    "kind": "dining"
+                  },
+                  {
+                    "id": "r1-2",
+                    "kind": "bedroom"
+                  }
+                ]
+              },
+              {
+                "id": "f2",
+                "name": "Floor 2",
+                "rooms": [
+                  {
+                    "id": "r2-0",
+                    "kind": "living"
+                  },
+                  {
+                    "id": "r2-1",
+                    "kind": "dining"
+                  },
+                  {
+                    "id": "r2-2",
+                    "kind": "bedroom"
+                  }
+                ]
+              }
+            ]
+          },
+          "footprint": [
+            [
+              0,
+              0
+            ],
+            [
+              24,
+              0
+            ],
+            [
+              24,
+              6
+            ],
+            [
+              12,
+              6
+            ],
+            [
+              12,
+              14
+            ],
+            [
+              0,
+              14
+            ]
+          ]
+        },
+        {
+          "id": "annex",
+          "x": 5,
+          "y": 7,
+          "z": 0,
+          "width": 24,
+          "depth": 14,
+          "pitch": 27,
+          "roof": "gabled",
+          "model": {
+            "version": 1,
+            "type": "residential",
+            "name": "Residential",
+            "roof": "pitched",
+            "basement": true,
+            "equipment": [
+              "solar",
+              "heatPump",
+              "ventilation",
+              "tanks"
+            ],
+            "floors": [
+              {
+                "id": "f0",
+                "name": "Ground",
+                "rooms": [
+                  {
+                    "id": "r0-0",
+                    "kind": "living"
+                  },
+                  {
+                    "id": "r0-1",
+                    "kind": "dining"
+                  },
+                  {
+                    "id": "r0-2",
+                    "kind": "bedroom"
+                  }
+                ]
+              },
+              {
+                "id": "f1",
+                "name": "Floor 1",
+                "rooms": [
+                  {
+                    "id": "r1-0",
+                    "kind": "living"
+                  },
+                  {
+                    "id": "r1-1",
+                    "kind": "dining"
+                  },
+                  {
+                    "id": "r1-2",
+                    "kind": "bedroom"
+                  }
+                ]
+              },
+              {
+                "id": "f2",
+                "name": "Floor 2",
+                "rooms": [
+                  {
+                    "id": "r2-0",
+                    "kind": "living"
+                  },
+                  {
+                    "id": "r2-1",
+                    "kind": "dining"
+                  },
+                  {
+                    "id": "r2-2",
+                    "kind": "bedroom"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "features": [],
+  "attachments": [],
+  "overlays": []
+}

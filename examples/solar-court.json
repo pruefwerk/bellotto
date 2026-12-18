@@ -1,0 +1,271 @@
+{
+  "version": 2,
+  "id": "site",
+  "name": "Solar court",
+  "buildings": [
+    {
+      "id": "court",
+      "name": "Solar court",
+      "x": 0,
+      "y": 0,
+      "rotation": -14,
+      "wings": [
+        {
+          "id": "w0",
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "width": 24,
+          "depth": 14,
+          "pitch": 27,
+          "roof": "gabled",
+          "model": {
+            "version": 1,
+            "type": "residential",
+            "name": "Residential",
+            "roof": "pitched",
+            "basement": true,
+            "equipment": [
+              "solar",
+              "heatPump",
+              "ventilation",
+              "tanks"
+            ],
+            "floors": [
+              {
+                "id": "f0",
+                "name": "Ground",
+                "rooms": [
+                  {
+                    "id": "r0-0",
+                    "kind": "living"
+                  },
+                  {
+                    "id": "r0-1",
+                    "kind": "dining"
+                  },
+                  {
+                    "id": "r0-2",
+                    "kind": "bedroom"
+                  }
+                ]
+              },
+              {
+                "id": "f1",
+                "name": "Floor 1",
+                "rooms": [
+                  {
+                    "id": "r1-0",
+                    "kind": "living"
+                  },
+                  {
+                    "id": "r1-1",
+                    "kind": "dining"
+                  },
+                  {
+                    "id": "r1-2",
+                    "kind": "bedroom"
+                  }
+                ]
+              },
+              {
+                "id": "f2",
+                "name": "Floor 2",
+                "rooms": [
+                  {
+                    "id": "r2-0",
+                    "kind": "living"
+                  },
+                  {
+                    "id": "r2-1",
+                    "kind": "dining"
+                  },
+                  {
+                    "id": "r2-2",
+                    "kind": "bedroom"
+                  }
+                ]
+              }
+            ]
+          },
+          "facade": true,
+          "mounts": [
+            {
+              "id": "arrayA",
+              "kind": "solar",
+              "x": 7,
+              "y": 10.4,
+              "width": 10,
+              "depth": 5,
+              "rotation": 0
+            },
+            {
+              "id": "arrayB",
+              "kind": "solar",
+              "x": 18,
+              "y": 10.4,
+              "width": 9,
+              "depth": 5,
+              "rotation": 0
+            },
+            {
+              "id": "light",
+              "kind": "skylight",
+              "x": 16,
+              "y": 4,
+              "width": 3,
+              "depth": 2
+            },
+            {
+              "id": "flue",
+              "kind": "chimney",
+              "x": 21,
+              "y": 3,
+              "width": 1.2,
+              "depth": 1.2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "annex",
+      "name": "Workshop",
+      "x": 27,
+      "y": 3,
+      "rotation": 16,
+      "wings": [
+        {
+          "id": "w0",
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "width": 13,
+          "depth": 11,
+          "pitch": 27,
+          "roof": "flat",
+          "model": {
+            "version": 1,
+            "type": "industrial",
+            "name": "Industrial",
+            "roof": "flat",
+            "basement": true,
+            "equipment": [
+              "solar",
+              "heatPump",
+              "ventilation",
+              "tanks"
+            ],
+            "floors": [
+              {
+                "id": "f0",
+                "name": "Ground",
+                "rooms": [
+                  {
+                    "id": "r0-0",
+                    "kind": "production"
+                  },
+                  {
+                    "id": "r0-1",
+                    "kind": "storage"
+                  },
+                  {
+                    "id": "r0-2",
+                    "kind": "workshop"
+                  }
+                ]
+              }
+            ]
+          },
+          "facade": true,
+          "mounts": [
+            {
+              "id": "air",
+              "kind": "ventilation",
+              "x": 4,
+              "y": 3,
+              "width": 5,
+              "depth": 2.5
+            },
+            {
+              "id": "pump",
+              "kind": "heatPump",
+              "x": 9,
+              "y": 3,
+              "width": 2.2,
+              "depth": 2.4
+            },
+            {
+              "id": "terrace",
+              "kind": "deck",
+              "x": 6.5,
+              "y": 7.8,
+              "width": 10,
+              "depth": 4
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "features": [
+    {
+      "id": "lawn",
+      "kind": "lawn",
+      "x": 0,
+      "y": 14,
+      "width": 24,
+      "depth": 6
+    },
+    {
+      "id": "walk",
+      "kind": "path",
+      "x": 25,
+      "y": 0,
+      "width": 1.8,
+      "depth": 22
+    },
+    {
+      "kind": "tree",
+      "id": "oak0",
+      "x": 1,
+      "y": 16,
+      "width": 2,
+      "depth": 2
+    },
+    {
+      "kind": "tree",
+      "id": "oak1",
+      "x": 6,
+      "y": 16,
+      "width": 2,
+      "depth": 2
+    },
+    {
+      "kind": "tree",
+      "id": "oak2",
+      "x": 11,
+      "y": 16,
+      "width": 2,
+      "depth": 2
+    },
+    {
+      "kind": "tree",
+      "id": "oak3",
+      "x": 16,
+      "y": 16,
+      "width": 2,
+      "depth": 2
+    },
+    {
+      "kind": "tree",
+      "id": "oak4",
+      "x": 21,
+      "y": 16,
+      "width": 2,
+      "depth": 2
+    }
+  ],
+  "attachments": [],
+  "overlays": []
+}

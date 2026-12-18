@@ -1,0 +1,533 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spatial studio · Bellotto by Prüfwerk</title>
+<style>
+*{box-sizing:border-box;min-width:0}body{margin:0;color:#1b3444;background:#f1f4f6;font:14px/1.45 system-ui,sans-serif}
+main{width:min(1550px,100%);margin:auto;padding:24px clamp(14px,3vw,48px)}
+header,.line,.buttons,.legend{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:13px}h1,h2,p{margin:0}h1{font-size:clamp(23px,2.4vw,30px);letter-spacing:-.04em;line-height:1.13}
+h2{font-size:17px;letter-spacing:-.02em}small,.over{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:#516575;font-weight:650}
+button,select,input{font:500 14px/1.25 system-ui,sans-serif;border:1px solid #c7d2db;border-radius:7px;padding:10px 12px;color:#16344b;background:white;min-height:42px}
+button,select{cursor:pointer}button:disabled{opacity:.52}button:enabled:hover{background:#e2ecf6}
+button.primary{background:#215596;color:white;border:1px solid #13427d}button.primary:hover{background:#153e70}
+:focus-visible{outline:3px solid #2067a9;outline-offset:2px}
+label{font-size:13px;color:#415a6b;font-weight:550;display:grid;gap:5px}
+select,input{width:100%;text-overflow:ellipsis}
+.buttons{gap:7px;justify-content:flex-start}.top{margin:23px 0 15px;display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr;gap:12px}
+.grid{display:grid;grid-template-columns:1fr 300px;gap:16px;align-items:start}
+section,aside{border:1px solid #d5dfe6;background:#fff;border-radius:12px;overflow:hidden}
+.pad{padding:16px 18px}.legend{gap:16px;justify-content:flex-start;font-size:12px;font-weight:550;min-height:48px}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend i{display:inline-block;width:20px;border-top:3px solid}
+#drawing{height:clamp(380px,56vh,720px);background:radial-gradient(#dce4ec .8px,transparent 1px) 0 0/19px 19px,#fafcfe;border-block:1px solid #e3eaf0}
+#drawing svg{width:100%;height:100%;display:block}
+#angle{padding:0;accent-color:#1a558b;min-height:30px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);background:#f8fafc;border-top:1px solid #dce5ec}
+.stats div{padding:13px 15px}.stats b{font-size:19px;display:block;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+aside .pad,.pair{display:grid;gap:12px}aside .pad+.pad{border-top:1px solid #dde5eb}.pair{grid-template-columns:1fr 1fr}
+input[type=checkbox]{width:17px;min-height:17px;accent-color:#205b8d;margin:0}
+.check{display:flex;gap:8px;align-items:center;min-height:28px}
+#status,footer,.hint{color:#536777;font-size:13px;overflow-wrap:anywhere}#status{min-height:38px}#status[data-invalid=true]{color:#a63621}
+footer{padding:14px 0}output{font-variant-numeric:tabular-nums}.turn{flex:1}
+#closed{font-size:12px;font-weight:600;color:#145d54}#closed[data-closed=false]{color:#9e3b27}
+details{border-top:1px solid #dde5eb}summary{cursor:pointer;font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:12px}th,td{text-align:left;padding:6px;border-bottom:1px solid #e1e9ee}td:last-child,th:last-child{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:950px){.grid{grid-template-columns:1fr}#drawing{height:45vh;min-height:300px}aside .pad{grid-template-columns:1fr 1fr}aside .pad>*:is(h2,.line,.buttons,p){grid-column:1/-1}.top{grid-template-columns:1fr 1fr}}
+@media(max-width:550px){main{padding-top:15px}.top{margin-top:13px}#drawing{height:37vh;min-height:240px}.stats{grid-template-columns:1fr 1fr}.pad{padding:12px}.legend{gap:9px}.stats b{font-size:17px}aside .pad{grid-template-columns:1fr}button,select,input{font-size:13px;padding:9px}.turn{min-width:116px}}
+#drawing [data-attachments]{cursor:pointer}#drawing [data-attachments]:focus-visible{outline:3px solid #13427d}.stats small{letter-spacing:.055em}#siteName{overflow-wrap:anywhere}#moves{max-height:160px;overflow:auto}#moves td{overflow-wrap:anywhere}#where{font-variant-numeric:tabular-nums}#drawing{height:clamp(460px,60vh,850px)}@media(max-width:950px){#drawing{height:50vw;min-height:230px}} #slab{font-variant-numeric:tabular-nums}#slab strong{color:#1c4f7c}
+#slab p{margin-top:5px}#slab .buttons{margin-top:10px}
+#editing{display:grid;gap:10px;margin-top:12px}#editing[hidden],#existing[hidden],#addHole[hidden]{display:none}
+#existing{margin-top:12px}#drawing[data-editing=true]{cursor:crosshair}
+#pointLog{overflow-wrap:anywhere;max-height:90px;overflow:auto}#holeMessage{color:#9e3b27}#holeMessage:empty{display:none}
+@media(min-width:951px){.grid>section{position:sticky;top:8px}}
+@media(max-width:950px){#slab{grid-template-columns:1fr}}
+</style></head>
+<body><main>
+<header><div class="logo"><svg width="44" height="44" aria-hidden="true" viewBox="0 0 44 44"><path d="M22 1 42 12V32L22 43 2 32V12Z" fill="#1d3e56"/><path d="M22 1 42 12 22 23 2 12Z" fill="#7ca6d4"/><path d="M22 23 42 12V32L22 43Z" fill="#416d9a"/><path d="M3 22 22 32 41 22M22 23V42" stroke="#fff" fill="none" stroke-width="1.7"/></svg>
+<div><div class="over">Prüfwerk · Bellotto</div><h1>Spatial studio</h1></div></div>
+<div class="buttons"><input id="importDoc" hidden type="file" accept=".json"><button id="openDoc">Open</button><button id="save">Save site JSON</button><button class="primary" id="export">Export SVG</button></div></header>
+<div class="top">
+<label>Projection<select id="view"><option value="apartment">Furnished isometric</option><option value="floor">Floor plan</option><option value="section">Section</option><option value="exploded">Exploded building</option><option value="site">Site</option></select></label>
+<label>Building and wing<select id="wing"></select></label>
+<label>Storey<select id="floor"></select></label>
+<label>Walls<select id="walls"><option value="auto">Cutaway</option><option value="low">Low</option><option value="full">Full height</option></select></label>
+</div>
+<div class="grid">
+<section aria-label="Drawing">
+<div class="pad line"><h2 id="siteName">Birch House</h2><div class="buttons"><button id="undo">Undo</button><button id="redo">Redo</button><button id="reset">Reset camera</button></div></div>
+<div id="drawing"></div>
+<div class="pad line"><label for="angle">Rotation <output id="deg">0°</output></label><input id="angle" class="turn" type="range" min="-180" max="180" value="0">
+<label class="check"><input id="cores" type="checkbox" checked>Stairs and lifts</label>
+<label class="check"><input id="furniture" type="checkbox" checked>Furniture</label>
+<label class="check"><input id="dimensions" type="checkbox">Dimensions</label></div>
+<div class="stats">
+<div><small>Storeys</small><b id="levels"></b></div><div><small>Wall height</small><b id="total"></b></div><div><small>Linked units</small><b id="units"></b></div><div><small>Objects on site</small><b id="count"></b></div>
+</div>
+</section>
+<aside aria-label="Inspector">
+<div class="pad"><h2>Storey height</h2>
+<p class="hint" id="source"></p>
+<label>Height in metres<input type="number" step=".05" min="1" max="50" id="height"></label>
+<div class="buttons"><button id="preview">Preview</button><button class="primary" id="apply">Apply height</button></div>
+<p role="status" id="status"></p><div id="moves" hidden></div></div>
+<div class="pad" id="slab">
+<h2>Floor slab</h2>
+<div><strong id="net"></strong><p id="gross" class="hint"></p></div>
+<div>
+<button id="addHole">Draw opening</button>
+<div id="existing" hidden><label>Custom opening<select id="holeList"></select></label>
+<div class="buttons"><button id="removeHole">Remove opening</button></div></div>
+<div id="editing" hidden>
+<p class="hint">Click corners on the plan or enter coordinates in metres. The last corner connects to the first.</p>
+<div class="pair"><label>X (m)<input id="px" type="number" step="any"></label><label>Y (m)<input id="py" type="number" step="any"></label></div>
+<div class="buttons"><button id="addPoint">Add corner</button><button id="popPoint">Back</button></div>
+<p class="hint" id="pointLog" aria-live="polite"></p>
+<div class="buttons"><button class="primary" id="finishHole">Cut opening</button><button id="cancelHole">Cancel</button></div>
+</div>
+<p role="alert" id="holeMessage"></p>
+</div></div>
+<div class="pad"><h2>Spatial inspector</h2>
+<label>Attached object<select id="item"></select></label><p class="hint" id="where"></p>
+<label>Search radius in metres<input type="number" min="0" max="500" step=".5" value="5" id="radius"></label>
+<p id="info" class="hint" aria-live="polite"></p>
+</div></aside></div>
+<footer>Bellotto by Prüfwerk · Local workspace · Save the site to retain edits. Opening a document starts a new history.</footer>
+</main>
+<script type="module">
+/*LIB*/
+const $ = (id) => document.getElementById(id)
+let ws,
+  doc,
+  b,
+  w,
+  f,
+  links,
+  objects,
+  proj,
+  past = 0,
+  future = 0,
+  below = -1,
+  draft
+function slabDetails() {
+  const id = $('wing').value + '/' + (below < 0 ? 'floor/' : '') + f.id
+  const slab = ws.query().slab(id)
+  $('net').textContent = slab.netArea.toFixed(2) + ' m² net'
+  $('gross').textContent =
+    slab.grossArea.toFixed(2) +
+    ' m² gross · ' +
+    slab.openings.length +
+    ' opening' +
+    (slab.openings.length === 1 ? '' : 's')
+  $('existing').hidden = !f.voids?.length
+  fill(
+    'holeList',
+    (f.voids ?? []).map((h) => [h.id, h.id + ' · ' + h.polygon.length + ' corners']),
+  )
+  $('addHole').hidden = below >= 0
+  $('holeMessage').textContent = ''
+}
+function plot() {
+  const svg = $('drawing').querySelector('svg')
+  svg.querySelector('[data-draft]')?.remove()
+  if (!draft) return
+  const p = draft.points
+  $('pointLog').textContent = p.length
+    ? p.map(([x, y]) => x + ', ' + y).join('  ·  ')
+    : 'No corners yet'
+  $('popPoint').disabled = !p.length
+  $('finishHole').disabled = p.length < 3
+  const g = document.createElementNS(svg.namespaceURI, 'g')
+  g.setAttribute('data-draft', '')
+  g.setAttribute('pointer-events', 'none')
+  const shape = p.map((q) => proj.floorFrame.toDrawing(q))
+  g.innerHTML =
+    '<polygon points="' +
+    shape.join(' ') +
+    '" fill="#d87235" fill-opacity=".26" stroke="#ad4921" stroke-width="2.5" stroke-dasharray="6 3"/>' +
+    shape
+      .map(
+        ([x, y]) =>
+          '<circle cx="' +
+          x +
+          '" cy="' +
+          y +
+          '" r="5" fill="#ad4921" stroke="white" stroke-width="2"/>',
+      )
+      .join('')
+  svg.append(g)
+}
+function corner(x, y) {
+  if (!draft) return
+  if (![x, y].every(Number.isFinite) || x < 0 || y < 0 || x > w.width || y > w.depth) {
+    $('holeMessage').textContent = 'Enter X and Y within the wing.'
+    return
+  }
+  $('holeMessage').textContent = ''
+  draft.points.push([x, y])
+  plot()
+}
+function drawing(on) {
+  const fields = [
+    'view',
+    'wing',
+    'floor',
+    'cores',
+    'openDoc',
+    'apply',
+    'preview',
+    'undo',
+    'redo',
+    'export',
+    'height',
+    'save',
+  ]
+  if (on) {
+    draft = {
+      points: [],
+      view: $('view').value,
+      cores: $('cores').checked,
+      disabled: fields.map((k) => $(k).disabled),
+    }
+    $('view').value = 'floor'
+    $('cores').checked = false
+    for (const k of fields) $(k).disabled = true
+  } else {
+    $('view').value = draft.view
+    $('cores').checked = draft.cores
+    fields.forEach((k, i) => ($(k).disabled = draft.disabled[i]))
+    draft = undefined
+  }
+  $('drawing').dataset.editing = String(on)
+  $('editing').hidden = !on
+  $('existing').hidden = on || !f.voids?.length
+  $('addHole').hidden = on
+  $('holeMessage').textContent = ''
+  draw()
+  $(on ? 'px' : 'addHole').focus({ preventScroll: true })
+}
+function editCut(remove = false) {
+  const holes = structuredClone(f.voids ?? [])
+  if (remove)
+    holes.splice(
+      holes.findIndex((h) => h.id === $('holeList').value),
+      1,
+    )
+  else {
+    let i = 1
+    while (holes.some((h) => h.id === 'opening' + i)) i++
+    holes.push({ id: 'opening' + i, polygon: draft.points })
+  }
+  const result = ws.transact((d) => {
+    const level = d.buildings
+      .find((o) => o.id === b.id)
+      .wings.find((o) => o.id === w.id)
+      .model.floors.find((o) => o.id === f.id)
+    if (holes.length) level.voids = holes
+    else delete level.voids
+  })
+  if (!result.valid) {
+    $('holeMessage').textContent = result.error || 'Opening would invalidate an attachment.'
+    return
+  }
+  if (draft) drawing(false)
+  past = Math.min(32, past + 1)
+  future = 0
+  refresh()
+  note(remove ? 'Opening removed.' : 'Opening added.')
+}
+$('addHole').onclick = () => drawing(true)
+$('cancelHole').onclick = () => drawing(false)
+$('addPoint').onclick = () => corner($('px').valueAsNumber, $('py').valueAsNumber)
+$('popPoint').onclick = () => {
+  draft.points.pop()
+  plot()
+}
+$('finishHole').onclick = () => editCut()
+$('removeHole').onclick = () => editCut(true)
+document.addEventListener('keydown', (e) => {
+  if (draft && e.key === 'Escape') drawing(false)
+})
+function fill(id, entries) {
+  const node = $(id),
+    value = node.value
+  node.replaceChildren(...entries.map(([v, name]) => new Option(name, v)))
+  if (entries.some(([v]) => v === value)) node.value = value
+}
+function note(msg, bad = false) {
+  $('status').textContent = msg
+  $('status').dataset.invalid = bad
+  $('moves').hidden = true
+}
+function inspect() {
+  const a = objects.find((o) => o.id === $('item').value)
+  $('item').disabled = !a
+  $('radius').disabled = !a
+  $('where').textContent = a
+    ? 'World XYZ · ' + a.position.map((x) => x.toFixed(2)).join(', ') + ' m'
+    : 'No attached objects'
+  const r = $('radius').valueAsNumber
+  if (!a || !Number.isFinite(r) || r < 0) {
+    $('info').textContent = ''
+    return
+  }
+  const q = ws.query(),
+    rooms = q.locate(a.position).filter((e) => ['space', 'room'].includes(e.kind)),
+    room = rooms.find((e) => e.id === a.anchor.element) ?? rooms[0]
+  const near = q.nearby(a.position, r).length - 1
+  $('info').textContent =
+    (room ? q.adjacent(room.id).length + ' adjacent rooms · ' : '') +
+    near +
+    (near === 1 ? ' other object within ' : ' other objects within ') +
+    r +
+    ' m'
+}
+function draw() {
+  const view = $('view').value,
+    angle = Number($('angle').value)
+  $('angle').disabled = view === 'site'
+  $('walls').disabled = ['site', 'floor'].includes(view)
+  $('cores').disabled = !!draft || view === 'site'
+  $('furniture').disabled = view === 'site'
+  $('dimensions').disabled = view === 'site'
+  $('deg').textContent = view === 'site' ? 'Fixed' : angle + '°'
+  proj = ws.scene().project({
+    view,
+    wing: $('wing').value,
+    floor: f.id,
+    rotation: angle,
+    walls: $('walls').value,
+    dimensions: $('dimensions').checked,
+    furnished: $('furniture').checked,
+    physical: true,
+    cores: $('cores').checked,
+    collision: 'avoid',
+    aggregate: 'individual',
+    transparent: true,
+  })
+  $('drawing').innerHTML = proj.svg
+  plot()
+}
+function refresh() {
+  doc = ws.document()
+  fill(
+    'wing',
+    doc.buildings.flatMap((b) => b.wings.map((w) => [b.id + '/' + w.id, b.name + ' · ' + w.id])),
+  )
+  const key = $('wing').value
+  b = doc.buildings.find((b) => key.split('/')[0] === b.id)
+  w = b.wings.find((w) => w.id === key.split('/')[1])
+  const floors = w.model.floors
+  const basements = w.model.basement ? (w.basements ?? [3]) : []
+  fill('floor', [
+    ...floors.map((f) => [f.id, f.name || f.id]),
+    ...basements.map((h, i) => ['@' + i, 'Basement ' + (i + 1)]),
+  ])
+  const value = $('floor').value
+  below = value.startsWith('@') ? Number(value.slice(1)) : -1
+  f =
+    below < 0
+      ? floors.find((v) => v.id === value)
+      : { id: 'basement' + (below ? below + 1 : ''), height: basements[below] }
+  const i = floors.indexOf(f)
+  slabDetails()
+  links = []
+  for (const [id, d] of Object.entries(doc.interiors ?? {})) {
+    const at = floors.findIndex((l) => id.startsWith(key + '/floor/' + l.id + '/apartment/'))
+    if (at >= 0 && d.levels[i - at]) links.push([id, i - at])
+  }
+  $('siteName').textContent = doc.name
+  $('height').value = f.height ?? 3
+  $('source').textContent =
+    f.heightSource === 'interior'
+      ? 'Updates all linked levels on this storey. Upper floors move with it.'
+      : 'Sets a fixed height. Linked levels must fit.'
+  if (below >= 0)
+    $('source').textContent =
+      'Basement height can range from 1.8 to 20 metres. The ground level stays fixed.'
+  $('height').min = below >= 0 ? '1.8' : '1'
+  $('height').max = below >= 0 ? '20' : '50'
+  $('levels').textContent = floors.length
+  $('total').textContent = floors.reduce((sum, v) => sum + (v.height ?? 3), 0).toFixed(2) + ' m'
+  $('units').textContent = Object.keys(doc.interiors ?? {}).filter((id) =>
+    id.startsWith(key + '/'),
+  ).length
+  objects = ws.query().objects()
+  $('count').textContent = objects.length
+  fill(
+    'item',
+    objects.map((a) => [
+      a.id,
+      a.id + ' · ' + (typeof a.object === 'string' ? a.object : a.anchor.element),
+    ]),
+  )
+  const local = objects.find((a) =>
+    links.some(([id]) => a.anchor.element.startsWith(id + '/unit/')),
+  )
+  if (
+    local &&
+    !objects.some(
+      (a) =>
+        a.id === $('item').value &&
+        links.some(([id]) => a.anchor.element.startsWith(id + '/unit/')),
+    )
+  )
+    $('item').value = local.id
+  $('undo').disabled = !past
+  $('redo').disabled = !future
+  note('Revision ' + ws.revision() + ' · Preview a change to check object positions.')
+  inspect()
+  draw()
+}
+function run(fn) {
+  try {
+    fn()
+  } catch (e) {
+    note(e.message, true)
+  }
+}
+function heightChange(commit) {
+  const value = $('height').valueAsNumber
+  if (!Number.isFinite(value) || value < 1 || value > 50)
+    throw Error('Use a height between 1 and 50 metres.')
+  const change = (d) => {
+    const wing = d.buildings.find((v) => v.id === b.id).wings.find((v) => v.id === w.id)
+    if (below >= 0) {
+      wing.basements ??= [3]
+      wing.basements[below] = value
+    } else if (f.heightSource === 'interior')
+      for (const [id, j] of links) d.interiors[id].levels[j].height = value
+    else wing.model.floors.find((v) => v.id === f.id).height = value
+  }
+  const result = commit ? ws.transact(change) : ws.preview(change)
+  if (!result.valid) {
+    note(result.error || 'Edit refused. Check attachment positions.', true)
+    return
+  }
+  const moved = result.changes.filter((c) => c.status === 'transformed')
+  if (commit) {
+    past = Math.min(past + 1, 32)
+    future = 0
+    refresh()
+  }
+  note(
+    (commit ? 'Applied · Revision ' + ws.revision() : 'Preview') +
+      ' · ' +
+      moved.length +
+      ' of ' +
+      result.changes.length +
+      ' objects ' +
+      (commit ? 'moved.' : 'would move.'),
+  )
+  const t = document.createElement('table')
+  for (const [id, value] of [
+    ['Object', 'Height change'],
+    ...moved.map((a) => [a.id, (a.after[2] - a.before[2]).toFixed(2) + ' m']),
+  ]) {
+    const row = t.insertRow()
+    row.insertCell().textContent = id
+    row.insertCell().textContent = value
+  }
+  $('moves').replaceChildren(t)
+  $('moves').hidden = !moved.length
+}
+function load(d) {
+  const old = ws,
+    prev = [past, future]
+  try {
+    ws = lib.createWorkspace(d)
+    past = future = 0
+    refresh()
+  } catch (e) {
+    ws = old
+    ;[past, future] = prev
+    if (ws) refresh()
+    throw e
+  }
+}
+for (const id of ['floor', 'wing']) $(id).onchange = () => run(refresh)
+for (const id of ['cores', 'furniture', 'dimensions', 'walls', 'view'])
+  $(id).onchange = () => run(draw)
+for (const id of ['item', 'radius']) $(id).oninput = () => run(inspect)
+let frame
+$('angle').oninput = () => {
+  cancelAnimationFrame(frame)
+  frame = requestAnimationFrame(() => run(draw))
+}
+$('height').oninput = () => note('Preview or apply the new height.')
+$('reset').onclick = () => {
+  $('angle').value = 0
+  run(draw)
+}
+$('preview').onclick = () => run(() => heightChange(false))
+$('apply').onclick = () => run(() => heightChange(true))
+$('undo').onclick = () =>
+  run(() => {
+    if (ws.undo()) {
+      past--
+      future++
+      refresh()
+    }
+  })
+$('redo').onclick = () =>
+  run(() => {
+    if (ws.redo()) {
+      past++
+      future--
+      refresh()
+    }
+  })
+function select(e) {
+  if (draft) {
+    if (e.type === 'click') {
+      const svg = $('drawing').querySelector('svg')
+      const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse())
+      corner(...proj.floorFrame.toFloor([p.x, p.y]).map((n) => Math.round(n * 100) / 100))
+    }
+    return
+  }
+  const ids = e.target.closest('[data-attachments]')?.dataset.attachments.split(' ')
+  if (!ids) return
+  if (e.type === 'keydown') {
+    if (!['Enter', ' '].includes(e.key)) return
+    e.preventDefault()
+  }
+  $('item').value = ids[0]
+  inspect()
+}
+$('drawing').onclick = select
+$('drawing').onkeydown = select
+function download(name, type, content) {
+  const a = document.createElement('a'),
+    url = URL.createObjectURL(new Blob([content], { type }))
+  a.href = url
+  a.download = name
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 2000)
+}
+$('save').onclick = () =>
+  download('site.json', 'application/json', JSON.stringify(ws.document(), null, 2))
+$('export').onclick = () =>
+  download('building-' + $('view').value + '.svg', 'image/svg+xml', proj.svg)
+$('openDoc').onclick = () => $('importDoc').click()
+$('importDoc').onchange = async (e) => {
+  const file = e.target.files[0]
+  if (!file) return
+  try {
+    load(
+      lib.parseInput(
+        await (file.size > lib.inputLimits.maxBytes
+          ? Promise.reject(Error('File exceeds 8 MiB'))
+          : file.text()),
+      ),
+    )
+    note('Opened ' + doc.name)
+  } catch (e) {
+    note(e.message, true)
+  } finally {
+    e.target.value = ''
+  }
+}
+load(example)
+</script></body></html>

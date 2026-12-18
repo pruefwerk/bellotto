@@ -1,0 +1,16 @@
+node_modules/
+dist/
+*.tgz
+*.log
+*.tsbuildinfo
+.DS_Store
+.env
+.env.*
+__pycache__/
+examples/*.svg
+examples/**/.svelte-kit/
+coverage/
+bench.json
+.direnv/
+
+governance/

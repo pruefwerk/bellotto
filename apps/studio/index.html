@@ -1,0 +1,1324 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bellotto Studio · Prüfwerk</title>
+<style>
+*{box-sizing:border-box;min-width:0}body{margin:0;color:#1b303a;background:#f6f7f5;font:14px/1.45 system-ui,sans-serif;--line:#cfd8da;--ink:#172e3b;--green:#006554}h1,h2,p{margin:0}header,nav,.row,.title,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header{background:var(--ink);color:white;padding:15px 26px;gap:14px}header strong{font-size:19px;letter-spacing:-.7px}header small{color:#b4d8d0;letter-spacing:1.5px}header .mark{width:26px;height:26px}header button{background:#24404d;color:white;border:1px solid #536872}header .save{background:#b3efdb;color:#122e31}button,select,input{font:inherit;border:1px solid #bdcbce;color:var(--ink);background:white;padding:8px 11px;border-radius:6px;max-width:100%}button{font-weight:600;cursor:pointer}button:disabled{opacity:.5;cursor:default}button:hover:enabled{box-shadow:inset 0 0 0 1.5px #46a690}button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #de8731;outline-offset:2px}
+.grow{flex:1}.layout{display:grid;grid-template-columns:minmax(0,1fr) 310px;min-height:calc(100vh - 72px)}main{padding:24px 28px 14px;display:flex;flex-direction:column;gap:18px}aside{background:white;border-left:1px solid var(--line);padding:24px 21px}h1{font-size:clamp(23px,2.1vw,36px);letter-spacing:-1.1px;line-height:1.18}h2{font-size:18px;letter-spacing:-.3px}.kicker{font:600 11px/1.5 ui-monospace,monospace;letter-spacing:1.6px;color:var(--green);text-transform:uppercase;margin-bottom:5px}.sub,footer,label{font-size:13px;color:#465f69}.sub{margin-top:5px}nav{gap:4px}nav button{background:none;border-color:transparent;padding:7px 10px}nav [aria-pressed=true],.primary{background:var(--green);color:white;border-color:var(--green)}
+#paper{background-color:#fff;background-image:radial-gradient(#dce4e4 .9px,transparent 1px);background-size:18px 18px;position:relative;isolation:isolate;overflow:hidden;border:1px solid var(--line);border-radius:10px;display:grid;place-items:center;min-height:440px;height:calc(100vh - 300px);flex:1}
+#drawing{position:absolute;inset:18px 14px 28px;display:grid;place-items:center}#drawing svg,#drawing canvas{display:block;width:100%;height:100%;max-width:100%;max-height:100%;position:absolute}#drawing svg [data-handle]{cursor:grab;touch-action:none}#drawing svg [data-element]{cursor:pointer}
+#drawing svg [data-site-position]{cursor:pointer}#drawing svg [data-site-selected]>polygon{stroke:#6f9892}#drawing svg [data-site-position]:focus-visible{outline:2px solid #006554;outline-offset:3px}
+#stamp,#mode{position:absolute;bottom:10px;left:15px;padding:3px 6px;font:11px ui-monospace,monospace;color:#415966;background:#fff}#mode{left:auto;right:15px}footer{justify-content:space-between}#status{max-width:75ch;color:#006050;overflow-wrap:anywhere}#status.bad{color:#9e3b19}
+section,details{padding:17px 0;border-bottom:1px solid var(--line)}summary{cursor:pointer;font-weight:650}label{display:block;margin:10px 0 6px;font-weight:550}label input,label select{display:block;width:100%;margin-top:4px;color:#18323c;font-size:14px;font-weight:400}.pair{display:grid;grid-template-columns:1fr 1fr;gap:9px}.stats{display:grid;grid-template-columns:1fr 1fr;margin-top:12px;background:#f1f6f5;padding:10px 12px;border-radius:6px}.stats strong{font-size:20px;letter-spacing:-.6px;display:block}.stats span{font-size:12px;color:#405963}#apply{width:100%;margin-top:10px}input[type=range]{padding:0;accent-color:var(--green)}#reference{word-break:break-word}#reference b{font-weight:600}dialog{border:none;border-radius:12px;padding:22px;max-width:min(660px,94vw);color:var(--ink)}dialog::backdrop{background:#14293499}dialog canvas{max-width:100%;max-height:40vh;display:block;margin:10px auto;cursor:crosshair} [hidden]{display:none!important}
+@media(max-width:980px){main{padding:18px 14px}.layout{grid-template-columns:minmax(0,1fr) 263px}aside{padding:18px 14px}header{padding:13px}header small{display:none}nav button{font-size:13px;padding:7px}#paper{height:60vh}}
+@media(max-width:720px){.layout{display:block}main{gap:11px}aside{border-left:0;border-top:1px solid var(--line)}#paper{height:55vh;min-height:310px}header{gap:6px}header strong{font-size:16px}header button{padding:6px 9px}#drawing{inset:6px 2px 32px}.title{align-items:flex-start}#mode{display:none}}
+@media(min-width:721px) and (min-height:720px){.layout{min-height:0;height:calc(100dvh - 69px)}aside{overflow:auto}main{min-height:0}#paper{height:auto;min-height:300px} }
+#lab{width:min(920px,94vw);max-width:94vw}.lab-layout{display:grid;grid-template-columns:1fr 240px;gap:24px;margin-top:12px}
+#labView{background:#f2f6f5;border:1px solid var(--line);border-radius:8px;display:grid;place-items:center;min-height:180px}
+#labView svg{width:100%;height:min(47vh,410px)}#labInfo,#labNote,#openAtrium{margin:12px 0}
+#expression{resize:vertical;width:100%;font-size:12px;padding:8px}#scan{touch-action:none}
+#tracer{width:620px}#tracer label{margin:4px 0}#tracer .row{margin:8px 0}
+@media(max-width:720px){.lab-layout{grid-template-columns:1fr;gap:0}#labView svg{height:27vh}dialog{padding:14px}}
+#unitDialog{width:min(980px,95vw);max-width:95vw}
+#unitDrawing{margin:8px 0;border:1px solid var(--line);border-radius:8px;overflow:auto;background:#fbfcfe}
+#unitDrawing svg{display:block;width:100%;height:min(58vh,640px);min-width:500px}
+#unitDrawing [data-attachments]{cursor:pointer}
+#unitDrawing [data-attachments]:focus-visible{outline:3px solid #006554}
+#unitInfo{overflow-wrap:anywhere;flex:1 1 260px}
+#openUnitView{width:100%;margin-top:10px}
+[data-handle]{touch-action:none;cursor:grab}
+[data-handle]:focus-visible{stroke:#e38c20;stroke-width:4px;outline:none}
+</style></head>
+<body>
+<header><svg class="mark" aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="#adf1d9" stroke-width="2.2"><path d="M2 10 16 3 30 10 16 17Z M2 16 16 23 30 16 M2 22 16 29 30 22"/></svg><strong>Bellotto</strong><small>STUDIO</small><span class="grow"></span>
+<button id="open">Open</button><input id="file" type="file" accept=".json,.dxf,.svg" hidden>
+<button id="geometryLab">Geometry lab</button><button id="trace">Trace image</button>
+<button id="save">Save JSON</button><button class="save" id="export">Export SVG</button></header>
+<div class="layout"><main>
+<div class="title"><div class="grow"><p class="kicker" id="crumb">Project</p><h1 id="name">Birch Court</h1></div><div class="row"><button id="undo">Undo</button><button id="redo">Redo</button></div></div>
+<nav aria-label="Drawing"><button data-view="site">Site</button><button data-view="floor">Plan</button><button data-view="apartment">Interior</button><button data-view="section">Section</button><button data-view="cutaway">Cutaway</button><button data-view="exploded">Exploded</button><button data-view="depth">Depth</button></nav>
+<div id="paper"><div id="drawing"></div><span id="stamp"></span><span id="mode">SVG · METRES</span></div>
+<footer><span id="status" role="status" aria-live="polite"></span><span id="rev"></span></footer>
+</main><aside>
+<p class="kicker">Inspector</p><h2 id="heading">Building</h2>
+<section>
+<label>Building and wing<select id="wing"></select></label>
+<label>Storey<select id="floor"></select></label>
+<div class="stats"><div><strong id="area"></strong><span>Net slab · m²</span></div><div><strong id="refs"></strong><span>References</span></div></div><p class="sub" id="roomArea"></p>
+<button id="openUnitView">Open apartment</button></section>
+<section>
+<label>Edit<select id="tool"><option value="fixture">Furniture</option><option value="corner">Room corners</option><option value="opening">Doors and windows</option><option value="building">Building position</option><option value="mount">Roof equipment</option><option value="height">Storey height</option></select></label>
+<label id="which">Selection<select id="pick"></select></label>
+<div class="pair"><label id="labX"><span>X · m</span><input id="x" type="number" step=".05"></label><label id="labY"><span>Y · m</span><input id="y" type="number" step=".05"></label></div>
+<label id="labRot">Rotation · degrees<input id="angle" type="number" step="5"></label>
+<label id="labArc">Outgoing arc · degrees<input type="number" step="any" min="-359" max="359" id="arc"></label>
+<button id="apply" class="primary">Apply changes</button>
+<p class="sub" id="help"></p>
+</section>
+<details open><summary>View settings</summary>
+<label>SVG style<select id="artStyle"><!--NAMED_STYLES--></select></label>
+<label>Surface visibility<select id="resolution"><option value="ordered">Painter order</option><option value="resolve">Clip hidden surfaces</option></select></label>
+<p class="sub" id="clipInfo"></p><label>Camera <output id="deg"></output><input id="camera" type="range" min="-180" max="180" value="0" step="5"></label>
+<div class="pair"><label>Walls<select id="walls"><option>auto</option><option>full</option><option>low</option><option>off</option></select></label><label>Grid<select id="grid"><option value=".05">5 cm</option><option value=".01">1 cm</option><option value=".1">10 cm</option></select></label></div>
+</details>
+<details id="relocation"><summary>Apartment transfer</summary>
+<label>Source on this storey<select id="source"></select></label>
+<label>Vacant destination<select id="destination"></select></label>
+<div class="row"><button id="checkMove">Preview</button><button class="primary" id="transfer">Move apartment</button></div>
+<p class="sub" id="impact" role="status"></p><br>
+<button id="dxf">Export first level DXF</button></details>
+<details><summary>Attached objects</summary><div id="reference"></div></details>
+<p class="sub">Local session · 0.1.0 beta</p>
+</aside></div>
+<dialog id="unitDialog" aria-labelledby="unitTitle">
+<div class="title"><div class="grow"><p class="kicker">Apartment detail</p><h2 id="unitTitle"></h2></div><button id="leaveUnit">Close</button></div>
+<div class="row"><label class="grow" id="unitChoice">Apartment<select id="unitKey"></select></label>
+<label class="grow" id="unitLevelBox">Level<select id="unitLevel"></select></label>
+<label class="grow">View<select id="unitMode"><option value="floor">Plan</option><option value="isometric">Interior</option></select></label></div>
+<div id="unitDrawing"></div>
+<div class="row"><p id="unitInfo" role="status"></p><button id="unitSave">Save apartment JSON</button><button class="primary" id="unitSVG">Export SVG</button></div>
+</dialog>
+<dialog id="lab" aria-labelledby="labTitle">
+<div class="title"><div class="grow"><p class="kicker">Geometry lab</p><h2 id="labTitle">Vaulted pavilion</h2></div><button id="leaveLab">Close</button></div>
+<div class="lab-layout">
+<div><div id="labView"></div><p id="labInfo" class="sub" role="status"></p></div>
+<div>
+<label>Model<select id="model"><option value="vault">Vaulted pavilion</option><option value="atrium">Curved atrium</option><option value="custom">Custom solid</option></select></label>
+<label id="labOp">Cylinder operation<select id="operation"><option value="subtract">Subtract</option><option value="intersect">Intersect</option><option value="union">Union</option></select></label>
+<label id="labSize">Radius · m<input id="radius" type="number" min=".25" max="1.85" step=".05" value="1.45"></label>
+<label id="labAngle">Rotation <output id="labDeg"></output><input id="labRotation" type="range" min="-180" max="180" step="5" value="-15"></label>
+<label hidden id="customBox">Solid expression<textarea spellcheck="false" id="expression" rows="8"></textarea></label>
+<button id="evaluate" hidden>Build solid</button>
+<p class="sub" id="labNote"></p>
+<div class="row"><button id="saveLab">Save JSON</button><button id="svgLab">Export SVG</button></div>
+<button class="primary" id="openAtrium" hidden>Open in Plan</button>
+</div></div></dialog>
+<dialog id="tracer" aria-labelledby="scanTitle">
+<div class="title"><h2 class="grow" id="scanTitle">Trace a floor plan</h2><button id="close">Close</button></div>
+<p class="sub">Calibrate with two points or enter a distance. Repair open walls before tracing. All processing stays in this browser.</p>
+<div class="row"><label class="grow">Plan image<input type="file" id="raster" accept="image/png,image/jpeg,image/webp"></label><button id="sample">Example</button><button id="blank">Blank</button></div>
+<div class="row"><label class="grow">Tool<select id="brush"><option value="scale">Calibrate</option><option value="ink">Draw wall</option><option value="erase">Erase</option><option value="corners">Rectify photo</option></select></label>
+<label>Width · px<input id="brushWidth" type="number" min="1" max="256" value="6" style="width:76px"></label><button id="undoStroke">Undo stroke</button></div>
+<div id="perspective" hidden><p class="sub">Select the four corners clockwise from top left. Set the target width and height in pixels. Rectifying replaces the image and clears repairs.</p><div class="row"><label class="grow">Width<input type="number" id="targetW" value="560"></label><label class="grow">Height<input type="number" id="targetH" value="250"></label><button id="rectify">Rectify</button></div></div>
+<canvas id="scan" width="560" height="250" aria-label="Calibrate the image or use the length fields below"></canvas>
+<div class="pair"><label>Reference · pixels<input id="pixels" type="number" value="200" min="1" step="any"></label><label>Reference · metres<input id="metres" type="number" value="5" min=".01" step="any"></label></div>
+<div class="pair"><label>Darkness threshold<input id="threshold" type="number" min="1" max="254" value="150"></label>
+<label>Bridge gaps · px<input id="gap" type="number" value="0" min="0" max="128"></label></div>
+<div class="pair"><label>Ink detection<select id="detector"><option value="fixed">Dark on light</option><option value="auto">Adaptive · dark ink</option><option value="reverse">Light on dark</option><option value="light">Adaptive · light ink</option></select></label>
+<label>Enclosed marks<select id="islands"><option value="100">Holes ≥ 100 px²</option><option value="10">Holes ≥ 10 px²</option><option value="0">Ignore and report</option></select></label></div>
+<div class="row"><button id="preview">Trace rooms</button><button id="adopt" class="primary" disabled>Open traced plan</button></div>
+<p class="sub" id="scanReport" role="status">Review the outlines before opening. Opening replaces this session.</p>
+</dialog>
+
+<script type="module">
+/*LIB*/
+const $ = (id) => document.getElementById(id)
+const roomTools = new Set(['fixture', 'corner', 'opening'])
+let ws,
+  doc,
+  wing,
+  level,
+  rows = [],
+  view = 'apartment',
+  roomTool = 'fixture',
+  projection,
+  back = 0,
+  forward = 0
+const select = (id, items, want = $(id).value) => {
+  const el = $(id)
+  el.replaceChildren(...items.map(([value, name]) => new Option(name, value)))
+  if (items.some(([v]) => v === want)) el.value = want
+}
+function tell(msg, err = false) {
+  $('status').textContent = msg
+  $('status').classList.toggle('bad', err)
+}
+function guard(fn) {
+  try {
+    fn()
+  } catch (e) {
+    tell(e.message, true)
+  }
+}
+
+function reset(d) {
+  const next = lib.createWorkspace(d)
+  next.scene().render({ view: 'site' })
+  // A newly opened site has its own editing context. A matching wing ID
+  // from the previous site can point to an empty apartment after transfer.
+  for (const id of ['wing', 'floor', 'pick', 'source', 'destination']) $(id).selectedIndex = -1
+  ws = next
+  back = forward = 0
+  sync()
+}
+function sync() {
+  doc = ws.document()
+  $('name').textContent = doc.name
+  select(
+    'wing',
+    doc.buildings.flatMap((b) => b.wings.map((w) => [b.id + '/' + w.id, b.name + ' · ' + w.id])),
+  )
+  const [bid, wid] = $('wing').value.split('/')
+  const building = doc.buildings.find((b) => b.id === bid)
+  wing = building.wings.find((w) => w.id === wid)
+  select(
+    'floor',
+    wing.model.floors.map((f) => [f.id, f.name]),
+  )
+  level = wing.model.floors.find((f) => f.id === $('floor').value)
+  const root = $('wing').value + '/floor/' + level.id
+  const q = ws.query(),
+    slab = q.slab(root),
+    refs = q.objects(root)
+  $('area').textContent = slab.netArea.toFixed(1)
+  $('refs').textContent = refs.length
+  $('crumb').textContent = $('wing').selectedOptions[0].text + ' / ' + level.name
+  $('reference').replaceChildren(
+    ...refs.map((a) => {
+      const p = document.createElement('p')
+      p.className = 'sub'
+      p.textContent = a.object + ' · ' + a.position.map((n) => n.toFixed(2)).join(', ') + ' m'
+      return p
+    }),
+  )
+  if (!refs.length) $('reference').textContent = 'No objects on this floor.'
+  const occupants = Object.entries(doc.interiors ?? {}).filter(([id]) =>
+    id.startsWith(root + '/apartment/'),
+  )
+  const roomArea = occupants
+    .flatMap(([, u]) => u.levels[0].spaces)
+    .filter((r) => r.kind !== 'balcony')
+    .reduce(
+      (n, r) =>
+        n +
+        (r.profile || r.holes?.length
+          ? lib.regionGeometry(r).netArea
+          : Math.abs(modules.polygon.area(r.polygon))),
+      0,
+    )
+  $('roomArea').textContent = roomArea
+    ? 'Linked rooms · ' + roomArea.toFixed(2) + ' m² excluding balconies'
+    : ''
+  $('rev').textContent = 'Revision ' + ws.revision()
+  $('undo').disabled = !back
+  $('redo').disabled = !forward
+  rows = []
+  const tool = $('tool').value
+  if (tool === 'building') {
+    const { name, x, y, rotation } = building
+    rows.push({ label: name, x, y, rotation })
+  } else if (tool === 'height') rows.push({ label: level.name, x: level.height ?? 3 })
+  else if (tool === 'mount') {
+    for (const m of wing.mounts ?? []) rows.push({ label: m.kind + ' · ' + m.id, ...m })
+  } else
+    for (const [key, d] of Object.entries(doc.interiors ?? {})) {
+      if (!key.startsWith($('wing').value + '/floor/')) continue
+      const idx = wing.model.floors.findIndex((f) => f.id === key.split('/')[3])
+      const l = d.levels[wing.model.floors.indexOf(level) - idx]
+      if (!l) continue
+      const add = (obj) => rows.push({ key, l: l.id, ...obj })
+      if (tool === 'opening')
+        for (const o of l.openings)
+          add({ label: o.kind + ' · ' + o.id, id: o.id, x: o.start[0], y: o.start[1] })
+      for (const r of l.spaces) {
+        if (tool === 'fixture')
+          for (const item of r.items ?? []) add({ label: item.kind + ' · ' + item.id, ...item })
+        if (tool === 'corner')
+          for (const [loop, p] of [r.profile ?? r.polygon, ...(r.holes ?? [])].entries()) {
+            const points = p.points ?? p
+            points.forEach(([x, y], i) =>
+              add({
+                label: (r.name || r.kind) + (loop ? ' · Hole ' + loop : '') + ' · ' + (i + 1),
+                id: r.id,
+                loop,
+                i,
+                x,
+                y,
+                arc: +((4 * Math.atan(p.bulges?.[i] ?? 0) * 180) / Math.PI).toFixed(8),
+              }),
+            )
+          }
+      }
+    }
+  select(
+    'pick',
+    rows.map((r, i) => [String(i), r.label]),
+  )
+  slots()
+  inspector()
+  draw()
+}
+function slots() {
+  const current = $('wing').value + '/floor/' + level.id + '/apartment/'
+  const empty = [],
+    here = []
+  for (const b of doc.buildings)
+    for (const w of b.wings)
+      for (const f of w.model.floors) {
+        const prefix = b.id + '/' + w.id + '/floor/' + f.id + '/apartment/'
+        for (const name of new Set(f.rooms.map((r) => r.apartment).filter(Boolean))) {
+          const id = prefix + name,
+            u = doc.interiors?.[id]
+          if (!u) empty.push([id, b.name + ' · ' + w.id + ' · ' + f.name + ' · ' + name])
+          else if (prefix === current) here.push([id, u.name + ' · ' + name])
+        }
+      }
+  select('source', here)
+  select('destination', empty)
+  const linked = []
+  for (const [id, unit] of Object.entries(doc.interiors ?? {})) {
+    if (!id.startsWith($('wing').value + '/floor/')) continue
+    const start = wing.model.floors.findIndex((f) => f.id === id.split('/')[3])
+    const part = wing.model.floors.indexOf(level) - start
+    if (unit.levels[part]) linked.push([id, unit.name + ' · ' + id.split('/').at(-1)])
+  }
+  select('unitKey', linked)
+  $('unitChoice').hidden = linked.length < 2
+  $('openUnitView').hidden = !linked.length
+  $('transfer').disabled = $('checkMove').disabled = !here.length || !empty.length
+  $('dxf').disabled = !here.length
+  $('impact').textContent = !here.length
+    ? 'Select a floor with a linked apartment.'
+    : !empty.length
+      ? 'No vacant apartment slots.'
+      : 'The original slot will remain vacant.'
+}
+// The detail view consumes the public API, including its filtered overlays.
+let detailScene, detailDoc, detailProjection
+function drawUnit() {
+  detailProjection = detailScene.project({
+    style: $('artStyle').value,
+    prefix: 'detail',
+    view: $('unitMode').value,
+    floor: $('unitLevel').value,
+    walls: 'low',
+    labelPlacement: 'clear',
+    collision: 'avoid',
+    aggregate: 'individual',
+  })
+  $('unitDrawing').innerHTML = detailProjection.svg
+  const n = new Set(detailProjection.clusters.flatMap((m) => m.ids)).size
+  $('unitInfo').textContent = n
+    ? (n === 1 ? '1 marker' : n + ' markers') + ' · Select a marker to inspect its object.'
+    : 'No visible markers on this level.'
+}
+function selectUnit() {
+  const key = $('unitKey').value
+  detailScene = ws.scene().openApartment(key)
+  detailDoc = detailScene.document()
+  $('unitTitle').textContent = detailDoc.name
+  const start = wing.model.floors.findIndex((f) => f.id === key.split('/')[3])
+  select(
+    'unitLevel',
+    detailDoc.levels.map((l) => [l.id, l.name]),
+    detailDoc.levels[wing.model.floors.indexOf(level) - start].id,
+  )
+  $('unitLevelBox').hidden = detailDoc.levels.length < 2
+  drawUnit()
+}
+$('openUnitView').onclick = () =>
+  guard(() => {
+    selectUnit()
+    $('unitDialog').showModal()
+  })
+$('leaveUnit').onclick = () => $('unitDialog').close()
+$('unitDialog').onclose = () => {
+  detailScene = detailDoc = detailProjection = null
+  $('unitDrawing').replaceChildren()
+}
+$('unitKey').onchange = selectUnit
+$('unitLevel').onchange = $('unitMode').onchange = drawUnit
+$('unitDrawing').onclick = $('unitDrawing').onkeydown = (e) => {
+  if (e.type === 'keydown' && !['Enter', ' '].includes(e.key)) return
+  const mark = e.target.closest('[data-attachments]')
+  if (!mark) return
+  e.preventDefault()
+  $('unitInfo').textContent = mark.dataset.attachments
+    .split(' ')
+    .map((id) => {
+      const a = detailDoc.attachments.find((item) => item.id === id)
+      return a.object + ' · ' + (a.siteAttachmentId ?? a.id) + ' · ' + a.anchor.element
+    })
+    .join(' / ')
+}
+$('unitSave').onclick = () =>
+  saveAs('apartment.json', JSON.stringify(detailDoc, null, 2), 'application/json')
+$('unitSVG').onclick = () => saveAs('apartment.svg', detailProjection.svg, 'image/svg+xml')
+function relocate(preview) {
+  const from = $('source').value,
+    to = $('destination').value
+  const report = ws.transfer(from, to, { preview })
+  const count = report.changes.filter((c) => c.status === 'remapped').length
+  if (!report.valid) {
+    $('impact').textContent = report.error || 'Incompatible destination.'
+    tell($('impact').textContent, true)
+    return
+  }
+  if (preview) {
+    $('impact').textContent = 'Fits destination · ' + count + ' references will follow.'
+    return
+  }
+  back = Math.min(32, back + 1)
+  forward = 0
+  const [b, w, , floor] = to.split('/')
+  $('wing').value = b + '/' + w
+  view = 'apartment'
+  $('tool').value = 'fixture'
+  sync()
+  $('floor').value = floor
+  sync()
+  tell('Apartment relocated · ' + count + ' references followed.')
+}
+$('checkMove').onclick = () => guard(() => relocate(true))
+$('transfer').onclick = () => guard(() => relocate(false))
+$('destination').onchange = $('source').onchange = () => {
+  $('impact').textContent = 'Preview the selected move.'
+}
+$('dxf').onclick = () =>
+  guard(() =>
+    saveAs('outline.dxf', lib.writeDXF(doc.interiors[$('source').value]), 'application/dxf'),
+  )
+
+const chosen = () => rows[Number($('pick').value)]
+function inspector() {
+  const r = chosen(),
+    tool = $('tool').value
+  $('heading').textContent = tool === 'building' && r ? r.label : level.name
+  $('which').hidden = tool === 'building'
+  $('labX').querySelector('span').textContent =
+    tool === 'height' ? 'Height · m' : tool === 'building' ? 'Site X · m' : 'X · m'
+  $('labY').querySelector('span').textContent = tool === 'building' ? 'Site Y · m' : 'Y · m'
+  $('labY').hidden = tool === 'height'
+  $('labRot').hidden = r?.rotation === undefined && tool !== 'mount'
+  for (const [id, n] of [
+    ['x', r?.x],
+    ['y', r?.y],
+    ['angle', r?.rotation],
+  ])
+    $(id).value = r ? Number((n ?? 0).toFixed(5)) : ''
+  $('labArc').hidden = tool !== 'corner' || !r
+  $('arc').value = r?.arc ?? 0
+  $('apply').disabled = !r
+  $('help').textContent = !r
+    ? 'No matching items in this selection.'
+    : {
+        building: 'Select a building in Site, then set its position and rotation.',
+        mount: 'Coordinates in the wing frame. Check placement in Site.',
+        height: 'The floor must fit its linked apartments.',
+        opening: 'Move the first endpoint along its wall. The opening keeps its width.',
+      }[tool] || 'Drag in Plan or focus the handle and use arrow keys. Enter applies coordinates.'
+}
+function apply() {
+  const r = chosen(),
+    tool = $('tool').value
+  if (!r) return
+  const x = $('x').valueAsNumber,
+    y = $('y').valueAsNumber,
+    angle = $('angle').valueAsNumber
+  if (
+    !Number.isFinite(x) ||
+    (tool !== 'height' && !Number.isFinite(y)) ||
+    (!$('labRot').hidden && !Number.isFinite(angle))
+  )
+    throw Error('Enter all visible coordinates before applying changes.')
+  const report = ws.transact((d) => {
+    const [b, w] = $('wing').value.split('/')
+    const building = d.buildings.find((t) => t.id === b)
+    if (tool === 'building') {
+      Object.assign(building, { x, y, rotation: angle })
+      return
+    }
+    const v = building.wings.find((t) => t.id === w)
+    if (tool === 'height') {
+      const f = v.model.floors.find((f) => f.id === level.id)
+      f.height = x
+      delete f.heightSource
+    } else if (tool === 'mount')
+      Object.assign(
+        v.mounts.find((o) => o.id === r.id),
+        { x, y, rotation: angle },
+      )
+    else if (tool === 'fixture')
+      d.interiors[r.key] = lib.edit(d.interiors[r.key], {
+        action: 'move',
+        id: r.id,
+        x,
+        y,
+        rotation: angle,
+      })
+    else if (tool === 'corner') {
+      const sweep = $('arc').valueAsNumber
+      if (!Number.isFinite(sweep) || Math.abs(sweep) >= 360)
+        throw Error('Arc sweep must be less than a full turn.')
+      const original = d.interiors[r.key]
+      if (!r.loop && sweep === r.arc)
+        d.interiors[r.key] = lib.moveCorner(original, r.l, r.id, r.i, [x, y], {
+          grid: +$('grid').value,
+        })
+      else {
+        const room = original.levels.find((l) => l.id === r.l).spaces.find((s) => s.id === r.id)
+        const source = r.loop ? room.holes[r.loop - 1] : (room.profile ?? room.polygon)
+        const points = structuredClone(source.points ?? source),
+          bulges = source.bulges?.slice() ?? points.map(() => 0)
+        points[r.i] = lib.snapPoint([x, y], { grid: +$('grid').value })
+        bulges[r.i] = Math.tan((sweep * Math.PI) / 720)
+        const shape = { points, bulges }
+        if (r.loop) room.holes[r.loop - 1] = bulges.some(Boolean) ? shape : points
+        else room.profile = shape
+        d.interiors[r.key] = lib.unitScene(original).document()
+      }
+    } else {
+      const o = d.interiors[r.key].levels
+        .find((l) => l.id === r.l)
+        .openings.find((o) => o.id === r.id)
+      o.end = o.end.map((n, i) => n + [x, y][i] - o.start[i])
+      o.start = [x, y]
+    }
+  })
+  if (!report.valid) throw Error(report.error || 'A reference would be lost.')
+  back = Math.min(32, back + 1)
+  forward = 0
+  sync()
+  if (tool === 'building') {
+    tell('Building position updated · ' + r.label)
+    return
+  }
+  tell(
+    'Edit applied · ' +
+      report.changes.filter((r) => r.status === 'transformed').length +
+      ' references moved.',
+  )
+}
+let engine, canvas, gpu, modelDoc, mesh, lastKey
+function release() {
+  gpu?.dispose()
+  gpu = null
+  canvas = null
+}
+function showDepth(opts) {
+  const el = $('drawing')
+  if (!gpu) {
+    canvas = document.createElement('canvas')
+    canvas.setAttribute('aria-label', 'Furnished storey depth preview')
+    gpu = lib.createMeshRenderer(canvas, { allowSoftware: true }, () => {
+      gpu = null
+      view = 'apartment'
+      draw()
+      tell('Graphics context lost. Showing SVG.', true)
+    })
+  }
+  el.replaceChildren(canvas)
+  const key = [opts.wing, opts.floor, opts.walls, opts.walls === 'auto' ? opts.rotation : 0].join(
+    '|',
+  )
+  if (modelDoc !== doc || lastKey !== key) {
+    if (!engine) engine = lib.createInteriorMeshModel(doc)
+    else if (modelDoc !== doc) engine.replace(doc)
+    mesh = engine.mesh({ ...opts, view: 'apartment' })
+    modelDoc = doc
+    lastKey = key
+  }
+  gpu.draw(mesh, opts)
+  $('mode').textContent = (gpu.stats().software ? 'SOFTWARE · ' : '') + 'WEBGL2'
+  $('stamp').textContent = mesh.vertexCount.toLocaleString('en') + ' VERTICES'
+}
+new ResizeObserver(() => {
+  if (view === 'depth' && gpu) guard(draw)
+}).observe($('drawing'))
+
+function draw() {
+  const resolve =
+    $('resolution').value === 'resolve' &&
+    ['apartment', 'cutaway', 'section', 'exploded'].includes(view)
+  $('clipInfo').textContent = ''
+  const opts = {
+    view,
+    style: $('artStyle').value,
+    hiddenSurfaces: resolve,
+    visibility: resolve ? 'hide' : 'always',
+    wing: $('wing').value,
+    floor: level.id,
+    physical: true,
+    rotation: +$('camera').value,
+    walls: $('walls').value,
+    transparent: $('artStyle').value === 'siteframe',
+    dimensions: false,
+  }
+  $('deg').textContent = opts.rotation + '°'
+  $('stamp').textContent = $('wing').value.toUpperCase() + '   /   ' + level.id.toUpperCase()
+  document
+    .querySelectorAll('[data-view]')
+    .forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === view)))
+  $('export').disabled = view === 'depth'
+  if (view === 'depth') {
+    try {
+      showDepth(opts)
+      return
+    } catch (e) {
+      release()
+      view = 'apartment'
+      draw()
+      tell('Showing SVG. ' + e.message, true)
+      return
+    }
+  }
+  $('mode').textContent = 'SVG · METRES'
+  projection = ws.scene().project(opts)
+  if (projection.visibilityStats) {
+    const v = projection.visibilityStats
+    $('clipInfo').textContent =
+      v.hidden + ' of ' + v.projected + ' faces hidden · ' + v.fragments + ' visible fragments'
+  } else if ($('resolution').value === 'resolve')
+    $('clipInfo').textContent = 'Clipping applies to Interior, Section, Cutaway and Exploded.'
+  const el = $('drawing')
+  el.innerHTML = projection.svg
+  const svg = el.querySelector('svg'),
+    r = chosen()
+  const siteEdit = view === 'site' && $('tool').value === 'building'
+  const siteBuildings = siteEdit ? new Map(doc.buildings.map((b) => [b.id, b])) : null
+  const tabbed = new Set()
+  for (const n of svg.querySelectorAll('[data-element]')) {
+    const id = n.getAttribute('data-element')
+    if (siteEdit) {
+      const [bid, wid, ...subpath] = id.split('/')
+      const building = siteBuildings.get(bid)
+      const wingId = wid ?? building?.wings[0].id
+      if (!building || subpath.length || !building.wings.some((w) => w.id === wingId)) continue
+      const target = bid + '/' + wingId
+      const selectBuilding = (event) => {
+        event.stopPropagation()
+        $('wing').value = target
+        sync()
+        if (event.type === 'keydown')
+          $('drawing')
+            .querySelector('[data-element="' + id + '"][tabindex]')
+            ?.focus()
+      }
+      n.setAttribute('data-site-position', bid)
+      const selected = opts.wing.split('/')[0] === bid
+      if (selected) n.setAttribute('data-site-selected', '')
+      n.onclick = selectBuilding
+      if (!tabbed.has(id)) {
+        tabbed.add(id)
+        n.setAttribute('tabindex', '0')
+        n.setAttribute('role', 'button')
+        n.setAttribute('aria-pressed', String(selected))
+        n.setAttribute(
+          'aria-label',
+          'Edit position of ' + building.name + (building.wings.length > 1 ? ' · ' + wingId : ''),
+        )
+        n.onkeydown = (event) => {
+          if (!['Enter', ' '].includes(event.key)) return
+          event.preventDefault()
+          selectBuilding(event)
+        }
+      }
+      continue
+    }
+    n.onclick = (e) => {
+      const i = rows.findIndex(
+        (t) => id === (t.key ? t.key + '/unit/' : $('wing').value + '/mount/') + t.id,
+      )
+      if (i >= 0) {
+        e.stopPropagation()
+        $('pick').value = String(i)
+        inspector()
+        draw()
+      }
+    }
+  }
+  if (r?.id && $('tool').value !== 'corner') {
+    const id = (r.key ? r.key + '/unit/' : opts.wing + '/mount/') + r.id
+    for (const n of svg.querySelectorAll('[data-element]'))
+      if (n.getAttribute('data-element') === id) {
+        n.setAttribute('stroke', '#00735c')
+        n.setAttribute('stroke-width', '1.4')
+      }
+  }
+  if (view !== 'floor' || !r?.key) return
+  const q = ws.query(),
+    frame = projection.floorFrame,
+    wingId = opts.wing
+  const xy = q.local(wingId, q.unitToWorld(r.key, [r.x, r.y, 0])).slice(0, 2)
+  const handle = document.createElementNS(svg.namespaceURI, 'circle')
+  const place = (p) => {
+    const [x, y] = frame.toDrawing(p)
+    handle.setAttribute('cx', x)
+    handle.setAttribute('cy', y)
+  }
+  place(xy)
+  handle.setAttribute('r', 9)
+  handle.setAttribute('fill', '#006554')
+  handle.setAttribute('stroke', 'white')
+  handle.setAttribute('stroke-width', 3)
+  handle.setAttribute('data-handle', '')
+  handle.setAttribute('tabindex', '0')
+  handle.setAttribute('role', 'button')
+  handle.setAttribute(
+    'aria-label',
+    'Move ' + r.label + ' with arrow keys. Press Enter to apply coordinates.',
+  )
+  handle.onkeydown = (e) => {
+    const delta = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1] }[
+      e.key
+    ]
+    if (!delta && !['Enter', ' '].includes(e.key)) return
+    e.preventDefault()
+    e.stopPropagation()
+    if (delta) {
+      const step = +$('grid').value * (e.shiftKey ? 5 : 1)
+      $('x').value = +(r.x + delta[0] * step).toFixed(5)
+      $('y').value = +(r.y + delta[1] * step).toFixed(5)
+    }
+    guard(apply)
+    if (handle.isConnected) inspector()
+    $('drawing').querySelector('[data-handle]')?.focus({ preventScroll: true })
+  }
+  svg.append(handle)
+  const local = (e) => {
+    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse())
+    const [x, y] = frame.toFloor([p.x, p.y])
+    return q.worldToUnit(r.key, q.world(wingId, [x, y, 0])).slice(0, 2)
+  }
+  let drag = null
+  handle.onpointerdown = (e) => {
+    if (e.button !== 0) return
+    drag = local(e)
+    handle.setPointerCapture(e.pointerId)
+  }
+  handle.onpointermove = (e) => {
+    if (!drag) return
+    const p = local(e),
+      [x, y] = lib.snapPoint([r.x + p[0] - drag[0], r.y + p[1] - drag[1]], {
+        grid: +$('grid').value,
+      })
+    $('x').value = x
+    $('y').value = y
+    place(q.local(wingId, q.unitToWorld(r.key, [x, y, 0])).slice(0, 2))
+  }
+  handle.onpointerup = () => {
+    if (drag) {
+      drag = null
+      if (+$('x').value !== r.x || +$('y').value !== r.y) guard(apply)
+      if (handle.isConnected) {
+        inspector()
+        draw()
+      }
+    }
+  }
+  handle.onpointercancel = () => {
+    drag = null
+    inspector()
+    draw()
+  }
+}
+for (const id of ['wing', 'floor', 'tool'])
+  $(id).onchange = () =>
+    guard(() => {
+      if (id === 'tool') {
+        const tool = $('tool').value
+        $('pick').selectedIndex = -1
+        if (tool === 'mount' || tool === 'building') view = 'site'
+        else if (roomTools.has(tool)) {
+          roomTool = tool
+          view = 'floor'
+        }
+      }
+      sync()
+    })
+$('pick').onchange = () => {
+  inspector()
+  draw()
+}
+$('artStyle').onchange =
+  $('camera').oninput =
+  $('walls').onchange =
+  $('resolution').onchange =
+    () => guard(draw)
+$('apply').onclick = () => guard(apply)
+for (const field of ['x', 'y', 'angle', 'arc'])
+  $(field).onkeydown = (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault()
+      guard(apply)
+    }
+    if (e.key === 'Escape') {
+      inspector()
+      draw()
+      tell('Restored current coordinates.')
+    }
+  }
+$('undo').onclick = () =>
+  guard(() => {
+    if (ws.undo()) {
+      back--
+      forward++
+      sync()
+      tell('Change undone.')
+    }
+  })
+$('redo').onclick = () =>
+  guard(() => {
+    if (ws.redo()) {
+      back++
+      forward--
+      sync()
+      tell('Change restored.')
+    }
+  })
+document.querySelectorAll('[data-view]').forEach(
+  (b) =>
+    (b.onclick = () =>
+      guard(() => {
+        view = b.dataset.view
+        const tool = $('tool').value
+        if (view === 'site' && roomTools.has(tool)) {
+          $('tool').value = 'building'
+          $('pick').selectedIndex = -1
+          sync()
+        } else if (view !== 'site' && tool === 'building') {
+          $('tool').value = roomTool
+          $('pick').selectedIndex = -1
+          sync()
+        } else draw()
+        if (view === 'depth')
+          tell('Furnished WebGL preview. Use Interior for vector export and annotations.')
+        else if (view === 'site' && $('tool').value === 'building')
+          tell('Select a building to edit its position.')
+        else tell('Select an object in the drawing or edit its coordinates.')
+      })),
+)
+function saveAs(name, body, type) {
+  const a = document.createElement('a')
+  a.download = name
+  a.href = URL.createObjectURL(new Blob([body], { type }))
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000)
+}
+$('save').onclick = () =>
+  saveAs('site.json', JSON.stringify(ws.document(), null, 2), 'application/json')
+$('export').onclick = () => saveAs('drawing.svg', projection.svg, 'image/svg+xml')
+$('open').onclick = () => $('file').click()
+$('file').onchange = async (e) => {
+  const file = e.target.files[0]
+  if (!file) return
+  e.target.value = ''
+  try {
+    const text = await (file.size > lib.inputLimits.maxBytes
+      ? Promise.reject(Error('File exceeds 8 MiB'))
+      : file.text())
+    let d = /\.dxf$/i.test(file.name)
+      ? lib.readDXF(text, { nativeCurves: true })
+      : /\.svg$/i.test(file.name)
+        ? lib.importPlan(text)
+        : lib.parseInput(text)
+    if (d.kind) {
+      $('model').value = 'custom'
+      $('expression').value = text
+      $('geometryLab').click()
+      return
+    }
+    if (d.type === 'FeatureCollection') d = lib.importPlan(d)
+    if (d.version === 3) openUnit(d)
+    else reset(d.version === 1 ? lib.upgrade(d) : d)
+    tell('Opened ' + file.name + (/\.dxf$/i.test(file.name) ? ' · Circular arcs retained.' : ''))
+  } catch (e) {
+    tell(e.message, true)
+  }
+}
+function openUnit(u) {
+  const coords = u.levels.flatMap((l) => l.spaces.flatMap((s) => s.polygon))
+  const b = lib.block('plan', 'rectangle', { name: 'Imported', floors: u.levels.length }),
+    w = b.wings[0]
+  for (const [i, k] of ['width', 'depth'].entries()) {
+    const a = coords.map((p) => p[i])
+    w[k] = Math.max(4, Math.max(...a) - Math.min(...a) + 1)
+  }
+  w.model.floors[0].rooms[0].apartment = 'a'
+  const d = lib.site([b], u.name)
+  d.interiors = { 'plan/w0/floor/f0/apartment/a': u }
+  view = 'floor'
+  $('tool').value = 'corner'
+  reset(d)
+}
+const bitmap = $('scan'),
+  ctx = bitmap.getContext('2d', { willReadFrequently: true })
+let raw,
+  points = [],
+  result,
+  loaded = 0,
+  strokes = [],
+  stroke,
+  quad = []
+function position(e) {
+  const r = bitmap.getBoundingClientRect()
+  return [
+    ((e.clientX - r.left) * bitmap.width) / r.width,
+    ((e.clientY - r.top) * bitmap.height) / r.height,
+  ]
+}
+function reversed() {
+  return ['reverse', 'light'].includes($('detector').value)
+}
+function inkLine(t) {
+  ctx.save()
+  ctx.lineJoin = 'round'
+  ctx.lineCap = 'round'
+  ctx.strokeStyle = (t.mode === 'ink') !== reversed() ? '#18272e' : '#ffffff'
+  ctx.lineWidth = t.width
+  ctx.beginPath()
+  ctx.moveTo(...t.points[0])
+  for (const q of t.points) ctx.lineTo(...q)
+  ctx.stroke()
+  ctx.restore()
+}
+$('brush').onchange = () => {
+  quad = []
+  stroke = null
+  $('perspective').hidden = $('brush').value !== 'corners'
+  invalidate()
+}
+$('undoStroke').onclick = () => {
+  if (quad.length) quad.pop()
+  else strokes.pop()
+  invalidate()
+}
+bitmap.onpointerdown = (e) => {
+  const mode = $('brush').value
+  if (mode === 'corners') {
+    if (quad.length === 4) quad = []
+    quad.push(position(e))
+    invalidate()
+    return
+  }
+  if (!['ink', 'erase'].includes(mode) || stroke) return
+  const width = $('brushWidth').valueAsNumber
+  if (!(width >= 1 && width <= 256)) {
+    $('scanReport').textContent = 'Use a brush from 1 to 256 px.'
+    return
+  }
+  bitmap.setPointerCapture(e.pointerId)
+  stroke = { mode, width, points: [position(e)] }
+  invalidate()
+}
+bitmap.onpointermove = (e) => {
+  if (stroke && bitmap.hasPointerCapture(e.pointerId)) {
+    stroke.points.push(position(e))
+    invalidate()
+  }
+}
+bitmap.onpointerup = (e) => {
+  if (stroke && bitmap.hasPointerCapture(e.pointerId)) {
+    stroke.points.push(position(e))
+    strokes.push(stroke)
+    stroke = null
+    invalidate()
+  }
+}
+bitmap.onpointercancel = () => {
+  stroke = null
+  invalidate()
+}
+$('rectify').onclick = () => {
+  try {
+    const fixed = lib.rectifyPlan(raw, quad, +$('targetW').value, +$('targetH').value)
+    bitmap.width = fixed.width
+    bitmap.height = fixed.height
+    ctx.putImageData(new ImageData(fixed.data, fixed.width, fixed.height), 0, 0)
+    $('pixels').value = ''
+    ready()
+    $('scanReport').textContent = 'Rectified image. Calibrate again.'
+  } catch (err) {
+    $('scanReport').textContent = err.message
+  }
+}
+$('blank').onclick = () => {
+  loaded++
+  bitmap.width = 560
+  bitmap.height = 250
+  ctx.fillStyle = 'white'
+  ctx.fillRect(0, 0, 560, 250)
+  $('pixels').value = 200
+  $('metres').value = 5
+  ready()
+  $('brush').value = 'ink'
+  $('scanReport').textContent = 'Draw closed walls, then trace the rooms.'
+}
+function invalidate() {
+  result = null
+  $('adopt').disabled = true
+  if (raw) ctx.putImageData(raw, 0, 0)
+  $('undoStroke').disabled = !(strokes.length || quad.length)
+  $('rectify').disabled = quad.length !== 4
+  strokes.forEach(inkLine)
+  if (stroke) inkLine(stroke)
+  if (quad.length) {
+    ctx.strokeStyle = '#c95400'
+    ctx.lineWidth = 3
+    ctx.beginPath()
+    quad.forEach(([x, y]) => {
+      ctx.fillStyle = '#bc4200'
+      ctx.fillRect(x - 4, y - 4, 8, 8)
+      ctx.lineTo(x, y)
+    })
+    if (quad.length === 4) ctx.closePath()
+    ctx.stroke()
+  }
+  ctx.strokeStyle = '#e65c16'
+  ctx.lineWidth = 3
+  points.forEach(([x, y], i) => {
+    ctx.beginPath()
+    ctx.arc(x, y, 5, 0, Math.PI * 2)
+    ctx.stroke()
+    if (i) {
+      ctx.beginPath()
+      ctx.moveTo(...points[0])
+      ctx.lineTo(x, y)
+      ctx.stroke()
+    }
+  })
+}
+function ready() {
+  strokes = []
+  quad = []
+  stroke = null
+  $('brush').value = 'scale'
+  $('perspective').hidden = true
+  $('targetW').value = bitmap.width
+  $('targetH').value = bitmap.height
+  $('detector').value = 'fixed'
+  $('threshold').disabled = false
+  points = []
+  raw = ctx.getImageData(0, 0, bitmap.width, bitmap.height)
+  invalidate()
+  $('scanReport').textContent = 'Review the scale, then trace the rooms.'
+}
+$('sample').onclick = () => {
+  loaded++
+  bitmap.width = 560
+  bitmap.height = 250
+  ctx.fillStyle = '#f6f7f5'
+  ctx.fillRect(0, 0, 560, 250)
+  ctx.strokeStyle = '#1f3443'
+  ctx.lineWidth = 6
+  ctx.strokeRect(35, 25, 490, 200)
+  for (const [x, y, a, b] of [
+    [225, 25, 225, 225],
+    [225, 115, 525, 115],
+    [360, 25, 360, 115],
+  ]) {
+    ctx.beginPath()
+    ctx.moveTo(x, y)
+    ctx.lineTo(a, b)
+    ctx.stroke()
+  }
+  $('pixels').value = 200
+  $('metres').value = 5
+  ready()
+}
+$('trace').onclick = () => {
+  if (!raw) $('sample').click()
+  $('tracer').showModal()
+}
+$('close').onclick = () => $('tracer').close()
+$('raster').onchange = async (e) => {
+  const file = e.target.files[0]
+  if (!file) return
+  const token = ++loaded
+  try {
+    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type))
+      throw Error('Use a PNG, JPEG or WebP plan.')
+    const img = new Image(),
+      url = URL.createObjectURL(file)
+    try {
+      img.src = url
+      await img.decode()
+    } finally {
+      URL.revokeObjectURL(url)
+    }
+    if (token !== loaded) return
+    const factor = Math.min(1, 1800 / Math.max(img.naturalWidth, img.naturalHeight))
+    bitmap.width = Math.round(img.naturalWidth * factor)
+    bitmap.height = Math.round(img.naturalHeight * factor)
+    ctx.drawImage(img, 0, 0, bitmap.width, bitmap.height)
+    $('pixels').value = ''
+    $('metres').value = ''
+    ready()
+    $('scanReport').textContent =
+      'Working image ' + bitmap.width + ' × ' + bitmap.height + ' px. Calibrate on this preview.'
+  } catch (err) {
+    invalidate()
+    $('scanReport').textContent = err.message
+  }
+}
+bitmap.onclick = (e) => {
+  if ($('brush').value !== 'scale') return
+  const rect = bitmap.getBoundingClientRect()
+  if (points.length === 2) points = []
+  points.push([
+    ((e.clientX - rect.left) * bitmap.width) / rect.width,
+    ((e.clientY - rect.top) * bitmap.height) / rect.height,
+  ])
+  invalidate()
+  $('pixels').value =
+    points.length < 2 ? '' : Math.hypot(...points[0].map((x, i) => x - points[1][i])).toFixed(3)
+  $('scanReport').textContent =
+    points.length < 2 ? 'Choose the other endpoint.' : 'Enter the measured distance in metres.'
+}
+for (const id of ['threshold', 'pixels', 'metres', 'gap', 'islands']) $(id).oninput = invalidate
+$('detector').onchange = () => {
+  $('threshold').disabled = ['auto', 'light'].includes($('detector').value)
+  invalidate()
+}
+$('preview').onclick = () => {
+  invalidate()
+  try {
+    const scale = lib.calibratePlan([0, 0], [+$('pixels').value, 0], +$('metres').value)
+    result = lib.tracePlan(raw, {
+      metresPerPixel: scale,
+      threshold: $('threshold').disabled ? 150 : $('threshold').valueAsNumber,
+      gap: $('gap').valueAsNumber,
+      strokes,
+      adaptive: $('threshold').disabled,
+      invert: reversed(),
+      diagonal: true,
+      minHolePixels: +$('islands').value || undefined,
+    })
+    for (const s of result.document.levels[0].spaces) {
+      ctx.beginPath()
+      for (const loop of [s.polygon, ...(s.holes ?? [])]) {
+        ctx.moveTo(loop[0][0] / scale, loop[0][1] / scale)
+        for (const [x, y] of loop) ctx.lineTo(x / scale, y / scale)
+        ctx.closePath()
+      }
+      ctx.fillStyle = '#19b89338'
+      ctx.fill('evenodd')
+      ctx.strokeStyle = '#00785e'
+      ctx.stroke()
+    }
+    const count = result.document.levels[0].spaces.length
+    $('scanReport').textContent =
+      count +
+      (count === 1 ? ' room · ' : ' rooms · ') +
+      lib.inspect(result.document).area.toFixed(2) +
+      ' m² · ' +
+      result.document.levels[0].spaces.reduce((n, r) => n + (r.holes?.length ?? 0), 0) +
+      ' holes · ' +
+      result.ignored +
+      ' specks ignored · ' +
+      result.rejected +
+      ' rejected. ' +
+      result.warnings.join(' ')
+    $('adopt').disabled = false
+  } catch (e) {
+    $('scanReport').textContent = e.message
+  }
+}
+$('adopt').onclick = () => {
+  try {
+    openUnit(result.document)
+    $('tracer').close()
+    tell('Inferred rooms. Adjust corners in Plan and verify dimensions.')
+  } catch (e) {
+    $('scanReport').textContent = e.message
+  }
+}
+
+let labSolid, labDoc, labSvg, labKey
+function sampleTree(r) {
+  const base = {
+    kind: 'extrude',
+    region: {
+      polygon: [
+        [0, 0],
+        [12, 0],
+        [12, 10],
+        [0, 10],
+      ],
+    },
+    height: 4,
+  }
+  const dome = { kind: 'dome', center: [6, 5, 4], radius: 4, height: 3 }
+  const shaft = { kind: 'cylinder', center: [6, 5, -1], radius: r, height: 9 }
+  return {
+    kind: $('operation').value,
+    operands: [{ kind: 'union', operands: [base, dome] }, shaft],
+  }
+}
+function solidDrawing({ faces }, rotation) {
+  // Light in model space. Keep the split faces in the same colour as their source.
+  const colored = faces.map((p, id) => {
+    let n = [0, 0, 0]
+    for (const [a, b] of modules.polygon.edges(p)) {
+      for (let i = 0; i < 3; i++) {
+        const j = (i + 1) % 3,
+          k = (i + 2) % 3
+        n[i] += (a[j] - b[j]) * (a[k] + b[k])
+      }
+    }
+    const len = Math.hypot(...n),
+      l = 0.62 + (0.12 * n[0] - 0.19 * n[1] + 0.31 * n[2]) / len
+    const clay = p.every((q) => q[2] >= 3.999) && p.some((q) => q[2] > 4.001)
+    const color =
+      'rgb(' +
+      (clay ? [239, 161, 103] : [151, 201, 195]).map((x) => Math.round(x * l)).join(',') +
+      ')'
+    return { p, id, color }
+  })
+  const { fragments, stats } = lib.visibleFragments(colored, { rotation })
+  const min = [Infinity, Infinity],
+    max = [-Infinity, -Infinity]
+  const content = fragments
+    .map(({ id, color, screen }) => {
+      for (const point of screen)
+        point.forEach((v, i) => {
+          min[i] = Math.min(min[i], v)
+          max[i] = Math.max(max[i], v)
+        })
+      return (
+        '<polygon data-face="' +
+        id +
+        '" fill="' +
+        color +
+        '" stroke="' +
+        color +
+        '" points="' +
+        screen.join(' ') +
+        '"/>'
+      )
+    })
+    .join('')
+  const w = max[0] - min[0],
+    h = max[1] - min[1],
+    s = Math.max(w, h) / 650,
+    m = s * 36
+  const svg =
+    '<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Visible solid surfaces" viewBox="' +
+    [min[0] - m, min[1] - m, w + 2 * m, h + 2 * m].join(' ') +
+    '" stroke-width="' +
+    s +
+    '" stroke-linejoin="round">' +
+    content +
+    '</svg>'
+  return { svg, stats }
+}
+function labDraw() {
+  const model = $('model').value,
+    atrium = model === 'atrium',
+    custom = model === 'custom'
+  $('labTitle').textContent = $('model').selectedOptions[0].text
+  $('labOp').hidden = model !== 'vault'
+  $('labSize').hidden = custom
+  $('labAngle').hidden = atrium
+  $('customBox').hidden = $('evaluate').hidden = !custom
+  $('openAtrium').hidden = !atrium
+  $('labNote').textContent = atrium
+    ? 'The outline retains two semicircles. Both holes are editable in Plan. Opening replaces this session.'
+    : custom
+      ? 'Edit the JSON tree and build to validate each operation. Dimensions in metres.'
+      : 'A dome joins a rectangular hall. A vertical cylinder cuts or extends the roof. Only visible fragments are exported.'
+  labSvg = labDoc = null
+  try {
+    const r = $('radius').valueAsNumber
+    if (!custom && !(r >= 0.25 && r <= 1.85)) throw Error('Use a radius between 0.25 and 1.85 m.')
+    if (atrium) {
+      const profile = {
+        points: [
+          [3, 0],
+          [11, 0],
+          [11, 6],
+          [3, 6],
+        ],
+        bulges: [0, 1, 0, 1],
+      }
+      const holes = [
+        lib.circleProfile([4, 3], r),
+        [
+          [8, 1.6],
+          [10.6, 1.6],
+          [10.6, 4.4],
+          [9.3, 4.4],
+          [9.3, 3],
+          [8, 3],
+        ],
+      ]
+      const { outer, holes: rings, netArea } = lib.regionGeometry({ profile, holes })
+      labDoc = lib.importPlan({
+        type: 'FeatureCollection',
+        name: 'Curved atrium',
+        features: [
+          {
+            properties: { name: 'Gallery', profile, holeProfiles: holes },
+            geometry: { type: 'Polygon', coordinates: [outer, ...rings] },
+          },
+        ],
+      })
+      const path = [profile, ...holes]
+        .map((loop) => modules.regions.profilePath(loop, (p) => p, 1))
+        .join('')
+      labSvg =
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1 -1 16 8" role="img" aria-label="Gallery with two voids"><path d="' +
+        path +
+        '" stroke="#175948" stroke-width=".08" fill="#addecf" fill-rule="evenodd"/></svg>'
+      $('labInfo').textContent =
+        netArea.toFixed(3) +
+        ' m² net · ' +
+        lib.profileGeometry(profile).length.toFixed(2) +
+        ' m perimeter · 2 voids'
+    } else {
+      labDoc = custom ? lib.parseInput($('expression').value) : sampleTree(r)
+      const key = JSON.stringify(labDoc),
+        rotation = +$('labRotation').value
+      if (!custom) $('expression').value = JSON.stringify(labDoc, null, 2)
+      $('labDeg').textContent = rotation + '°'
+      if (key !== labKey) {
+        labSolid = lib.evaluateSolid(labDoc)
+        labKey = key
+      }
+      if (!labSolid.faces.length) throw Error('Empty result. No surfaces to export.')
+      const { svg, stats } = solidDrawing(labSolid, rotation)
+      labSvg = svg
+      $('labInfo').textContent =
+        labSolid.report.volume.toFixed(3) +
+        ' m³ · Closed solid · ' +
+        stats.hidden +
+        ' of ' +
+        stats.projected +
+        ' faces hidden · ' +
+        stats.fragments +
+        ' visible fragments'
+    }
+    $('labView').innerHTML = labSvg
+  } catch (e) {
+    $('labInfo').textContent = e.message
+    $('labView').replaceChildren()
+  }
+  $('openAtrium').disabled = $('saveLab').disabled = $('svgLab').disabled = !labSvg
+}
+$('geometryLab').onclick = () => {
+  $('lab').showModal()
+  labDraw()
+}
+$('leaveLab').onclick = () => $('lab').close()
+for (const id of ['model', 'operation', 'radius', 'labRotation']) $(id).onchange = labDraw
+$('evaluate').onclick = labDraw
+$('expression').oninput = () => {
+  $('saveLab').disabled = $('svgLab').disabled = true
+  $('labInfo').textContent = 'Build to apply your changes.'
+}
+$('svgLab').onclick = () => saveAs('geometry.svg', labSvg, 'image/svg+xml')
+$('saveLab').onclick = () =>
+  saveAs('geometry.json', JSON.stringify(labDoc, null, 2), 'application/json')
+$('openAtrium').onclick = () => {
+  try {
+    openUnit(labDoc)
+    $('lab').close()
+    tell('Select an outline or hole control point to edit its coordinates and outgoing arc.')
+  } catch (e) {
+    $('labInfo').textContent = e.message
+  }
+}
+
+reset(initial)
+tell('Select an object in the drawing or edit its coordinates.')
+</script></body></html>

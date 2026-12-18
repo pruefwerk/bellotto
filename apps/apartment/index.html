@@ -1,0 +1,554 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Bellotto · Apartment studio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f9;color:#152e43;font:14px/1.5 system-ui,sans-serif}
+header,nav,footer,.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header{padding:18px 3%;background:white;border-bottom:1px solid #dfe5eb}header strong{letter-spacing:-.7px;font-size:21px}header b{font-size:13px;font-weight:500;color:#526477;border-left:1px solid #dce1e8;padding-left:14px;margin-left:6px}
+.spacer{flex:1}main{margin:25px auto;max-width:1640px;padding:0 3%;display:grid;grid-template-columns:minmax(0,1fr) 316px;gap:20px;align-items:start}
+section,aside{background:white;border:1px solid #dde4ee;border-radius:16px;overflow:hidden}
+section{position:sticky;top:15px}nav,footer{padding:15px}footer{border-top:1px solid #e6ebf0;color:#465974;font-size:13px}nav{border-bottom:1px solid #e6ebf0}
+button,select,input,textarea,.file{font:inherit;color:inherit;min-width:0;background:#fff;border:1px solid #cbd6e0;border-radius:8px;padding:8px 11px;max-width:100%}button,.file,select{cursor:pointer}button:disabled{opacity:.5;cursor:default}
+.primary{color:white;background:#194995;border-color:#194995}button:hover:not(:disabled),.file:hover{box-shadow:0 0 0 2px #a4c7ee}
+:focus-visible{outline:3px solid #0e74dd;outline-offset:2px}
+details{padding:16px 18px;border-bottom:1px solid #e3eaf1}summary{cursor:pointer;font-size:15px;font-weight:650}label{display:grid;gap:4px;color:#425671;font-size:13px;min-width:0}label>*{color:#152e43}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.wide{grid-column:1/-1}p{font-size:13px;color:#465974;margin:10px 0}textarea{width:100%;font:12px/1.5 monospace;min-height:84px;resize:vertical}
+#drawing{background-color:#fbfcfe;background-image:radial-gradient(#dbe4ed 0.7px, transparent .7px);background-size:18px 18px;overflow:auto;display:grid;grid-template:100% / 100%;align-items:center;height:clamp(410px,67vh,1000px)}
+#drawing svg{width:100%;height:100%;min-height:0;display:block;font-family:system-ui,sans-serif}#drawing g[data-element]{cursor:pointer}#drawing g[data-element]:hover{filter:brightness(.93)}#drawing g.draggable{cursor:grab;touch-action:none}
+#notice{font-size:13px;margin:0;padding:10px 15px;background:#edf5ff;color:#214579;overflow-wrap:anywhere}#notice.error{color:#932918;background:#fff0eb}
+#notes{max-height:120px;overflow:auto;white-space:pre-line}#zoom{width:84px}#code{height:245px}#file{position:absolute;opacity:0;width:1px;height:1px;padding:0}label:has(#file:focus){outline:3px solid #1661ee}
+@media(max-width:940px){main{grid-template-columns:minmax(0,1fr);margin:12px auto}section{position:static}#drawing{height:53vh}header b{display:none}header strong{font-size:17px}button,.file,select{min-height:42px;padding:7px}nav,footer{padding:9px}#drawing svg{min-width:0}header .spacer{display:none}}
+</style>
+<header><svg width="28" height="30" viewBox="0 0 28 30" aria-hidden="true"><path fill="#194995" d="M1 8 14 1 27 8 14 15ZM1 11 13 18V29L1 22Z"/><path fill="#55a79f" d="M16 18 27 11V22L16 29Z"/></svg><strong>Bellotto</strong><b>Apartment studio</b><div class="spacer"></div><button id="undo">Undo</button><button id="redo">Redo</button><label class="file">Import<input id="file" type="file" accept=".json,.svg,.geojson"></label><button id="save">Save JSON</button><button class="primary" id="export">Export SVG</button></header>
+<main><section aria-label="Drawing">
+<nav><select aria-label="Projection" id="view"></select><select id="floor" aria-label="Level"></select><select id="walls" aria-label="Wall visibility"><option value="auto">Auto walls</option><option value="low">Low walls</option><option value="full">Full walls</option><option value="off">Hide walls</option></select><select id="style"  aria-label="Rendering style"></select><div class="spacer"></div><button id="turn">Rotate 45°</button><input id="angle" aria-label="Angle in degrees" style="width:76px" type="number" step="1" value="0"><input id="zoom" aria-label="Scale" type="range" min="100" max="300" step="10" value="100"><button id="reset">Fit</button><select id="graphics" aria-label="Rendering backend"><option value="svg">Vector SVG</option><option value="auto">Auto preview</option><option value="gpu">GPU preview</option></select></nav>
+<div id="drawing"></div><footer><strong id="metrics"></strong><small id="graphicsStatus"></small><div class="spacer"></div><label class="row"><input type="checkbox" id="labels" checked> Plan labels</label><label class="row"><input type="checkbox" id="furniture" checked> Furniture</label></footer>
+<p id="notice" role="status" aria-live="polite">Select a room or fixture. Drag furniture to preview a move.</p>
+</section>
+<aside>
+<details open><summary>Apartment</summary><div class="grid">
+<label>Layout<select id="template"></select></label><label>Kitchen<select id="kitchen"></select></label>
+<label>Width · m<input id="width" type="number" step=".1" min="6" value="14"></label><label>Depth · m<input id="depth" type="number" step=".1" min="6" value="10"></label>
+<label>Balcony<select id="balcony"></select></label><label>Railing<select id="rail"></select></label></div>
+<button class="primary" id="generate">Generate layout</button>
+<p id="notes"></p></details>
+<details open><summary>Selection</summary><div class="grid">
+<label class="wide">Space<select id="room"></select></label><label class="wide">Furniture<select id="item"></select></label></div>
+<div class="row"><select id="kind" aria-label="New fixture"></select><button id="add">Add fixture</button></div>
+<div id="edit"></div>
+<details><summary>Room outline</summary><label>Vertices in metres<textarea id="vertices"></textarea></label><button id="reshape">Apply outline</button>
+<p>Enter a fresh outline above to add an adjacent space.</p>
+<label>New room type<select id="newRoom"></select></label><div class="row"><button id="extend">Add space</button><button id="removeSpace">Remove empty</button></div>
+</details>
+</details>
+<details><summary>Openings</summary>
+<label>Existing opening<select id="opening"></select></label><button id="removeDoor">Remove opening</button>
+<p>Connect the selected space to a neighbour along their shared edge.</p>
+<label>Adjacent space<select id="adjacent"></select></label>
+<div class="grid"><label>Type<select id="doorKind"></select></label><label>Width · m<input type="number" id="doorWidth" min=".05" step=".05" value=".9"></label></div>
+<button id="newDoor">Add opening</button></details>
+<details><summary>Connections</summary><div class="grid"><label class="wide">Destination<select id="destination"></select></label></div><div class="row"><button id="trace">Trace route</button><button id="clear">Clear</button></div><p id="route"></p></details>
+<details><summary>Object reference</summary><p>Link an external object to the selected room or fixture.</p><label>Reference<input id="object" value="REF-01"></label><button id="link">Add callout</button><p id="deps"></p></details>
+<details><summary>Document</summary><p>Use local metres. Import accepts unit JSON, polygon features or SVG rectangles, polygons and closed straight-line paths (including transforms).</p><label>Metres per SVG unit<input type="number" id="scale" value="1" step=".01"></label><label>Unit JSON<textarea id="code" spellcheck="false"></textarea></label><div class="row"><button id="apply">Apply JSON</button><button id="features">Export features</button></div></details>
+</aside></main>
+<script>
+/*LIB*/
+</script>
+<script>
+'use strict'
+const $ = (id) => document.getElementById(id),
+  pretty = (s) => s.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/^./, (x) => x.toUpperCase())
+function list(id, rows, selected) {
+  const el = $(id),
+    current = selected ?? el.value
+  el.replaceChildren(
+    ...rows.map((r) => (Array.isArray(r) ? new Option(r[1], r[0]) : new Option(pretty(r), r))),
+  )
+  if ([...el.options].some((o) => o.value === current)) el.value = current
+}
+list('template', Object.keys(lib.templates), 'family')
+list('kitchen', lib.layouts, 'L')
+list('balcony', ['none', ...lib.balconies])
+list('rail', lib.rails)
+list('kind', Object.keys(lib.fixtures).sort(), 'plant')
+list('style', lib.styles)
+list('newRoom', Object.keys(lib.rooms).sort(), 'wc')
+list('doorKind', ['door', 'arch', 'sliding', 'window', 'balconyDoor'])
+$('walls').value = 'auto'
+list('view', ['isometric', 'floor', 'cutaway', 'exploded', 'section'])
+let scene,
+  doc,
+  projection,
+  angle = 0,
+  active,
+  route = [],
+  drag,
+  undoStack = [],
+  redoStack = []
+const retained = lib.createRetainedRenderer($('drawing'))
+function graphicsStatus() {
+  const g = retained.graphics()
+  $('graphicsStatus').textContent =
+    g.backend === 'webgl2'
+      ? g.display === 'raster'
+        ? 'GPU raster preview'
+        : 'SVG detail · GPU cached'
+      : g.state === 'loading'
+        ? 'Preparing preview…'
+        : g.state === 'fallback'
+          ? 'SVG fallback'
+          : 'Vector SVG'
+  $('graphicsStatus').title = g.reason ?? g.renderer ?? ''
+}
+$('graphics').onchange = () => {
+  retained.setAcceleration($('graphics').value)
+  graphicsStatus()
+}
+if (document.defaultView) setInterval(graphicsStatus, 500)
+const notice = (s, error = false) => {
+  $('notice').className = error ? 'error' : ''
+  $('notice').textContent = s
+}
+function attempt(fn) {
+  try {
+    fn()
+  } catch (e) {
+    notice(e.message, true)
+  }
+}
+const bind = (id, fn) => ($(id).onclick = () => attempt(fn))
+const level = () => doc.levels.find((l) => l.id === $('floor').value)
+const room = () => level().spaces.find((r) => r.id === $('room').value)
+const item = () => room().items?.find((i) => i.id === $('item').value)
+const selected = () => item()?.id ?? room().id
+const options = () => ({
+  view: $('view').value,
+  walls: $('walls').value,
+  style: $('style').value,
+  floor: $('floor').value,
+  rotation: angle,
+  labels: $('labels').checked,
+  labelPlacement: 'clear',
+  furnished: $('furniture').checked,
+  selected: doc ? selected() : undefined,
+  route,
+})
+function draw() {
+  $('angle').value = angle
+  projection = scene.project(options())
+  const omitted = projection.roomLabels.filter((x) => !x.box).length
+  $('labels').parentElement?.setAttribute(
+    'title',
+    omitted
+      ? omitted + ' room names omitted for lack of space. All rooms remain in the Room menu.'
+      : 'Keep room labels clear of furniture and door swings.',
+  )
+  $('walls').disabled = ['floor', 'plan'].includes($('view').value)
+  const host = $('drawing')
+  const change = retained.commit(projection)
+  graphicsStatus()
+  host.firstElementChild.style.width = host.firstElementChild.style.height = $('zoom').value + '%'
+  retained.refreshGraphics()
+  const seen = new Set()
+  for (const el of host.querySelectorAll('[data-element]')) {
+    const e = active.get(el.dataset.element)
+    if (e?.kind === 'fixture' && $('view').value !== 'section') el.classList.add('draggable')
+    if (e?.kind === 'opening') el.style.pointerEvents = 'none'
+    if (e?.kind === 'room' || e?.kind === 'fixture') {
+      if (!seen.has(e.id)) {
+        seen.add(e.id)
+        el.removeAttribute?.('aria-hidden')
+        el.setAttribute('tabindex', '0')
+        el.setAttribute('role', 'button')
+        el.setAttribute('aria-label', (e.data.name || pretty(e.data.kind)) + ' · ' + e.id)
+        el.setAttribute('aria-pressed', String(selected() === e.id))
+      } else {
+        el.setAttribute('aria-hidden', 'true')
+        el.removeAttribute?.('tabindex')
+      }
+    }
+  }
+}
+function select(target) {
+  const e = active.get(target)
+  if (e?.level) $('floor').value = e.level.id
+  list(
+    'room',
+    level().spaces.map((r) => [r.id, (r.name || pretty(r.kind)) + ' · ' + r.id]),
+    e?.host?.id,
+  )
+  list(
+    'item',
+    [['', 'Room only'], ...(room().items ?? []).map((i) => [i.id, pretty(i.kind) + ' · ' + i.id])],
+    e?.kind === 'fixture' ? target : '',
+  )
+  list(
+    'opening',
+    level()
+      .openings.filter((o) => [o.a, o.b].includes(room().id))
+      .map((o) => [o.id, pretty(o.kind) + ' · ' + o.id]),
+  )
+  list(
+    'adjacent',
+    scene
+      .summary()
+      .walls.flatMap((w, i) =>
+        [w.a, w.b].includes(room().id)
+          ? [
+              [
+                String(i),
+                (w.a === room().id ? w.b : w.a) +
+                  ' · ' +
+                  Math.hypot(w.start[0] - w.end[0], w.start[1] - w.end[1]).toFixed(2) +
+                  ' m',
+              ],
+            ]
+          : [],
+      ),
+  )
+  $('vertices').value = JSON.stringify(room().polygon)
+  const i = item(),
+    box = $('edit')
+  box.replaceChildren()
+  if (i) {
+    const grid = document.createElement('div')
+    grid.className = 'grid'
+    box.append(grid)
+    const keys = ['x', 'y', 'z', 'rotation', 'width', 'depth', 'height']
+    for (const k of keys) {
+      const label = document.createElement('label'),
+        input = document.createElement('input')
+      label.textContent = pretty(k) + (k === 'rotation' ? ' · °' : ' · m')
+      input.type = 'number'
+      input.step = 'any'
+      input.value = i[k]
+      input.id = 'prop-' + k
+      label.append(input)
+      grid.append(label)
+    }
+    for (const [name, fn] of [
+      [
+        'Apply',
+        () =>
+          commit(
+            scene.edit({
+              action: 'move',
+              id: i.id,
+              ...Object.fromEntries(keys.map((k) => [k, $('prop-' + k).valueAsNumber])),
+            }),
+            i.id,
+          ),
+      ],
+      ['Remove', () => commit(scene.edit({ action: 'remove', id: i.id }), room().id)],
+    ]) {
+      const b = document.createElement('button')
+      b.textContent = name
+      b.onclick = () => attempt(fn)
+      grid.append(b)
+    }
+  }
+  $('deps').textContent = scene.inspectRemoval(selected()).objects.join(', ') || 'No linked objects'
+  draw()
+}
+function commit(next, target, record = true) {
+  const fresh = next.document()
+  next.project({ ...options(), floor: fresh.levels[0].id, route: [], selected: target })
+  if (scene && record) {
+    undoStack.push(doc)
+    if (undoStack.length > 40) undoStack.shift()
+    redoStack = []
+  }
+  scene = next
+  doc = fresh
+  active = lib.inspect(doc).registry
+  route = []
+  $('route').textContent = ''
+  list(
+    'floor',
+    doc.levels.map((l) => [l.id, l.name]),
+  )
+  list(
+    'destination',
+    doc.levels.flatMap((l) =>
+      l.spaces.map((r) => [r.id, l.name + ' / ' + (r.name || pretty(r.kind)) + ' · ' + r.id]),
+    ),
+  )
+  const summary = scene.summary()
+  $('metrics').textContent =
+    summary.area.toFixed(1) +
+    ' m² inside · ' +
+    doc.levels.length +
+    ' level(s) · ' +
+    doc.levels.reduce((n, l) => n + l.spaces.length, 0) +
+    ' spaces'
+  $('notes').textContent = summary.warnings.join('\n')
+  $('code').value = JSON.stringify(doc, null, 2)
+  $('undo').disabled = !undoStack.length
+  $('redo').disabled = !redoStack.length
+  const reused = scene.retention()
+  select(target)
+  notice(
+    record && reused.rooms
+      ? 'Reused ' +
+          reused.rooms +
+          ' floor surfaces, ' +
+          reused.fixtures +
+          ' fixtures and ' +
+          reused.walls +
+          ' wall segments.'
+      : 'Select a room or fixture. Drag furniture to preview a move.',
+  )
+}
+function generate() {
+  const b = $('balcony').value
+  commit(
+    lib.unitScene(
+      lib.apartment($('template').value, {
+        width: +$('width').value,
+        depth: +$('depth').value,
+        kitchen: $('kitchen').value,
+        balcony: b === 'none' ? false : b,
+        rail: $('rail').value,
+      }),
+    ),
+  )
+}
+bind('generate', generate)
+bind('undo', () => {
+  redoStack.push(doc)
+  commit(lib.unitScene(undoStack.pop()), null, false)
+})
+bind('redo', () => {
+  undoStack.push(doc)
+  commit(lib.unitScene(redoStack.pop()), null, false)
+})
+$('angle').onchange = () => {
+  angle = (+$('angle').value || 0) % 360
+  draw()
+}
+bind('turn', () => {
+  angle = (angle + 45) % 360
+  draw()
+})
+bind('reset', () => {
+  host.scrollLeft = host.scrollTop = 0
+  angle = 0
+  $('zoom').value = 100
+  draw()
+})
+for (const k of ['view', 'walls', 'style', 'labels', 'furniture']) $(k).onchange = draw
+$('zoom').oninput = () => {
+  host.firstElementChild.style.width = host.firstElementChild.style.height = $('zoom').value + '%'
+  retained.refreshGraphics()
+}
+$('floor').onchange = () => select(level().spaces[0].id)
+$('room').onchange = () => select(room().id)
+$('item').onchange = () => select(selected())
+bind('reshape', () =>
+  commit(
+    scene.edit({ id: room().id, action: 'reshape', polygon: lib.parseInput($('vertices').value) }),
+    room().id,
+  ),
+)
+bind('apply', () => commit(lib.unitScene(lib.parseInput($('code').value))))
+function nextId(prefix) {
+  let n = 1
+  while (active.has(prefix + n)) n++
+  return prefix + n
+}
+bind('extend', () => {
+  const kind = $('newRoom').value,
+    id = nextId('space')
+  const r = { kind, id, polygon: lib.parseInput($('vertices').value), items: [] }
+  if (kind === 'balcony') {
+    r.rail = $('rail').value
+    r.variant = $('balcony').value === 'none' ? 'cantilevered' : $('balcony').value
+  }
+  commit(scene.edit({ action: 'addRoom', id: level().id, room: r }), id)
+})
+bind('removeSpace', () => commit(scene.edit({ action: 'removeRoom', id: room().id })))
+bind('removeDoor', () =>
+  commit(scene.edit({ action: 'removeOpening', id: $('opening').value }), room().id),
+)
+bind('newDoor', () => {
+  const w = scene.summary().walls[$('adjacent').value]
+  if (!w) throw Error('No shared wall')
+  const len = Math.hypot(w.start[0] - w.end[0], w.start[1] - w.end[1]),
+    width = +$('doorWidth').value
+  if (!(width > 0 && width <= len)) throw Error('Width must fit the wall')
+  const endpoint = (k) => w.start.map((v, i) => v + (w.end[i] - v) * (0.5 + (k * width) / len))
+  const opening = {
+    id: nextId('opening'),
+    a: w.a,
+    b: w.b,
+    start: endpoint(-0.5),
+    end: endpoint(0.5),
+    kind: $('doorKind').value,
+  }
+  commit(scene.edit({ action: 'addOpening', id: level().id, opening }), room().id)
+})
+bind('add', () => {
+  const id = nextId('fixture'),
+    [x, y] = scene.resolve({ element: room().id }).position
+  commit(
+    scene.edit({ id: room().id, action: 'place', item: lib.fixture($('kind').value, id, x, y) }),
+    id,
+  )
+})
+bind('link', () => {
+  const d = scene.document(),
+    id = nextId('ref'),
+    object = $('object').value
+  d.attachments.push({ id, object, anchor: { element: selected() } })
+  d.overlays.push({ type: 'callout', attachment: id, text: object })
+  commit(lib.unitScene(d), selected())
+})
+bind('trace', () => {
+  route = scene.route(room().id, $('destination').value) ?? []
+  $('route').textContent = route.join(' → ') || 'No connected route'
+  draw()
+})
+bind('clear', () => {
+  route = []
+  $('route').textContent = ''
+  draw()
+})
+const host = $('drawing')
+const local = (e) =>
+  new DOMPoint(e.clientX, e.clientY).matrixTransform(
+    host.firstElementChild.getScreenCTM().inverse(),
+  )
+host.onpointerdown = (e) => {
+  const g = e.target.closest('[data-element]'),
+    entry = active.get(g?.dataset.element)
+  if (!entry || e.button !== 0) return
+  if (!g.classList.contains('draggable')) {
+    select(entry.id)
+    return
+  }
+  drag = {
+    groups: [...host.querySelectorAll('[data-element]')].filter(
+      (n) => n.dataset.element === entry.id,
+    ),
+    start: local(e),
+    i: entry.data,
+    id: e.pointerId,
+  }
+  retained.setVectorInteraction(true)
+  host.setPointerCapture(e.pointerId)
+}
+host.onpointermove = (e) => {
+  if (drag?.id !== e.pointerId) return
+  const p = local(e),
+    { start, groups, i } = drag
+  const dx = p.x - start.x,
+    dy = p.y - start.y
+  if (!drag.cmd && Math.hypot(dx, dy) < 2) return
+  for (const g of groups) {
+    g.setAttribute('transform', 'translate(' + dx + ' ' + dy + ')')
+    g.style.opacity = '.7'
+  }
+  const a = projection.unproject(i.id, start.x, start.y),
+    b = projection.unproject(i.id, p.x, p.y)
+  drag.cmd = {
+    action: 'move',
+    id: i.id,
+    x: +(i.x + b[0] - a[0]).toFixed(3),
+    y: +(i.y + b[1] - a[1]).toFixed(3),
+  }
+  notice('Preview · ' + drag.cmd.x + ' m / ' + drag.cmd.y + ' m')
+}
+function clearDrag() {
+  if (drag)
+    for (const g of drag.groups) {
+      g.removeAttribute('transform')
+      g.style.opacity = ''
+    }
+  drag = null
+  retained.setVectorInteraction(false)
+}
+host.onpointerup = (e) => {
+  if (drag?.id !== e.pointerId) return
+  const { cmd, i } = drag
+  clearDrag()
+  select(i.id)
+  notice('Selected ' + pretty(i.kind))
+  if (cmd) attempt(() => commit(scene.edit(cmd), i.id))
+}
+host.onpointercancel = () => {
+  clearDrag()
+  draw()
+}
+document.onkeydown = (e) => {
+  if (e.key === 'Escape' && drag) {
+    clearDrag()
+    draw()
+    notice('Move cancelled')
+  }
+}
+host.onclick = (e) => {
+  const ids = e.target.closest('[data-attachments]')?.dataset.attachments
+  if (ids)
+    notice(
+      ids
+        .split(' ')
+        .map((id) => active.get(id).data.object)
+        .join(', '),
+    )
+}
+host.onkeydown = (e) => {
+  if (!['Enter', ' '].includes(e.key)) return
+  const a = e.target.closest('[data-attachments]')
+  if (a) {
+    e.preventDefault()
+    host.onclick(e)
+    return
+  }
+  const node = e.target.closest('[data-element]'),
+    id = node?.dataset.element
+  if (id && active.has(id)) {
+    e.preventDefault()
+    select(id)
+    ;[...host.querySelectorAll('[data-element][tabindex="0"]')]
+      .find((n) => n.dataset.element === id)
+      ?.focus()
+  }
+}
+function download(name, data, type) {
+  const a = document.createElement('a')
+  a.href = URL.createObjectURL(new Blob([data], { type }))
+  a.download = name
+  document.body.append(a)
+  a.click()
+  a.remove()
+  setTimeout(() => URL.revokeObjectURL(a.href), 30000)
+}
+bind('save', () => download('apartment.json', JSON.stringify(doc, null, 2), 'application/json'))
+bind('features', () =>
+  download('spaces.geojson', JSON.stringify(lib.interchange(doc), null, 2), 'application/json'),
+)
+bind('export', () =>
+  download('apartment.svg', scene.render({ ...options(), selected: undefined }), 'image/svg+xml'),
+)
+$('file').onchange = async (e) => {
+  const file = e.target.files[0]
+  if (!file) return
+  try {
+    const raw = await (file.size > lib.inputLimits.maxBytes
+        ? Promise.reject(Error('File exceeds 8 MiB'))
+        : file.text()),
+      data = raw.trim().startsWith('<') ? raw : lib.parseInput(raw)
+    commit(
+      lib.unitScene(
+        data.version === 3
+          ? data
+          : lib.importPlan(data, typeof data === 'string' ? +$('scale').value : 1),
+      ),
+    )
+  } catch (err) {
+    notice(err.message, true)
+  } finally {
+    e.target.value = ''
+  }
+}
+generate()
+</script></html>

@@ -1,0 +1,89 @@
+{
+  "name": "@pruefwerk/bellotto",
+  "version": "0.1.0-beta.2",
+  "description": "Bellotto by Prüfwerk · SVG architecture, furnished interiors and live spatial annotations",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    },
+    "./geometry": {
+      "types": "./src/engine/geometry.d.ts",
+      "default": "./src/engine/geometry.js"
+    },
+    "./viewer": {
+      "types": "./src/viewer/viewer.d.ts",
+      "default": "./src/viewer/viewer.js"
+    },
+    "./retained": {
+      "types": "./src/viewer/retained.d.ts",
+      "default": "./src/viewer/retained.js"
+    },
+    "./schema": "./schema.json",
+    "./element": {
+      "types": "./src/integrations/element.d.ts",
+      "default": "./src/integrations/element.js"
+    },
+    "./worker": "./src/integrations/worker.js",
+    "./engine": {
+      "types": "./src/engine/engine.d.ts",
+      "default": "./src/engine/engine.js"
+    },
+    "./styles": {
+      "types": "./src/styles/stylePacks.d.ts",
+      "default": "./src/styles/stylePacks.js"
+    }
+  },
+  "bin": {
+    "bellotto": "src/cli.js",
+    "pruefwerk-architecture": "src/cli.js"
+  },
+  "scripts": {
+    "format:js": "node scripts/format-js.mjs",
+    "format:js:check": "node scripts/format-js.mjs --check",
+    "build": "node scripts/build.mjs",
+    "pretest": "npm run build",
+    "test": "node --test \"tests/*.test.mjs\"",
+    "typecheck": "tsc --strict --module nodenext --target es2022 --noEmit tests/types.ts",
+    "bench": "node benchmarks/scenes.mjs",
+    "prepublishOnly": "node -e \"console.error('Install Bellotto from its source checkout'); process.exitCode = 1\"",
+    "docs": "npm run build && node scripts/docs.mjs",
+    "pages:build": "npm run docs && node scripts/pages.mjs",
+    "package:check": "npm run build && node scripts/check-pack.mjs && bash tests/package/offline.sh dist/pkg",
+    "check:api": "node scripts/check-api.mjs",
+    "bench:styles": "node benchmarks/styles.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "types": "./src/index.d.ts",
+  "files": [
+    "src",
+    "schema.json",
+    "README.md",
+    "LICENSE",
+    "NOTICE",
+    "docs/api.md",
+    "examples/spatial.json",
+    "examples/linked.json",
+    "examples/solar-court.json",
+    "examples/maisonette.json",
+    "examples/courtyard.json"
+  ],
+  "license": "SEE LICENSE IN LICENSE",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pruefwerk/bellotto.git"
+  },
+  "homepage": "https://pruefwerk.github.io/bellotto/",
+  "bugs": {
+    "url": "https://github.com/pruefwerk/bellotto/issues"
+  },
+  "devDependencies": {
+    "axe-core": "4.10.3",
+    "typescript": "5.9.3"
+  },
+  "author": "Sebastian Kaiser"
+}

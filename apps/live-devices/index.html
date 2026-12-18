@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bellotto · Live devices</title>
+<style>
+*{box-sizing:border-box;min-width:0}body{margin:0;color:#172e3b;background:#f4f6f5;font:14px/1.45 system-ui,sans-serif}
+header,.row,.bar,footer,.tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{background:#172e3b;color:white;padding:16px max(4vw,16px)}header b{font-size:20px;letter-spacing:-.7px}header span,.kicker{font-size:11px;letter-spacing:1.55px;font-weight:650;text-transform:uppercase}header span{color:#b4d8d0}
+.grow{flex:1 1 auto}main{max-width:1680px;padding:26px 4vw;margin:auto}h1,h2,p{margin:0}h1{font-size:clamp(23px,3vw,31px);letter-spacing:-1px}h2{font-size:18px;letter-spacing:-.4px}
+button,input,select{font:inherit;border:1px solid #b2c0c6;background:white;padding:9px 12px;border-radius:6px;color:inherit;max-width:100%}button{font-weight:600;cursor:pointer}button:hover{border-color:#008568}button:focus-visible,select:focus-visible,input:focus-visible,svg g:focus-visible{outline:3px solid #c46a15;outline-offset:2px}
+.primary{color:white;background:#006554;border-color:#006554}#play{background:#e5f5ee;color:#114c41;border-color:#a6d6c6}#play[aria-pressed=true]{background:#006554;color:white}#play:before{content:'';display:inline-block;width:8px;height:8px;background:currentColor;border-radius:50%;margin-right:8px}
+.muted,footer{font-size:13px;color:#425d6b}.kicker{color:#326458}article,.controls{background:white;border:1px solid #cfdadb;border-radius:10px;overflow:hidden}
+.grid{display:grid;grid-template-columns: minmax(0, .94fr) minmax(0,1.06fr);gap:16px;margin:20px 0 16px}
+.bar{padding:14px 18px;border-bottom:1px solid #dde6e5;min-height:76px}.bar select{padding:6px 9px}
+.scene{height:clamp(295px,46vh,610px);padding:10px;background:radial-gradient(#dde5e4 .75px,transparent 1px) 0 0/19px 19px}
+.scene svg{display:block;width:100%;height:100%}[data-attachments]{cursor:pointer}
+footer{padding:10px 18px;background:#f8faf9;border-top:1px solid #dde6e5;font-variant-numeric:tabular-nums}
+.controls{padding:17px 20px}.tools{align-items:flex-end;gap:14px}label{display:flex;flex-direction:column;gap:5px;font-weight:600;font-size:13px}
+label input,label select{font-weight:400;font-size:14px;width:100%}#device{min-width:170px}#value{width:125px}.meter{font-size:23px;font-weight:650;letter-spacing:-.7px;font-variant-numeric:tabular-nums;line-height:1.4;margin-top:3px}
+#caption{margin-top:14px}.switch{display:flex;gap:2px;border-radius:6px;background:#eef3f2;padding:3px}.switch button{border:0;background:transparent;padding:6px 11px;font-size:13px;color:#48616b}.switch button[aria-pressed=true]{color:#005a49;background:white;box-shadow:0 1px 3px #15312326}
+@media(max-width:900px){main{padding:17px}.grid{grid-template-columns:1fr}.scene{height:340px}.bar{min-height:60px}.tools>*{flex:1 1 140px}}
+@media(max-width:540px){main{padding:12px}header{gap:7px}.scene{height:260px;padding:0}.bar,.controls,footer{padding:12px}.grid{margin:12px 0;gap:10px}.tools{gap:8px}.tools>*{flex:1 1 115px}.tools .readout{flex-basis:100%}#device{min-width:0}#value{width:100%}.muted,footer{font-size:12px}header span{font-size:10px}}
+#flat [data-attachments] rect,#flat [data-attachments] text{transform-box:fill-box;transform-origin:center;transform:scale(1.75)}
+</style></head>
+<body>
+<header><svg width="26" height="26" viewBox="0 0 32 32" fill="none" stroke="#adf1d9" stroke-width="2.2" aria-hidden="true"><path d="M2 10 16 3 30 10 16 17Z M2 16 16 23 30 16 M2 22 16 29 30 22"/></svg><b>Bellotto</b><span class="grow">by Prüfwerk</span><span>0.1.0 beta</span></header>
+<main>
+<div class="row"><div class="grow"><h1>Birch House</h1><p class="muted">9 temperature sensors across 3 apartments · Simulated data</p></div><select aria-label="Drawing style" id="drawingStyle"><!--NAMED_STYLES--></select><button id="play" aria-pressed="false">Start simulation</button></div>
+<div class="grid">
+<article><div class="bar"><div class="grow"><p class="kicker">Building</p><h2>All storeys</h2></div><select id="buildingView" aria-label="Building projection"><option value="site">Exterior</option><option value="exploded">Exploded</option><option value="section">Section</option></select></div>
+<div class="scene" id="house"></div>
+<footer><span class="grow" id="houseStats"></span><span>9 devices</span></footer></article>
+<article><div class="bar"><div class="grow"><p class="kicker" id="storey">Garden level</p><select aria-label="Apartment" id="unit"></select></div><div class="switch"><button id="plan" aria-pressed="true">Plan</button><button id="interior" aria-pressed="false">Interior</button></div></div>
+<div class="scene" id="flat"></div><footer><span class="grow" id="flatStats"></span><span>3 devices</span></footer></article>
+</div>
+<section class="controls"><div class="tools">
+<div class="readout grow"><p id="identity" class="kicker"></p><div id="reading" class="meter"></div></div>
+<label class="grow">Device<select id="device"></select></label>
+<label>Reading · °C<input id="value" type="number" step=".1" value="21.4" min="-50" max="90" required></label>
+<label class="grow">Status<select id="status"><option>Online</option><option>Warning</option><option>Offline</option></select></label>
+<button class="primary" id="send">Apply reading</button></div>
+<p class="muted" id="caption" role="status">Select a sensor in either view. Apply a reading to update both views, or start the simulation.</p></section>
+</main>
+<script type="module">
+/*LIB*/
+const $ = (id) => document.getElementById(id)
+const data = initial,
+  keys = Object.keys(data.interiors)
+const sensors = data.attachments.map((a, i) => ({
+  id: a.id,
+  unit: keys[Math.floor(i / 3)],
+  room: a.object.split(' · ')[0],
+  value: [21.4, 22.7, 23.2, 20.8, 21.6, 22.5, 23.1, 21.7, 22.4][i],
+  status: i === 4 ? 'Warning' : 'Online',
+}))
+const colors = { Online: '#146153', Warning: '#a14b08', Offline: '#9f3542' }
+const patch = (s) => ({
+  attachment: s.id,
+  text: s.id + ' · ' + (s.status === 'Offline' ? 'Offline' : s.value.toFixed(1) + ' °C'),
+  fill: colors[s.status],
+})
+data.overlays = sensors.map((s) => ({ type: 'label', ...patch(s) }))
+const site = lib.createScene(data),
+  channel = lib.createMarkerChannel(site)
+const opts = {
+  markerChannel: channel,
+  aggregate: 'individual',
+  collision: 'avoid',
+  transparent: true,
+}
+const house = lib.createViewer($('house'), site, { ...opts, view: 'site' })
+const flat = lib.createViewer($('flat'), site.openApartment(keys[0]), {
+  ...opts,
+  view: 'floor',
+  walls: 'low',
+  labelPlacement: 'clear',
+})
+const byId = (id) => sensors.find((s) => s.id === id)
+keys.forEach((key) => $('unit').add(new Option(data.interiors[key].name, key)))
+sensors.forEach((s) => $('device').add(new Option(s.id + ' · ' + s.room, s.id)))
+let current = keys[0],
+  timer,
+  tick = 0
+function stats() {
+  for (const [name, v] of [
+    ['house', house],
+    ['flat', flat],
+  ]) {
+    const n = v.stats()
+    $(name + 'Stats').textContent =
+      'Geometry builds ' + n.baseCommits + '   ·   Overlay updates ' + (n.overlayCommits - 1)
+  }
+  const s = byId($('device').value)
+  $('reading').textContent =
+    (s.status === 'Offline' ? '—' : s.value.toFixed(1) + ' °C') + ' · ' + s.status
+  $('reading').style.color = colors[s.status]
+}
+function select(id) {
+  const s = byId(id)
+  if (!s) return
+  if (current !== s.unit) {
+    current = s.unit
+    flat.setScene(site.openApartment(current))
+  }
+  $('unit').value = current
+  $('storey').textContent = data.buildings[0].wings[0].model.floors[keys.indexOf(current)].name
+  $('device').value = s.id
+  $('identity').textContent = s.id + ' · ' + s.room
+  $('value').value = s.value.toFixed(1)
+  $('status').value = s.status
+  stats()
+}
+for (const host of [$('house'), $('flat')])
+  host.addEventListener('attachment.select', (e) => select(e.detail.ids[0]))
+$('device').onchange = () => select($('device').value)
+$('unit').onchange = () => select(sensors.find((s) => s.unit === $('unit').value).id)
+$('drawingStyle').onchange = () => {
+  const style = $('drawingStyle').value
+  house.update({ style, transparent: style === 'siteframe' })
+  flat.update({ style, transparent: style === 'siteframe' })
+  stats()
+}
+$('buildingView').onchange = () => {
+  house.update({ view: $('buildingView').value })
+  stats()
+}
+for (const [id, view] of [
+  ['plan', 'floor'],
+  ['interior', 'isometric'],
+])
+  $(id).onclick = () => {
+    flat.update({ view })
+    for (const k of ['plan', 'interior']) $(k).setAttribute('aria-pressed', String(k === id))
+    stats()
+  }
+function pause() {
+  clearInterval(timer)
+  timer = null
+  $('play').setAttribute('aria-pressed', 'false')
+  $('play').textContent = 'Start simulation'
+}
+$('send').onclick = () => {
+  if (!$('value').reportValidity()) return
+  pause()
+  const s = byId($('device').value)
+  s.value = $('value').valueAsNumber
+  s.status = $('status').value
+  flat.patchMarkers([patch(s)])
+  $('caption').textContent =
+    'Applied ' + s.id + ' in the apartment. The building received the same reading.'
+  stats()
+}
+$('play').onclick = () => {
+  if (timer) {
+    pause()
+    $('caption').textContent = 'Simulation paused. The latest readings are retained.'
+    return
+  }
+  $('play').setAttribute('aria-pressed', 'true')
+  $('play').textContent = 'Pause simulation'
+  $('caption').textContent =
+    'Updating online sensors once per second. Offline sensors keep their last reading.'
+  timer = setInterval(() => {
+    tick++
+    const changes = []
+    sensors.forEach((s, i) => {
+      if (s.status === 'Offline') return
+      s.value = 21.5 + 1.9 * Math.sin((tick + 2 * i) / 6)
+      changes.push(patch(s))
+    })
+    channel.patchMarkers(changes)
+    const s = byId($('device').value)
+    if (document.activeElement !== $('value')) $('value').value = s.value.toFixed(1)
+    stats()
+  }, 1000)
+}
+select('L1')
+</script></body></html>

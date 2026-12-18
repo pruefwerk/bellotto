@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "type": "hospital",
+  "name": "Hospital",
+  "roof": "flat",
+  "basement": true,
+  "equipment": [
+    "solar",
+    "heatPump",
+    "ventilation",
+    "tanks"
+  ],
+  "floors": [
+    {
+      "id": "f0",
+      "name": "Ground",
+      "rooms": [
+        {
+          "id": "r0-0",
+          "kind": "ward"
+        },
+        {
+          "id": "r0-1",
+          "kind": "clinic"
+        },
+        {
+          "id": "r0-2",
+          "kind": "ward"
+        }
+      ]
+    },
+    {
+      "id": "f1",
+      "name": "Floor 1",
+      "rooms": [
+        {
+          "id": "r1-0",
+          "kind": "ward"
+        },
+        {
+          "id": "r1-1",
+          "kind": "clinic"
+        },
+        {
+          "id": "r1-2",
+          "kind": "ward"
+        }
+      ]
+    },
+    {
+      "id": "f2",
+      "name": "Floor 2",
+      "rooms": [
+        {
+          "id": "r2-0",
+          "kind": "ward"
+        },
+        {
+          "id": "r2-1",
+          "kind": "clinic"
+        },
+        {
+          "id": "r2-2",
+          "kind": "ward"
+        }
+      ]
+    }
+  ]
+}

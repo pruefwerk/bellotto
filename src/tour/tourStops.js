@@ -141,7 +141,7 @@ function compose(p, obstacles, walls, features, body, margin, entry) {
   return { p, target, focus, score: score + Math.min(margin, 0.55) * 0.32 + entry * 0.09 }
 }
 
-function solve(room, level, body, override, toLocal) {
+function solve(room, level, body, override, toLocal, reachable) {
   const [x, y, w, d] = bounds2(room.polygon)
   const walls = [room.polygon, ...holesOf(room)].flatMap(edges)
   const obstacles = blockers(room, body)
@@ -232,7 +232,9 @@ function solve(room, level, body, override, toLocal) {
   }
   if (!views.length) return unavailable('No clear eye position')
   views.sort((a, b) => b.score - a.score)
-  const best = views[0]
+  // Keep the strongest framing that can be walked to. Isolated rooms
+  // still need a stop for an explicit direct visit.
+  const best = (reachable && views.find((v) => reachable(room.id, v.p))) || views[0]
   const poses = [best]
   for (const v of views) {
     if (poses.every((u) => dist(v.p, u.p) > 0.65)) poses.push(v)
@@ -261,7 +263,7 @@ export function roomStops(level, prefix, toWorld, options = {}) {
         poses = [],
         reason,
         focus,
-      } = solve(room, level, body, override, options.toLocal ?? ((p) => p))
+      } = solve(room, level, body, override, options.toLocal ?? ((p) => p), options.reachable)
       const [pose, ...alternatives] = override
         ? [{ eye: [...override.eye], target: [...override.target] }]
         : poses.map((v) => ({ eye: toWorld(v.eye), target: toWorld(v.target) }))

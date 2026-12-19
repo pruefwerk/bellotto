@@ -2,6 +2,7 @@ import { createScene, createSpatialIndex } from '../index.js'
 import { compile, bounds } from '../engine/geometry.js'
 import { spin } from '../engine/polygon.js'
 import { center, encompass, orbitPose } from './tourCamera.js'
+import { navigation } from './tourPaths.js'
 import { roomStops } from './tourStops.js'
 
 export function transform(scope, point, inverse = false) {
@@ -120,23 +121,54 @@ export function compileTour(input, options = {}) {
         overview(scope, 'apartment', 'apartment/' + (address || unit.id), unit.name)
       }
       overview(scope, 'floor', 'floor/' + scope.id, l.name)
+      const { portals, reachable } = navigation(l, body)
       const rooms = roomStops(l, prefix, toWorld, {
         ...body,
+        reachable,
         toLocal,
         overrides: options.overrides ?? {},
       })
+      const counts = new Map()
+      for (const stop of rooms) counts.set(stop.name, (counts.get(stop.name) ?? 0) + 1)
+      const duplicates = new Map()
       for (const stop of rooms) {
+        if (counts.get(stop.name) > 1) {
+          const n = (duplicates.get(stop.name) ?? 0) + 1
+          duplicates.set(stop.name, n)
+          stop.name += ' ' + n
+        }
         stops.push({ ...stop, scope: scope.id })
         if (!stop.available) diagnostics.push(stop.id + ': ' + stop.reason)
       }
-      for (const door of l.openings.filter((o) => o.b))
+      for (const door of l.openings.filter((o) => o.b)) {
+        const portal = portals.find((p) => p.id === door.id)
+        const clear =
+          !!portal?.clear && !!(spatial ?? scene).route(prefix + door.a, prefix + door.b)
         transitions.push({
           from: prefix + door.a,
           to: prefix + door.b,
           opening: prefix + door.id,
-          type: 'direct',
-          clear: false,
+          type: clear ? 'portal' : 'direct',
+          clear,
+          ...(!clear ? { reason: portal?.reason ?? 'No passable connection' } : {}),
         })
+      }
+    }
+    for (const link of unit.links ?? []) {
+      transitions.push({
+        from: prefix + link.a,
+        to: prefix + link.b,
+        type: 'transfer',
+        clear: false,
+        reason: 'Explicit floor transfer required',
+      })
+    }
+    if (unit.levels.length > 1) {
+      diagnostics.push(
+        (address || unit.name) +
+          ' uses explicit floor transfers. ' +
+          (unit.links.length ? 'Stair clearance is unverified.' : 'No vertical link.'),
+      )
     }
   }
   for (const id of Object.keys(options.overrides ?? {}))
@@ -163,7 +195,7 @@ export function compileTour(input, options = {}) {
     modes: [
       'overview',
       'plan',
-      ...(stops.some((s) => s.kind === 'room' && s.available) ? ['visit'] : []),
+      ...(stops.some((s) => s.kind === 'room' && s.available) ? ['visit', 'walk'] : []),
     ],
   }
 }

@@ -1,3 +1,4 @@
+import { isClosed } from './tourPaths.js'
 import { fittings } from './tourFittings.js'
 import { architecturalEdges } from '../engine/boundary.js'
 import { coreParts } from '../engine/circulation.js'
@@ -119,7 +120,7 @@ function partition(draw, level, prefix, segment) {
       strip(frame, t - 0.022, t + 0.022, sill + 0.06, head, 0.062)
     }
     if (head - sill > 1.1) strip(frame, jamb, length - jamb, head - 0.295, head - 0.265, 0.044)
-  } else if (op.kind === 'entrance' && !op.b) {
+  } else if (isClosed(op) || (op.kind === 'entrance' && !op.b)) {
     strip('wood', jamb, length - jamb, 0, head, 0.052)
     if (length > 0.4) {
       for (const z of [0.14, 1.1])
@@ -209,6 +210,7 @@ function floorRows(c, v, floor, presentation, report) {
       row.linked.push({
         owner,
         kind: op.kind,
+        closed: isClosed(op),
         offset,
         width: dist(start, end),
         sill,
@@ -296,7 +298,10 @@ function facade(draw, face, owner, rows, presentation) {
     if (x > left + width || x + w < left || z > bottom + height || z + h < bottom || h <= 0) return
     cutouts.push(rect2(x, z, w, h))
     const frame = Math.min(0.06, w / 6, h / 6)
-    const door = o.kind === 'entrance' || o.kind === 'door'
+    const door =
+      o.kind === 'entrance' ||
+      o.kind === 'door' ||
+      (isClosed(o) && !['window', 'skylight'].includes(o.kind))
     const trim = (role, u, v, a, b, front, back) => panel(id, role, x + u, z + v, a, b, front, back)
     // The jambs run back past the pane. No opaque panel behind the glazing.
     for (const u of [0, w - frame]) trim('metal', u, frame, frame, h - 2 * frame, 0.024, -0.139)

@@ -1,17 +1,43 @@
-import { compileTour } from './tourPlan.js'
+import { navigation } from './tourPaths.js'
+import { controls } from './tourControls.js'
+import { journey, angles, looking } from './tourJourney.js'
+import { targets, projectPins, inspector } from './tourTargets.js'
+import { compileTour, transform, levelOf } from './tourPlan.js'
 import { perspective, orbitPose, sub, add } from './tourCamera.js'
 import { makeBatch, intersect } from './tourBatch.js'
 import { createGL } from './tourGL.js'
-import { panel, floorPlan } from './tourPanel.js'
+import { panel, floorPlan, updateHeading } from './tourPanel.js'
 
 export function createTourViewer(host, input, options = {}) {
-  const plan = input?.kind === 'bellotto-tour' ? input : compileTour(input, options)
+  let plan = input?.kind === 'bellotto-tour' ? input : compileTour(input, options)
+  for (const a of options.annotations ?? []) {
+    if (
+      typeof a.title !== 'string' ||
+      typeof a.element !== 'string' ||
+      (a.photo && (!a.photo.alt || !a.photo.src))
+    )
+      throw Error('Expected annotation title, element and alternative text for photos')
+  }
   const { shell, get, root } = panel(host, options.controls !== false)
   const canvas = get('canvas'),
     map = get('.map'),
     floor = get('.switch'),
     rooms = get('.rooms'),
     pins = get('.pins')
+  const objects = get('.objects'),
+    details = inspector(get, root, (id) => goTo(id))
+  const reduced = () =>
+    options.reducedMotion ?? matchMedia('(prefers-reduced-motion: reduce)').matches
+  let nav,
+    entries = [],
+    mapKey,
+    animation,
+    transfer,
+    prior,
+    panelTimer
+  const orbits = new Map()
+  const listeners = new Set()
+  const visible = () => !disposed && !host.ownerDocument.hidden
   const stats = { frames: 0, uploads: 0, uploadBytes: 0, bytes: 0, builds: 0 }
   const find = (id) => plan.stops.find((s) => s.id === id)
   let stop = find(plan.initial),
@@ -37,7 +63,10 @@ export function createTourViewer(host, input, options = {}) {
         : value === 'dusk'
           ? 'linear-gradient(#8796b7,#ffd3aa 63%,#b1aa9f)'
           : 'linear-gradient(#142031,#405267)'
-    if (scope) draw()
+    if (scope) {
+      draw()
+      emit('lighting')
+    }
   }
   get('.lights').hidden = false
   get('.lights').onclick = (e) => {
@@ -47,7 +76,6 @@ export function createTourViewer(host, input, options = {}) {
   let yaw = 0.48,
     pitch = 0.98,
     zoom = 1,
-    drag,
     frame
   const choices = () => plan.stops.filter((s) => s.scope === scope.id && s.kind === 'room')
   const focus = () =>
@@ -61,8 +89,19 @@ export function createTourViewer(host, input, options = {}) {
     select.append(el)
     return el
   }
-  for (const s of plan.scopes) option(floor, s.name, start(s))
-  floor.hidden = plan.scopes.length < 2
+  function populate() {
+    floor.replaceChildren()
+    for (const s of plan.scopes) option(floor, s.exterior ? 'Exterior' : s.name, start(s))
+    floor.hidden = plan.scopes.length < 2
+  }
+  populate()
+  function populateItems() {
+    objects.replaceChildren()
+    option(objects, 'Details', '')
+    for (const entry of entries) option(objects, entry.title, entry.element)
+    objects.hidden = !entries.length
+    objects.value = entries.some((t) => t.element === selected) ? selected : ''
+  }
   function message(text) {
     get('.message').textContent = text ?? ''
     get('.message').hidden = !text
@@ -75,12 +114,22 @@ export function createTourViewer(host, input, options = {}) {
     rooms.hidden = !list.length
     rooms.value = stop.kind === 'room' ? stop.id : ''
     floor.value = start(scope)
+    const inside = stop.kind === 'room' && mode !== 'plan'
+    get('.stride').hidden = mode !== 'walk'
+    get('.walk').hidden = !inside
+    get('.walk').setAttribute('aria-pressed', String(mode === 'walk'))
+    get('.prev').hidden = get('.next').hidden = !inside || list.length < 2
     get('.brand span').textContent = stop.name
+    populateItems()
     get('.enter').hidden =
       stop.kind === 'room' ||
       (!scope.exterior && !focus()) ||
       (scope.exterior && plan.scopes.length === 1)
-    get('.enter').textContent = scope.exterior ? 'Open apartment' : 'Enter'
+    get('.enter').textContent = scope.exterior
+      ? plan.scopes.length === 2
+        ? 'Enter house'
+        : 'Open apartment'
+      : 'Enter'
     get('.plan').textContent = mode === 'plan' ? '3D view' : 'Plan'
     get('.plan').disabled = !!reason
     get('.back').hidden = stop.id === plan.initial && mode === 'overview'
@@ -94,14 +143,41 @@ export function createTourViewer(host, input, options = {}) {
         (scope.exterior ? plan.diagnostics.find((s) => s.startsWith('Exterior only')) : null),
     )
   }
+  function label() {
+    pins.replaceChildren()
+    if (mode === 'plan' || !batch || options.controls === false) return
+    const candidates = entries.filter((t) => t.annotated)
+    if (mode === 'overview' && !scope.exterior) {
+      const first = focus()
+      for (const s of choices().sort((a, b) => Number(b === first) - Number(a === first))) {
+        if (s.available)
+          candidates.push({
+            element: s.id,
+            title: s.name,
+            visit: true,
+            point: s.focus,
+            members: entries.filter((e) => e.room === s.id).map((t) => t.element),
+          })
+      }
+    }
+    projectPins(
+      pins,
+      camera,
+      batch,
+      mode !== 'overview',
+      candidates,
+      shell.clientWidth,
+      shell.clientHeight,
+    )
+  }
   function draw() {
     if (disposed) return
     const w = shell.clientWidth,
       h = shell.clientHeight
     if (!w || !h) return
-    if (stop.kind !== 'room')
+    if (stop.kind !== 'room' || !stop.available)
       pose = orbitPose(
-        stop.bounds,
+        stop.bounds ?? scope.bounds,
         scope.exterior,
         w / h,
         yaw,
@@ -112,20 +188,32 @@ export function createTourViewer(host, input, options = {}) {
       stop.kind === 'room' && w < h
         ? { ...pose, fov: Math.min(96, pose.fov * Math.sqrt(h / w)) }
         : pose
-    camera = perspective(adjusted, w, h, scope.bounds, plan.body.near)
+    const t = Math.tan((adjusted.fov * Math.PI) / 360)
+    const near = plan.body.near * Math.min(1, 2 / Math.hypot(1, t, (t * w) / h))
+    camera = perspective(adjusted, w, h, scope.bounds, near)
     canvas.style.filter = mode === 'overview' ? 'drop-shadow(0 18px 14px #2817022b)' : 'none'
     canvas.style.background =
-      light === 'day' && mode === 'visit' ? 'linear-gradient(#87bad9,#e3f3f8 39%,#e0dfbf 76%)' : ''
-    if (mode !== 'overview')
-      map.innerHTML = floorPlan(
-        plan,
-        scope,
-        pose,
-        stop.kind === 'room' ? stop.id : null,
-        mode !== 'plan',
-      )
-    pins.replaceChildren()
-    if (mode === 'plan') return
+      light === 'day' && mode !== 'overview'
+        ? 'linear-gradient(#87bad9,#e3f3f8 39%,#e0dfbf 76%)'
+        : ''
+    if (mode !== 'overview') {
+      const key = JSON.stringify([scope.id, mode, stop.id, selected])
+      if (key !== mapKey) {
+        map.innerHTML = floorPlan(
+          plan,
+          scope,
+          pose,
+          stop.kind === 'room' ? stop.id : null,
+          mode !== 'plan',
+          selected,
+        )
+        mapKey = key
+      } else if (stop.kind === 'room') updateHeading(map, scope, pose, mode !== 'plan')
+    }
+    if (mode === 'plan') {
+      pins.replaceChildren()
+      return
+    }
     const ratio = Math.min(devicePixelRatio || 1, 2, Math.sqrt(2200000 / (w * h)))
     const W = Math.round(w * ratio),
       H = Math.round(h * ratio)
@@ -148,30 +236,7 @@ export function createTourViewer(host, input, options = {}) {
       stats.detail = detail
     }
     backend.draw(batch, camera, mode !== 'overview', light, pass, options.quality === 'low')
-    if (mode === 'overview' && options.controls !== false) {
-      const used = []
-      for (const s of choices().sort((a, b) => Number(b === focus()) - Number(a === focus()))) {
-        if (!s.available) continue
-        const q = camera.project(s.focus)
-        if (
-          !q ||
-          q[0] < 57 ||
-          q[0] > w - 57 ||
-          q[1] < 86 ||
-          q[1] > h - 88 ||
-          used.some(([x, y]) => Math.abs(x - q[0]) < 114 && Math.abs(y - q[1]) < 42)
-        )
-          continue
-        used.push(q)
-        const pin = host.ownerDocument.createElement('button')
-        pin.className = 'pin'
-        pin.textContent = s.name
-        pin.dataset.room = s.id
-        pin.style.left = q[0] + 'px'
-        pin.style.top = q[1] + 'px'
-        pins.append(pin)
-      }
-    }
+    label()
   }
   const redraw = () => {
     if (!frame)
@@ -180,105 +245,312 @@ export function createTourViewer(host, input, options = {}) {
         draw()
       })
   }
+  function emit(type) {
+    for (const listener of listeners)
+      listener({
+        type,
+        stop: stop.id,
+        scope: scope.id,
+        mode,
+        selection: selected,
+        transfer,
+        lighting: light,
+      })
+  }
+  function cancel() {
+    if (!animation) return
+    cancelAnimationFrame(animation.frame)
+    animation.resolve(false)
+    animation = null
+    canvas.style.opacity = ''
+    emit('cancel')
+  }
+  function notify(text) {
+    clearTimeout(panelTimer)
+    message(reason ?? text)
+    if (!reason) panelTimer = setTimeout(() => message(null), 2500)
+  }
+  function enter(nextScope) {
+    if (scope === nextScope) return
+    if (scope) orbits.set(scope.id, { yaw, pitch, zoom })
+    scope = nextScope
+    batch = mapKey = null
+    const saved = orbits.get(scope.id)
+    yaw = saved?.yaw ?? 0.48
+    pitch = saved?.pitch ?? (scope.exterior ? 0.52 : 0.97)
+    zoom = saved?.zoom ?? 1
+    entries = targets(plan, scope, options.annotations ?? [])
+    nav = scope.exterior
+      ? null
+      : navigation(levelOf(plan, scope), {
+          ...plan.body,
+          connected: (a, b) => {
+            const seen = new Set([scope.prefix + a])
+            for (const id of seen)
+              for (const e of plan.transitions)
+                if (e.clear) {
+                  if (e.from === id) seen.add(e.to)
+                  if (e.to === id) seen.add(e.from)
+                }
+            return seen.has(scope.prefix + b)
+          },
+        })
+  }
+  function locate() {
+    const room = nav.room(transform(scope, pose.eye, true))
+    const here = room && find(scope.prefix + room)
+    if (here && here !== stop && here.available) {
+      stop = here
+      selected = here.id
+      update()
+      emit('room')
+    }
+  }
   function goTo(id) {
     if (disposed) throw Error('Tour disposed')
     const next = find(id)
     if (!next) throw Error('Unknown tour stop ' + id)
     const nextScope = plan.scopes.find((s) => s.id === next.scope)
-    if (scope !== nextScope) {
-      batch = null
-      yaw = 0.48
-      pitch = nextScope.exterior ? 0.52 : 0.97
-      zoom = 1
+    const indoors =
+      scope && stop.kind === 'room' && mode !== 'plan' && next.kind === 'room' && next.available
+    cancel()
+    details.close(false)
+    clearTimeout(panelTimer)
+    const path =
+      indoors && scope === nextScope
+        ? nav.route(transform(scope, pose.eye, true), transform(scope, next.eye, true))
+        : null
+    transfer = path
+      ? 'walk'
+      : scope && scope !== nextScope
+        ? 'transfer'
+        : indoors
+          ? 'direct'
+          : 'cut'
+    const finish = () => {
+      enter(nextScope)
+      stop = next
+      selected = next.kind === 'room' ? id : null
+      mode = reason || !next.available ? 'plan' : next.kind === 'room' ? 'visit' : 'overview'
+      prior = mode === 'plan' ? 'overview' : mode
+      pose = next.available ? next : find(start(scope))
+      update()
+      draw()
+      if (transfer === 'direct') notify('Direct visit · No clear walking route')
+      if (transfer === 'transfer' && !scope.exterior && plan.scopes.length > 2)
+        notify('Transferred to ' + scope.name)
+      emit('arrive')
+      return true
     }
-    scope = nextScope
-    stop = next
-    selected = next.kind === 'room' ? id : null
-    mode = reason || !next.available ? 'plan' : next.kind === 'room' ? 'visit' : 'overview'
-    pose = next.available ? next : find(start(scope))
-    update()
-    draw()
-    return Promise.resolve(true)
+    if (reduced() || !indoors || !visible()) return Promise.resolve(finish())
+    const travel =
+      path &&
+      journey(
+        pose,
+        next,
+        path.map((p) => transform(scope, p)),
+      )
+    if (travel && travel.length < 0.01) return Promise.resolve(finish())
+    const duration = travel ? travel.duration : 170
+    mode = 'visit'
+    return new Promise((resolve) => {
+      let last,
+        elapsed = 0
+      const task = { resolve, destination: next.id }
+      function tick(time) {
+        if (animation !== task) return
+        elapsed += last === undefined ? 0 : Math.min(120, time - last)
+        last = time
+        const t = elapsed / duration
+        if (t >= 1 || reduced()) {
+          animation = null
+          canvas.style.opacity = ''
+          resolve(finish())
+          if (!travel && !reduced())
+            canvas.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150 })
+          return
+        }
+        if (travel) {
+          pose = travel.at(t)
+          locate()
+          draw()
+        } else canvas.style.opacity = String(1 - t)
+        if (animation === task) task.frame = requestAnimationFrame(tick)
+      }
+      animation = task
+      task.frame = requestAnimationFrame(tick)
+      emit('depart')
+    })
   }
   function setMode(value) {
+    if (disposed) throw Error('Tour disposed')
+    if (value === mode) return
     if (value === 'plan') {
+      cancel()
+      prior = mode
       mode = 'plan'
-      update()
-      draw()
-    } else if (value === 'overview') goTo(start(scope))
-    else if (value === 'visit' && focus()) goTo(stop.kind === 'room' ? stop.id : focus().id)
-    else throw Error('Unsupported tour mode')
+      details.close(false)
+      if (root.activeElement === canvas) get('.plan').focus({ preventScroll: true })
+    } else if (reason) throw Error(reason)
+    else if (value === 'overview') return goTo(start(scope))
+    else if (['walk', 'visit'].includes(value) && focus()) {
+      cancel()
+      if (stop.kind !== 'room' || !stop.available) goTo(focus().id)
+      if (value === 'walk' && !nav.valid(transform(scope, pose.eye, true)))
+        throw Error('Insufficient clearance to walk here')
+      mode = value
+    } else throw Error('Unsupported tour mode')
+    update()
+    draw()
+    emit('mode')
   }
   function back() {
+    if (details.close()) return
     if (mode === 'plan' && !reason) {
-      mode = stop.kind === 'room' && stop.available ? 'visit' : 'overview'
       if (!stop.available) return goTo(start(scope))
+      mode = prior ?? 'overview'
       update()
       draw()
-    } else goTo(stop.kind === 'room' ? start(scope) : plan.initial)
+      emit('mode')
+    } else if (stop.kind === 'room') return goTo(start(scope))
+    else if (plan.scopes[0].exterior && scope !== plan.scopes[0]) return goTo('overview')
+    else return goTo(plan.initial)
   }
-  function magnify(k) {
-    if (mode === 'overview') zoom = Math.max(0.55, Math.min(3, zoom * k))
-    else pose = { ...pose, fov: Math.max(34, Math.min(88, pose.fov / k)) }
-    redraw()
-  }
-  floor.onchange = () => goTo(floor.value)
-  rooms.onchange = () => goTo(rooms.value || start(scope))
-  get('.back').onclick = back
-  get('.plan').onclick = () => (mode === 'plan' ? back() : setMode('plan'))
-  get('.enter').onclick = () => goTo(scope.exterior ? start(plan.scopes[1]) : focus().id)
-  pins.onclick = map.onclick = (e) => {
-    const room = e.target.closest('[data-room]')
-    if (room) goTo(room.dataset.room)
-  }
-  const buttons = get('.zoom').children
-  buttons[0].onclick = () => magnify(1.16)
-  buttons[1].onclick = () => magnify(1 / 1.16)
   function reset() {
     yaw = 0.48
     pitch = scope.exterior ? 0.52 : 0.97
     zoom = 1
-    goTo(stop.id)
+    cancel()
+    if (stop.kind === 'room' && stop.available) pose = stop
+    return goTo(stop.id)
   }
-  buttons[2].onclick = reset
-  canvas.onpointerdown = (e) => {
-    canvas.focus({ preventScroll: true })
-    canvas.setPointerCapture(e.pointerId)
-    drag = [e.clientX, e.clientY]
+  function step(direction) {
+    const list = choices().filter((s) => s.available)
+    const i = list.findIndex((s) => s.id === (animation?.destination ?? stop.id))
+    if (list.length) return goTo(list[(i + list.length + direction) % list.length].id)
   }
-  canvas.onpointermove = (e) => {
-    if (!drag) return
-    const dx = (e.clientX - drag[0]) * 0.006,
-      dy = (e.clientY - drag[1]) * 0.006
-    drag = [e.clientX, e.clientY]
+  function magnify(k) {
+    cancel()
+    if (mode === 'overview') zoom = Math.max(0.55, Math.min(3, zoom * k))
+    else pose = { ...pose, fov: Math.max(34, Math.min(88, pose.fov / k)) }
+    redraw()
+  }
+  function turn(dx, dy) {
+    cancel()
     if (mode === 'overview') {
       yaw += dx
-      pitch = Math.max(0.1, Math.min(1.52, pitch + dy))
+      pitch = Math.max(0.12, Math.min(1.52, pitch + dy))
     } else {
-      const [x, y, z] = sub(pose.target, pose.eye),
-        a = Math.atan2(y, x) + dx,
-        b = Math.max(-1.35, Math.min(1.35, Math.atan2(z, Math.hypot(x, y)) + dy))
-      pose = { ...pose, target: add(pose.eye, [Math.cos(a), Math.sin(a), Math.tan(b)]) }
+      const [a, b] = angles(pose)
+      pose = looking(pose.eye, a + dx, Math.max(-1.35, Math.min(1.35, b + dy)), pose.fov)
     }
     redraw()
   }
-  canvas.onlostpointercapture = canvas.onpointerup = canvas.onpointercancel = () => (drag = null)
-  canvas.onwheel = (e) => {
-    if (root.activeElement === canvas || e.ctrlKey) {
-      e.preventDefault()
-      magnify(Math.exp(-0.001 * e.deltaY))
+  function move(forward, right = 0) {
+    if (mode !== 'walk' || ![forward, right].every(Number.isFinite))
+      throw Error('Expected walk movement in metres')
+    const direction = angles(pose)[0] - (scope.angle * Math.PI) / 180
+    const c = Math.cos(direction),
+      s = Math.sin(direction)
+    const local = transform(scope, pose.eye, true)
+    const eye = transform(
+      scope,
+      nav.slide(local, [c * forward + s * right, s * forward - c * right]),
+    )
+    pose = { ...pose, eye, target: add(eye, sub(pose.target, pose.eye)) }
+    locate()
+    redraw()
+  }
+  function pick(x, y) {
+    if (
+      batch &&
+      camera &&
+      mode !== 'plan' &&
+      x >= 0 &&
+      y >= 0 &&
+      x < shell.clientWidth &&
+      y < shell.clientHeight
+    )
+      return intersect(batch, camera.eye, camera.ray(x, y), mode !== 'overview')
+  }
+  function select(id) {
+    if (disposed) throw Error('Tour disposed')
+    const entry = entries.find((t) => t.element === id)
+    const room = choices().find((s) => s.id === id)
+    if (!entry && !room) throw Error('Unknown object ' + id)
+    cancel()
+    selected = id
+    if (options.controls !== false && entry) details.show(entry)
+    objects.value = entry ? id : ''
+    draw()
+    emit('select')
+  }
+  function tap(x, y) {
+    const id = pick(x, y)?.element
+    if (entries.some((e) => e.element === id)) select(id)
+    else if (mode === 'overview' && choices().some((s) => s.id === id)) goTo(id)
+    else if (mode === 'overview' && scope.exterior && id) {
+      const b = plan.document.buildings.find((b) => id === b.id || id.startsWith(b.id + '/'))
+      const unit = b && plan.scopes.find((s) => s.apartment?.startsWith(b.id + '/'))
+      if (unit) goTo(start(unit))
+      else if (b) goTo('building/' + b.id)
     }
   }
-  shell.onkeydown = (e) => {
-    if (e.key === 'Escape') back()
+  const togglePlan = () => (mode === 'plan' ? back() : setMode('plan'))
+  const detach = controls(shell, canvas, {
+    turn,
+    magnify,
+    move,
+    select: tap,
+    back,
+    reset,
+    step,
+    togglePlan,
+    walking: () => mode === 'walk',
+    active: () => mode !== 'plan' && visible(),
+  })
+  get('.detail').onkeydown = (e) => {
+    if (e.key === 'Escape') {
+      e.preventDefault()
+      details.close()
+    }
   }
+  floor.onchange = () => goTo(floor.value)
+  rooms.onchange = () => goTo(rooms.value || start(scope))
+  objects.onchange = () => (objects.value ? select(objects.value) : details.close())
+  get('.back').onclick = back
+  get('.plan').onclick = togglePlan
+  get('.enter').onclick = () => goTo(scope.exterior ? start(plan.scopes[1]) : focus().id)
+  get('.prev').onclick = () => step(-1)
+  get('.next').onclick = () => step(1)
+  get('.stride').children[0].onclick = () => move(-0.28)
+  get('.stride').children[1].onclick = () => move(0.28)
+  get('.walk').onclick = () => {
+    try {
+      setMode(mode === 'walk' ? 'visit' : 'walk')
+      canvas.focus({ preventScroll: true })
+      if (mode === 'walk') notify('Walk with W A S D · Turn with arrows')
+    } catch (e) {
+      notify(e.message)
+    }
+  }
+  pins.onclick = map.onclick = (e) => {
+    const item = e.target.closest('[data-item]'),
+      room = e.target.closest('[data-room]')
+    if (item && entries.some((t) => t.element === item.dataset.item)) select(item.dataset.item)
+    else if (room) goTo(room.dataset.room)
+  }
+  const buttons = get('.zoom').children
+  buttons[0].onclick = () => magnify(1.16)
+  buttons[1].onclick = () => magnify(1 / 1.16)
+  buttons[2].onclick = reset
   try {
     backend = createGL(canvas, stats)
   } catch (e) {
     reason = e.message
   }
   goTo(stop.id)
-  if (options.mode) setMode(options.mode)
+  if (options.mode && !reason) setMode(options.mode)
   const observer = new ResizeObserver(redraw)
   observer.observe(shell)
   return {
@@ -286,6 +558,16 @@ export function createTourViewer(host, input, options = {}) {
     setMode,
     reset,
     setLighting,
+    select,
+    move,
+    back,
+    pick,
+    next: () => step(1),
+    previous: () => step(-1),
+    subscribe(fn) {
+      listeners.add(fn)
+      return () => listeners.delete(fn)
+    },
     ...(options.review
       ? {
           review(value, view = 'beauty') {
@@ -305,11 +587,18 @@ export function createTourViewer(host, input, options = {}) {
       selection: selected,
       pose: structuredClone(pose),
       stats: { ...stats },
+      transfer,
+      transition: animation?.destination ?? null,
+      modes: reason ? ['plan'] : plan.modes.slice(),
+      diagnostics: [...plan.diagnostics, ...(batch?.diagnostics ?? [])],
     }),
-    pick: (x, y) => batch && intersect(batch, camera.eye, camera.ray(x, y), mode !== 'overview'),
     destroy() {
       if (disposed) return
       disposed = true
+      detach()
+      cancel()
+      clearTimeout(panelTimer)
+      listeners.clear()
       observer.disconnect()
       cancelAnimationFrame(frame)
       backend?.dispose()

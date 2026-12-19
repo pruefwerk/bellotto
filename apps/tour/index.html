@@ -1,9 +1,8 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bellotto · Architectural tours</title>
-<style>body{margin:0}main{height:100dvh}#house{position:fixed;left:2.5%;bottom:23px;background:#fffdf6;color:#163f38;font:500 14px system-ui;border:1px solid #163f3825;border-radius:8px;padding:10px;max-width:23vw}
-@media(max-width:760px){#house{top:64px;bottom:auto;font-size:12px;max-width:44vw;padding:6px}}</style></head>
-<body><main></main><select id="house" aria-label="Tour example"><option value="juniper">Juniper House</option><option value="birch">Birch House</option><option value="studio">Studio</option></select>
+<style>body{margin:0}main{height:100dvh}</style></head>
+<body><main></main><select slot="example" id="house" aria-label="Tour example"><option value="juniper">Juniper House</option><option value="birch">Birch House</option><option value="studio">Studio</option></select>
 <script type="module">
 /*LIB*/
 const house = document.querySelector('#house')
@@ -27,6 +26,17 @@ const plan = modules.tourPlan.compileTour(
 )
 const viewer = modules.tourViewer.createTourViewer(document.querySelector('main'), plan, {
   review: example === 'birch',
+  annotations:
+    example === 'juniper'
+      ? [
+          {
+            element: plan.scopes[1].prefix + 'settee',
+            title: 'Reading corner',
+            text: 'Turn toward the garden to see the reflecting pool. The linen chair faces the sofa across an oak table.',
+          },
+        ]
+      : [],
 })
+document.querySelector('main > div').append(house)
 if (example === 'birch') window.tourReview = { viewer, plan }
 </script></body></html>

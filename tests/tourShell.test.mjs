@@ -191,3 +191,23 @@ test('Stair landings and return rails align on the transformed host, clear of th
   assert.ok(!plate.some((f) => contains(f.points, [5, 29])))
   assert.ok(shell.faces.some((f) => f.id === core && f.role === 'wood'))
 })
+
+test('Closed or locked portals have a physical door on the same centreline as the clear opening', () => {
+  const spaces = ['a', 'b'].map((id, i) => ({ id, kind: 'living', polygon: rect2(i * 4, 0, 4, 4) }))
+  const portal = { id: 'passage', a: 'a', b: 'b', start: [4, 1], end: [4, 2] }
+  for (const kind of ['door', 'arch', 'sliding', 'balconyDoor']) {
+    for (const flags of [{ closed: true }, { locked: true }, { open: false }, { open: true }]) {
+      const shell = collect()
+      unitShell({ height: 2.9, z: 0, spaces, openings: [{ ...portal, kind, ...flags }] }, '', shell)
+      const blocker = shell.boxes.find(
+        (p) =>
+          p.id === portal.id &&
+          p.role === 'wood' &&
+          p.center[0] === 4 &&
+          p.center[1] === 1.5 &&
+          p.size[2] > 2,
+      )
+      assert.equal(!!blocker, !flags.open)
+    }
+  }
+})

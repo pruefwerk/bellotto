@@ -345,6 +345,8 @@ const tourScript =
     'profiles',
     'tourCamera',
     'tourStops',
+    'tourPaths',
+    'tourJourney',
     'tourPlan',
     'tourFittings',
     'tourShell',
@@ -353,6 +355,8 @@ const tourScript =
     'tourBatch',
     'tourGL',
     'tourPanel',
+    'tourTargets',
+    'tourControls',
     'tourViewer',
   ]
     .map((name) => bundleModule(name))

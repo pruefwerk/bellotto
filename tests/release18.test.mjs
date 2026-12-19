@@ -27,11 +27,11 @@ function standalone(svg) {
 test('Both entry points expose the complete immutable SVG catalog', () => {
   assert.deepEqual(engine.styles, styles)
   assert(Object.isFrozen(styles))
-  for (const name of 'technical blueprint ink graphite minimal clay watercolor storybook night industrial'.split(
+  for (const name of 'technical blueprint ink graphite minimal clay watercolor fresco storybook night industrial'.split(
     ' ',
   ))
     assert(styles.includes(name))
-  assert.equal(new Set(all.map((s) => styleInfo(s).name)).size, 16)
+  assert.equal(new Set(all.map((s) => styleInfo(s).name)).size, all.length)
   for (const style of all) {
     const info = styleInfo(style)
     assert(Object.isFrozen(info))
@@ -76,7 +76,7 @@ test('Style changes preserve device anchors and picking in both open views', () 
       standalone(p.svg)
       images.add(p.svg)
     }
-    assert.equal(images.size, 16)
+    assert.equal(images.size, all.length)
   }
 })
 test('Technical and blueprint drawings hide paper on transparent plans and retain the scale', () => {
@@ -95,5 +95,5 @@ test('Furniture, solid envelopes and the entire comparison sheet resolve their o
   }
   const sheet = readFileSync(new URL('../dist/style-sheet.svg', import.meta.url), 'utf8')
   standalone(sheet)
-  assert.equal(sheet.match(/<svg\b/g).length, 17)
+  assert.equal(sheet.match(/<svg\b/g).length, all.length + 1)
 })

@@ -1,7 +1,7 @@
 export type Usage='residential'|'office'|'school'|'hospital'|'industrial'
 export type Form='rectangle'|'L'|'U'|'T'|'H'|'courtyard'|'stepped'|'tower'|'row'|'connected'|'hall'|'mixed'
 export type Roof='pitched'|'gabled'|'terrace'|'flat'|'halfHip'|'mansard'|'shed'|'butterfly'|'sawtooth'|'green'
-export type Style='siteframe'|'blueprint'|'sandstone'|'graphite'|'wireframe'|'minimal'|'clay'|'industrial'|'night'|'sketch'|'ink'|'storybook'|'technical'|'watercolor'
+export type Style='siteframe'|'blueprint'|'sandstone'|'graphite'|'wireframe'|'minimal'|'clay'|'industrial'|'night'|'sketch'|'ink'|'storybook'|'technical'|'watercolor'|'fresco'
 export type DrawingMaterial='wall'|'shadow'|'roof'|'ground'|'lawn'|'road'|'parking'|'path'|'leaf'|'water'|'glass'|'floor'|'stone'|'wood'|'fabric'|'linen'|'tile'|'metal'|'accent'
 export type MaterialPattern='solid'|'hatch'|'crosshatch'|'grain'|'stipple'|'glint'|'tile'|'shingles'|'meadow'|'weave'|'wash'|'lantern'|'seam'|'sheet'|'joint'|'block'|'stripe'|'pencil'
 export interface StyleDefinition{

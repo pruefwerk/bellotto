@@ -28,8 +28,8 @@ with tempfile.TemporaryDirectory() as td:
    h=hashlib.sha256(raw).hexdigest()
    if i:assert result[svg.stem]==h,svg.stem
    result[svg.stem]=h
-assert len(set(result.values()))==48
+assert len(set(result.values()))==51
 target=out/'style-pixels.json'
 if '--record' in sys.argv:target.write_text(json.dumps(result,indent=2))
 else:assert result==json.loads(target.read_text())
-print('48 unique double-rendered color and monochrome fixtures matched')
+print('51 unique double-rendered color and monochrome fixtures matched')

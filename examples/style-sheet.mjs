@@ -34,11 +34,12 @@ const sheet = [
   'sketch',
   'wireframe',
   'siteframe',
+  'fresco',
   indigo,
   orchard,
 ]
 const width = 1784,
-  height = 1746
+  height = 266 + 370 * Math.ceil(sheet.length / 4)
 let svg =
   '<svg xmlns="http://www.w3.org/2000/svg" width="' +
   width +
@@ -48,7 +49,9 @@ let svg =
   width +
   ' ' +
   height +
-  '" role="img" aria-label="Birch House in 16 drawing styles" font-family="DejaVu Sans,sans-serif"><title>Bellotto by Prüfwerk · SVG styles</title><rect width="100%" height="100%" fill="#f3f2ea"/>'
+  '" role="img" aria-label="Birch House in ' +
+  sheet.length +
+  ' drawing styles" font-family="DejaVu Sans,sans-serif"><title>Bellotto by Prüfwerk · SVG styles</title><rect width="100%" height="100%" fill="#f3f2ea"/>'
 svg +=
   '<g fill="#203d35"><text x="54" y="58" font-size="17" font-weight="700" letter-spacing="3">PRÜFWERK  /  BELLOTTO</text><text x="51" y="133" font-size="60" letter-spacing="-2" font-family="DejaVu Serif,serif">Birch House</text><text text-anchor="end" x="1730" y="132" font-size="22">SVG drawing styles   /   0.1.0 beta</text></g>'
 for (const [i, style] of sheet.entries()) {
@@ -79,5 +82,11 @@ for (const [i, style] of sheet.entries()) {
     '</text></g></g>'
 }
 svg +=
-  '<g fill="#3c544b" font-size="19"><text x="52" y="1700">01–14   Built-in styles</text><text x="476" y="1700">15–16   Optional palettes</text><text text-anchor="end" x="1731" y="1700">Same site model and camera throughout</text></g></svg>'
+  '<g fill="#3c544b" font-size="19"><text x="52" y="' +
+  (height - 46) +
+  '">01–15   Built-in styles</text><text x="476" y="' +
+  (height - 46) +
+  '">16–17   Optional palettes</text><text text-anchor="end" x="1731" y="' +
+  (height - 46) +
+  '">Same site model and camera throughout</text></g></svg>'
 writeFileSync(process.argv[2] ?? 'dist/style-sheet.svg', svg)

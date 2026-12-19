@@ -198,7 +198,8 @@ for (const style of [
 }
 console.log('Installed drawing styles and optional packs passed')
 import { styles as catalog18, styleInfo as swatch18 } from '@pruefwerk/bellotto'
-assert.equal(catalog18.length, 14)
+assert.equal(catalog18.length, 15)
+assert(catalog18.includes('fresco'))
 {
   const api = engine
   assert.deepEqual(api.styles, catalog18)
@@ -207,4 +208,4 @@ assert.equal(catalog18.length, 14)
     assert.equal(api.unitScene(d).render({ style: base }), unitScene(d).render({ style: base }))
   }
 }
-console.log('All 14 installed presets match on root and engine subpath')
+console.log('All 15 installed presets match on root and engine subpath')

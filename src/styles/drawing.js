@@ -194,9 +194,15 @@ export function drawing(profile, scope) {
     sparse,
     paperGrid,
     legacy: (s) =>
-      legacy(s, (role, c) =>
-        role === 'ink' ? ink : mode === 'wireframe' ? 'none' : (palette[role] ?? paper),
-      ),
+      legacy(s, (role, c) => {
+        if (mode === 'fresco') {
+          if (role === 'ink') return ink
+          const tone = light(c)
+          const base = role === 'metal' && tone > 0.73 ? palette.wall : palette[role]
+          return mix(base, tone > 0.7 ? paper : ink, Math.abs(tone - 0.7) * 2)
+        }
+        return role === 'ink' ? ink : mode === 'wireframe' ? 'none' : (palette[role] ?? paper)
+      }),
   }
 }
 const inkStyle = {
@@ -253,7 +259,9 @@ function brushes(profile, id) {
   const { ink, paper } = palette
   const mode = profile.base
   const soft = shadows === 'soft'
-  const painted = soft && (!mode || mode === 'storybook' || mode === 'watercolor' || mode === 'ink')
+  const painted =
+    soft &&
+    (!mode || mode === 'storybook' || mode === 'fresco' || mode === 'watercolor' || mode === 'ink')
   const water = mode === 'watercolor'
   let definitions = painted ? wash(palette, id) : ''
   if (mode === 'blueprint' || mode === 'technical') definitions += gridPaper(id + 'grid', ink, 18)

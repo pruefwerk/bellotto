@@ -19,7 +19,7 @@ with sync_playwright() as pw:
    print(name,app,title,errors,flush=True)
    assert 'Bellotto' in title and 'bellotto' in p.locator('body').inner_text().lower() and not errors
    if app=='styles':
-    assert p.locator('#styles button').count()==16
+    assert p.locator('#styles button').count()==17
     p.click('#ink')
     assert p.get_attribute('#ink','aria-pressed')=='true'
     assert p.locator('#unit svg').count() and p.locator('#house svg').count()

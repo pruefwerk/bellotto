@@ -86,6 +86,7 @@ export const styles = Object.freeze([
   'storybook',
   'technical',
   'watercolor',
+  'fresco',
 ])
 export const views = [
   'site',

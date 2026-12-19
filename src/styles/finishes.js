@@ -98,6 +98,24 @@ add(
   'soft',
 )
 add(
+  'fresco',
+  'fff3df 50311e ffe4bb d9af86 d66831 466c7a e2a461 ad5f29 c85a2c 777c32 334861 9c4725 c7b767 c9a783 e1bf90 fff7e3',
+  {
+    roof: 'shingles',
+    wall: 'wash',
+    shadow: 'wash',
+    floor: 'grain',
+    wood: 'grain',
+    leaf: 'stipple',
+    glass: 'glint',
+    lawn: 'meadow',
+    stone: 'wash',
+    tile: 'tile',
+  },
+  [1.12, 0.94, 0.8],
+  'soft',
+)
+add(
   'watercolor',
   'fffdf4 4c5050 f8e9be ddbca4 c97259 88bec9 f3d7ab c99767 81aca9 80a76f 58768d c24f30 dce5b5 d2c5ad c6ded0 fbf0d8',
   {

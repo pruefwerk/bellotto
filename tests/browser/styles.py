@@ -37,18 +37,18 @@ with sync_playwright() as pw:
    before=signature()
    assert all(x[0]=='Assigned' for x in before),before
    choices=p.locator('#styles button').evaluate_all('nodes=>nodes.map(el=>el.id)')
-   assert len(set(choices))==16
+   assert len(set(choices))==17 and 'fresco' in choices
    for style in choices:
     p.click('#'+style)
     assert p.get_attribute('#'+style,'aria-pressed')=='true'
     assert before==signature()
     assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
     row['exports'][style]=[download(p,'#saveSite'),download(p,'#saveUnit')]
-    if name=='chromium' and style in ['ink','storybook','night','watercolor','blueprint']:
+    if name=='chromium' and style in ['ink','fresco','storybook','night','watercolor','blueprint']:
       violations=p.evaluate("""async()=>{const r=await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}});return r.violations.map(v=>[v.id,v.nodes[0].target,v.nodes[0].failureSummary])}""")
       assert not violations,violations
       row['audit'].append({'style':style,'violations':violations})
-   assert len(set(sum(row['exports'].values(),[])))==32
+   assert len(set(sum(row['exports'].values(),[])))==2*len(choices)
    for key,views in [('exterior',['elevation','section','exploded','site']),('interior',['floor','section','cutaway','isometric'])]:
     for view in views:
      p.select_option('#'+key,view)

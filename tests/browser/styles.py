@@ -7,7 +7,10 @@ out=Path(__file__).resolve().parents[2]/'dist'/'reports'
 root=out.parent
 def sha(data): return hashlib.sha256(data).hexdigest()
 def download(p,selector):
- with p.expect_download(timeout=30000) as event:p.click(selector)
+ # Pace the paired exports across all 17 styles. Chromium can drop downloads
+ # during bursts of synthetic clicks without raising a page error.
+ with p.expect_download(timeout=30000) as event:
+  p.click(selector,delay=150 if p.context.browser.browser_type.name=='chromium' else 0)
  value=Path(event.value.path()).read_bytes()
  assert ET.fromstring(value).tag=='{http://www.w3.org/2000/svg}svg'
  assert b'Assigned' in value and b'<script' not in value

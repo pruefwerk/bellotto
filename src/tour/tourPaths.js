@@ -1,4 +1,4 @@
-import { clip, contains, dist, edges, mix } from '../engine/polygon.js'
+import { bounds2, clip, contains, dist, edges, epsilon, mix } from '../engine/polygon.js'
 import { roomContains } from '../engine/regions.js'
 import { wallSegments } from '../renderers/walls.js'
 import { add, sub, unit } from './tourCamera.js'
@@ -131,24 +131,38 @@ export function navigation(level, options = {}) {
     }
   }
 
-  const barriers = solids.flatMap((polygon) =>
-    edges(polygon).map(([a, b]) => ({
-      a,
-      b,
-      l: Math.min(a[0], b[0]) - radius,
-      r: Math.max(a[0], b[0]) + radius,
-      t: Math.min(a[1], b[1]) - radius,
-      d: Math.max(a[1], b[1]) + radius,
-    })),
-  )
+  // Cull whole rectangles before testing their edges. Even a long diagonal
+  // sweep intersects only a few of the bounds in a furnished apartment.
+  const barriers = solids.map((polygon) => {
+    const [x, y, w, d] = bounds2(polygon)
+    return {
+      polygon,
+      sides: edges(polygon).map(([a, b]) => ({ a, b })),
+      x: x + w / 2,
+      y: y + d / 2,
+      w: w / 2 + radius + epsilon,
+      d: d / 2 + radius + epsilon,
+    }
+  })
   function hit(p, q) {
-    const l = Math.min(p[0], q[0]),
-      r = Math.max(p[0], q[0]),
-      t = Math.min(p[1], q[1]),
-      d = Math.max(p[1], q[1])
-    for (const edge of barriers) {
-      if (r < edge.l || l > edge.r || d < edge.t || t > edge.d) continue
-      if (touchesBarrier(p, q, edge.a, edge.b, radius)) return edge
+    const dx = (q[0] - p[0]) / 2,
+      dy = (q[1] - p[1]) / 2
+    const x = p[0] + dx,
+      y = p[1] + dy
+    const w = Math.abs(dx),
+      d = Math.abs(dy)
+    for (const box of barriers) {
+      const u = x - box.x,
+        v = y - box.y
+      // Separating axes of the segment and the padded rectangle.
+      if (
+        Math.abs(u) > box.w + w ||
+        Math.abs(v) > box.d + d ||
+        Math.abs(u * dy - v * dx) > box.w * d + box.d * w
+      )
+        continue
+      for (const edge of box.sides) if (touchesBarrier(p, q, edge.a, edge.b, radius)) return edge
+      if (p === q && contains(box.polygon, p)) return box.sides[0]
     }
     return null
   }
@@ -160,8 +174,7 @@ export function navigation(level, options = {}) {
       Math.abs(p[2] - z) < 1e-6 &&
       level.height >= height &&
       !hit(p, p) &&
-      room(p) !== null &&
-      !solids.some((poly) => contains(poly, p))
+      room(p) !== null
     )
   }
 

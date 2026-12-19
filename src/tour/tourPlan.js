@@ -15,6 +15,15 @@ export function transform(scope, point, inverse = false) {
 export const levelOf = (plan, scope) =>
   (scope.apartment ? plan.document.interiors[scope.apartment] : plan.document).levels[scope.index]
 export function compileTour(input, options = {}) {
+  if (!Number.isSafeInteger(options.revision ?? 0) || (options.revision ?? 0) < 0)
+    throw Error('Invalid tour revision')
+  if (
+    options.overrides !== undefined &&
+    (!options.overrides ||
+      typeof options.overrides !== 'object' ||
+      Array.isArray(options.overrides))
+  )
+    throw Error('Expected tour overrides keyed by element')
   const raw = typeof input?.document === 'function' ? input.document() : input
   if (!raw || !(raw.version >= 1 && raw.version <= 3)) throw Error('Expected Bellotto model')
   const units = raw.version === 3 ? [raw] : Object.values(raw.interiors ?? {})
@@ -22,6 +31,12 @@ export function compileTour(input, options = {}) {
   if (
     spaces.length > 1000 ||
     spaces.reduce((n, r) => n + (r.items?.length ?? 0), 0) > 5000 ||
+    spaces.reduce(
+      (n, r) => n + (r.polygon?.length ?? 0) + (r.holes ?? []).reduce((a, p) => a + p.length, 0),
+      0,
+    ) > 12000 ||
+    spaces.some((r) => (r.items?.length ?? 0) > 500) ||
+    units.some((u) => u.levels.some((l) => l.openings?.length > 1200)) ||
     raw.buildings?.length > 250 ||
     raw.features?.length > 2000
   )
@@ -174,6 +189,10 @@ export function compileTour(input, options = {}) {
   for (const id of Object.keys(options.overrides ?? {}))
     if (!stops.some((s) => s.kind === 'room' && s.id === id))
       throw Error('Unknown tour override ' + id)
+  if (!stops.some((s) => s.kind === 'room' && s.available) && !site)
+    diagnostics.push('No accessible eye-level stops.')
+  if (spaces.length && spaces.every((s) => !s.items?.length))
+    diagnostics.push('Unfurnished interior. Views use openings and available floor space.')
   const first = options.apartment
     ? stops.find((s) => s.kind === 'apartment' && s.id === 'apartment/' + options.apartment)
     : stops[0]
@@ -183,6 +202,7 @@ export function compileTour(input, options = {}) {
     presentation: options.presentation === true,
     kind: 'bellotto-tour',
     source: document.id,
+    overrides: structuredClone(options.overrides ?? {}),
     revision: options.revision ?? 0,
     frame: 'world-z-up-metres',
     document,
@@ -198,4 +218,20 @@ export function compileTour(input, options = {}) {
       ...(stops.some((s) => s.kind === 'room' && s.available) ? ['visit', 'walk'] : []),
     ],
   }
+}
+
+// Regenerate the serializable record at the boundary. This also handles a
+// plan loaded from disk and prevents an edited pose bypassing clearance.
+export function readPlan(input, options) {
+  if (input?.kind !== 'bellotto-tour') return compileTour(input, options)
+  const apartment = input.initial?.startsWith('apartment/') ? input.initial.slice(10) : undefined
+  const plan = compileTour(input.document, {
+    ...input.body,
+    presentation: input.presentation,
+    apartment,
+    revision: input.revision,
+    overrides: input.overrides,
+  })
+  if (JSON.stringify(plan) !== JSON.stringify(input)) throw Error('Invalid or stale tour plan')
+  return plan
 }

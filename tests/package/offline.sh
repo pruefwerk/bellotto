@@ -49,6 +49,6 @@ test -x node_modules/.bin/pruefwerk-architecture
 "$bin" dxf family.json --out=family.dxf
 "$bin" import family.dxf --out=roundtrip.json
 "$bin" validate roundtrip.json
-sed -e "s|'../src/engine/geometry.js'|'@pruefwerk/bellotto/geometry'|g" -e "s|'../src/index.js'|'@pruefwerk/bellotto'|g" -e "s|'../src/integrations/element.js'|'@pruefwerk/bellotto/element'|g" -e "s|'../src/engine/engine.js'|'@pruefwerk/bellotto/engine'|g" "$here"/tests/types.ts >installed.ts
+sed -e "s|'../src/tour/tour.js'|'@pruefwerk/bellotto/tour'|g" -e "s|'../src/engine/geometry.js'|'@pruefwerk/bellotto/geometry'|g" -e "s|'../src/index.js'|'@pruefwerk/bellotto'|g" -e "s|'../src/integrations/element.js'|'@pruefwerk/bellotto/element'|g" -e "s|'../src/engine/engine.js'|'@pruefwerk/bellotto/engine'|g" "$here"/tests/types.ts >installed.ts
 "$compiler" --strict --module nodenext --target es2022 --noEmit installed.ts
 echo 'TypeScript installed consumer passed'

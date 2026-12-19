@@ -2,14 +2,24 @@ import { navigation } from './tourPaths.js'
 import { controls } from './tourControls.js'
 import { journey, angles, looking } from './tourJourney.js'
 import { targets, projectPins, inspector } from './tourTargets.js'
-import { compileTour, transform, levelOf } from './tourPlan.js'
+import { readPlan, transform, levelOf } from './tourPlan.js'
 import { perspective, orbitPose, sub, add } from './tourCamera.js'
-import { makeBatch, intersect } from './tourBatch.js'
+import { observeSurface } from './tourSurface.js'
+import { tourCache } from './tourCache.js'
+import { tourMarkers } from './tourMarkers.js'
+import { intersect } from './tourBatch.js'
 import { createGL } from './tourGL.js'
 import { panel, floorPlan, updateHeading } from './tourPanel.js'
 
 export function createTourViewer(host, input, options = {}) {
-  let plan = input?.kind === 'bellotto-tour' ? input : compileTour(input, options)
+  let plan = readPlan(input, options)
+  if (
+    !['auto', 'low', 'high'].includes(options.quality ?? 'auto') ||
+    !['day', 'dusk', 'night'].includes(options.lighting ?? 'day') ||
+    !plan.modes.includes(options.mode ?? 'overview')
+  )
+    throw Error('Invalid tour viewer options')
+  if (!host?.ownerDocument || !host.append) throw Error('Expected a tour host')
   for (const a of options.annotations ?? []) {
     if (
       typeof a.title !== 'string' ||
@@ -18,6 +28,7 @@ export function createTourViewer(host, input, options = {}) {
     )
       throw Error('Expected annotation title, element and alternative text for photos')
   }
+  let markers = tourMarkers(plan, options.markerChannel, changed)
   const { shell, get, root } = panel(host, options.controls !== false)
   const canvas = get('canvas'),
     map = get('.map'),
@@ -37,8 +48,42 @@ export function createTourViewer(host, input, options = {}) {
     panelTimer
   const orbits = new Map()
   const listeners = new Set()
-  const visible = () => !disposed && !host.ownerDocument.hidden
-  const stats = { frames: 0, uploads: 0, uploadBytes: 0, bytes: 0, builds: 0 }
+  let overlayFrame,
+    staticEntries = [],
+    degraded,
+    suspendedMode
+  const visible = () => !disposed && surface.visible()
+  const stats = {
+    frames: 0,
+    uploads: 0,
+    uploadBytes: 0,
+    bytes: 0,
+    builds: 0,
+    fallbacks: 0,
+    gpuBytes: 0,
+    overlayFrames: 0,
+  }
+  const cache = tourCache(stats)
+  function changed() {
+    if (!disposed && !overlayFrame)
+      overlayFrame = requestAnimationFrame(() => {
+        overlayFrame = null
+        if (disposed) return
+        refreshEntries()
+        populateItems()
+        if (visible()) label()
+        const active = entries.find((e) => e.key === objects.value)
+        if (active?.attachment && !get('.detail').hidden) details.show(active, false)
+        stats.overlayFrames++
+        emit('markers')
+      })
+  }
+  function refreshEntries() {
+    entries = [
+      ...staticEntries,
+      ...markers.list(scope).map((m) => ({ ...m, key: 'marker/' + m.attachment })),
+    ]
+  }
   const find = (id) => plan.stops.find((s) => s.id === id)
   let stop = find(plan.initial),
     scope,
@@ -53,6 +98,7 @@ export function createTourViewer(host, input, options = {}) {
   let light = options.lighting ?? 'day',
     pass = 'beauty'
   function setLighting(value) {
+    if (disposed) throw Error('Tour disposed')
     if (!['day', 'dusk', 'night'].includes(value)) throw Error('Invalid lighting')
     light = value
     for (const button of root.querySelectorAll('[data-light]'))
@@ -98,9 +144,12 @@ export function createTourViewer(host, input, options = {}) {
   function populateItems() {
     objects.replaceChildren()
     option(objects, 'Details', '')
-    for (const entry of entries) option(objects, entry.title, entry.element)
+    for (const entry of entries) option(objects, entry.title, entry.key ?? entry.element)
     objects.hidden = !entries.length
-    objects.value = entries.some((t) => t.element === selected) ? selected : ''
+    const current =
+      entries.find((t) => t.key && t.key === objects.dataset.selected && t.element === selected) ??
+      entries.find((t) => t.element === selected)
+    objects.value = current ? (current.key ?? current.element) : ''
   }
   function message(text) {
     get('.message').textContent = text ?? ''
@@ -170,8 +219,29 @@ export function createTourViewer(host, input, options = {}) {
       shell.clientHeight,
     )
   }
+  function fallback(error) {
+    const was = mode
+    cancel()
+    reason = error.message || 'WebGL 2 unavailable'
+    stats.fallbacks++
+    suspendedMode = was
+    backend?.dispose()
+    backend = null
+    mode = 'plan'
+    update()
+    render()
+    emit('fallback')
+  }
   function draw() {
-    if (disposed) return
+    if (!visible()) return
+    try {
+      render()
+    } catch (error) {
+      if (mode === 'plan') throw error
+      fallback(error)
+    }
+  }
+  function render() {
     const w = shell.clientWidth,
       h = shell.clientHeight
     if (!w || !h) return
@@ -223,7 +293,7 @@ export function createTourViewer(host, input, options = {}) {
     }
     const ppm = (h * camera.lens[1]) / (2 * Math.hypot(...sub(pose.eye, pose.target)))
     const detail =
-      options.quality === 'low'
+      degraded || options.quality === 'low'
         ? 'low'
         : options.quality === 'high' ||
             mode !== 'overview' ||
@@ -231,11 +301,16 @@ export function createTourViewer(host, input, options = {}) {
           ? 'high'
           : 'low'
     if (batch?.detail !== detail) {
-      batch = makeBatch(plan, scope, detail)
-      stats.builds++
-      stats.detail = detail
+      try {
+        batch = cache.get(plan, scope, detail)
+      } catch (e) {
+        if (detail !== 'high' || !(e instanceof RangeError)) throw e
+        degraded = e.message
+        batch = cache.get(plan, scope, 'low')
+      }
+      stats.detail = batch.detail
     }
-    backend.draw(batch, camera, mode !== 'overview', light, pass, options.quality === 'low')
+    backend.draw(batch, camera, mode !== 'overview', light, pass, batch.detail === 'low')
     label()
   }
   const redraw = () => {
@@ -279,7 +354,9 @@ export function createTourViewer(host, input, options = {}) {
     yaw = saved?.yaw ?? 0.48
     pitch = saved?.pitch ?? (scope.exterior ? 0.52 : 0.97)
     zoom = saved?.zoom ?? 1
-    entries = targets(plan, scope, options.annotations ?? [])
+    staticEntries = targets(plan, scope, options.annotations ?? [])
+    degraded = null
+    refreshEntries()
     nav = scope.exterior
       ? null
       : navigation(levelOf(plan, scope), {
@@ -359,6 +436,7 @@ export function createTourViewer(host, input, options = {}) {
       const task = { resolve, destination: next.id }
       function tick(time) {
         if (animation !== task) return
+        if (!visible()) return cancel()
         elapsed += last === undefined ? 0 : Math.min(120, time - last)
         last = time
         const t = elapsed / duration
@@ -475,13 +553,15 @@ export function createTourViewer(host, input, options = {}) {
   }
   function select(id) {
     if (disposed) throw Error('Tour disposed')
-    const entry = entries.find((t) => t.element === id)
+    const entry =
+      entries.find((t) => (t.key ?? t.element) === id) ?? entries.find((t) => t.element === id)
     const room = choices().find((s) => s.id === id)
     if (!entry && !room) throw Error('Unknown object ' + id)
     cancel()
-    selected = id
+    selected = entry?.element ?? id
+    objects.dataset.selected = entry?.key ?? ''
     if (options.controls !== false && entry) details.show(entry)
-    objects.value = entry ? id : ''
+    objects.value = entry ? (entry.key ?? id) : ''
     draw()
     emit('select')
   }
@@ -537,23 +617,95 @@ export function createTourViewer(host, input, options = {}) {
   pins.onclick = map.onclick = (e) => {
     const item = e.target.closest('[data-item]'),
       room = e.target.closest('[data-room]')
-    if (item && entries.some((t) => t.element === item.dataset.item)) select(item.dataset.item)
+    if (item && entries.some((t) => (t.key ?? t.element) === item.dataset.item))
+      select(item.dataset.item)
     else if (room) goTo(room.dataset.room)
   }
   const buttons = get('.zoom').children
   buttons[0].onclick = () => magnify(1.16)
   buttons[1].onclick = () => magnify(1 / 1.16)
   buttons[2].onclick = reset
-  try {
-    backend = createGL(canvas, stats)
-  } catch (e) {
-    reason = e.message
+  function replace(input, settings = {}) {
+    if (disposed) throw Error('Tour disposed')
+    if (settings.expectedRevision !== undefined && settings.expectedRevision !== plan.revision)
+      throw Error('Stale tour revision')
+    const next = readPlan(input, {
+      ...plan.body,
+      presentation: plan.presentation,
+      ...settings,
+      revision: settings.revision ?? plan.revision + 1,
+    })
+    if (next.revision <= plan.revision) throw Error('Stale tour revision')
+    const nextMarkers = tourMarkers(next, options.markerChannel, changed)
+    const choice =
+      next.source === plan.source && next.stops.find((s) => s.id === stop.id && s.available)
+    nextMarkers.start()
+    cancel()
+    markers.close()
+    markers = nextMarkers
+    if (next.source !== plan.source) orbits.clear()
+    else orbits.set(scope.id, { yaw, pitch, zoom })
+    plan = next
+    scope = null
+    stop = choice || find(plan.initial)
+    populate()
+    goTo(stop.id)
+    emit('replace')
   }
-  goTo(stop.id)
-  if (options.mode && !reason) setMode(options.mode)
-  const observer = new ResizeObserver(redraw)
-  observer.observe(shell)
+  function setup() {
+    try {
+      if (options.webgl === false) throw Error('WebGL disabled · Showing the floor plan')
+      backend = createGL(canvas, stats)
+      reason = undefined
+    } catch (e) {
+      reason = e.message
+      stats.fallbacks++
+    }
+  }
+  const surface = observeSurface(shell, canvas, {
+    redraw,
+    cancel,
+    lost: () => fallback(new Error('Graphics context lost · Showing the plan')),
+    restore() {
+      setup()
+      if (!reason) {
+        mode = stop.available ? (suspendedMode ?? 'overview') : 'plan'
+        update()
+        draw()
+        emit('restored')
+      } else message(reason)
+    },
+  })
+  function destroy() {
+    if (disposed) return
+    disposed = true
+    listeners.clear()
+    detach()
+    cancel()
+    clearTimeout(panelTimer)
+    markers.close()
+    surface.close()
+    cancelAnimationFrame(overlayFrame)
+    cancelAnimationFrame(frame)
+    cache.close()
+    backend?.dispose(true)
+    shell.remove()
+    batch = null
+  }
+  try {
+    setup()
+    goTo(stop.id)
+    if (options.mode && !reason) {
+      if (scope.exterior && ['walk', 'visit'].includes(options.mode)) goTo(start(plan.scopes[1]))
+      setMode(options.mode)
+    }
+    markers.start()
+  } catch (error) {
+    destroy()
+    throw error
+  }
   return {
+    replace,
     goTo,
     setMode,
     reset,
@@ -565,6 +717,7 @@ export function createTourViewer(host, input, options = {}) {
     next: () => step(1),
     previous: () => step(-1),
     subscribe(fn) {
+      if (disposed || typeof fn !== 'function') throw Error('Expected listener on mounted viewer')
       listeners.add(fn)
       return () => listeners.delete(fn)
     },
@@ -586,24 +739,18 @@ export function createTourViewer(host, input, options = {}) {
       scope: scope.id,
       selection: selected,
       pose: structuredClone(pose),
+      revision: plan.revision,
+      markers: disposed ? [] : markers.list(scope),
       stats: { ...stats },
       transfer,
       transition: animation?.destination ?? null,
       modes: reason ? ['plan'] : plan.modes.slice(),
-      diagnostics: [...plan.diagnostics, ...(batch?.diagnostics ?? [])],
+      diagnostics: [
+        ...plan.diagnostics,
+        ...(degraded ? [degraded] : []),
+        ...(batch?.diagnostics ?? []),
+      ],
     }),
-    destroy() {
-      if (disposed) return
-      disposed = true
-      detach()
-      cancel()
-      clearTimeout(panelTimer)
-      listeners.clear()
-      observer.disconnect()
-      cancelAnimationFrame(frame)
-      backend?.dispose()
-      shell.remove()
-      batch = null
-    },
+    destroy,
   }
 }

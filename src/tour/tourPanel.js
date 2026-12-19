@@ -8,7 +8,7 @@ import { escape } from '../engine/model.js'
 
 const css = `
 *{box-sizing:border-box}
-.frame{position:relative;width:100%;height:100%;min-height:260px;overflow:hidden;color:#163f38;background:radial-gradient(ellipse at 48% 38%,#fffcf2,#e3ded0);font:500 14px/1.3 system-ui,sans-serif;isolation:isolate;--pad:clamp(8px,2.5cqw,38px);--head:84px;--foot:88px}
+.frame{position:relative;width:100%;height:100%;min-height:0;overflow:hidden;color:#163f38;background:radial-gradient(ellipse at 48% 38%,#fffcf2,#e3ded0);font:500 14px/1.3 system-ui,sans-serif;isolation:isolate;--pad:clamp(8px,2.5cqw,38px);--head:84px;--foot:88px}
 canvas,.pins,.map{position:absolute;inset:0;width:100%;height:100%}
 canvas{touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
 [hidden]{display:none!important}.pins{pointer-events:none}
@@ -78,7 +78,7 @@ button:focus-visible,select:focus-visible,canvas:focus-visible,::slotted(:focus-
 
 export function panel(host, controls) {
   const shell = host.ownerDocument.createElement('div')
-  shell.style.cssText = 'width:100%;height:100%;container:viewer/size;min-height:260px'
+  shell.style.cssText = 'width:100%;height:100%;container:viewer/size;min-height:0'
   const root = shell.attachShadow({ mode: 'open' })
   root.innerHTML = `<style>${css}</style><section class="frame" aria-label="Architectural tour">
  <canvas tabindex="0" aria-label="Tour view. Drag or use arrow keys to turn, plus and minus to zoom. W A S D to move in Walk mode. Page Up or Page Down to visit rooms. P for plan, R to reset, Escape to go back."></canvas>

@@ -53,7 +53,7 @@ export function projectPins(pins, camera, batch, indoor, entries, w, h) {
     const pin = pins.ownerDocument.createElement('button')
     pin.className = t.visit ? 'pin' : 'pin marker'
     pin.textContent = t.title
-    pin.dataset[t.visit ? 'room' : 'item'] = t.element
+    pin.dataset[t.visit ? 'room' : 'item'] = t.key ?? t.element
     pin.style.left = q[0] + 'px'
     pin.style.top = q[1] + 'px'
     if (t.fill) pin.style.border = '2px solid ' + t.fill
@@ -78,7 +78,7 @@ export function inspector(get, root, onVisit) {
     return true
   }
   get('.close').onclick = () => close()
-  function show(t) {
+  function show(t, focus = true) {
     if (detail.hidden) previous = root.activeElement
     content.replaceChildren()
     function append(tag, text) {
@@ -88,7 +88,17 @@ export function inspector(get, root, onVisit) {
       return node
     }
     append('strong', t.title)
-    if (t.text) append('p', t.text)
+    if (t.text && !t.title.endsWith(t.text)) append('p', t.text)
+    if (t.path) {
+      const svg = content.ownerDocument.createElementNS('http://www.w3.org/2000/svg', 'svg')
+      svg.setAttribute('viewBox', '0 0 24 24')
+      svg.setAttribute('width', '32')
+      const path = content.ownerDocument.createElementNS(svg.namespaceURI, 'path')
+      path.setAttribute('d', t.path)
+      path.setAttribute('fill', t.fill ?? 'currentColor')
+      svg.append(path)
+      content.append(svg)
+    }
     if (t.photo?.src && t.photo.alt) {
       const image = append('img', '')
       image.alt = t.photo.alt
@@ -101,7 +111,7 @@ export function inspector(get, root, onVisit) {
         onVisit(t.room)
       }
     detail.hidden = false
-    get('.close').focus({ preventScroll: true })
+    if (focus) get('.close').focus({ preventScroll: true })
   }
   return { show, close }
 }

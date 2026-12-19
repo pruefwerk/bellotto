@@ -36,7 +36,21 @@ function material(role) {
   ]
 }
 // Positions are re-based exactly once, after double precision placement.
-export function makeBatch(plan, scope, detail = 'high') {
+export function makeBatch(plan, scope, detail = 'high', emitFixture = fittings) {
+  const levels = scope.exterior
+    ? Object.values(plan.document.interiors ?? {}).flatMap((u) => u.levels)
+    : [levelOf(plan, scope)]
+  const items = levels.flatMap((l) => l.spaces.flatMap((s) => s.items))
+  const features = plan.document.features ?? []
+  const trees = features.filter((f) => f.kind === 'tree').length
+  const parts = items.reduce((sum, i) => sum + (i.parts?.length ?? 0), 0)
+  if (
+    parts * 24 +
+      items.length * (detail === 'high' ? 420 : 150) +
+      trees * (detail === 'high' ? 2200 : 750) >
+    960000
+  )
+    throw RangeError('Estimated tour geometry exceeds the ' + detail + ' detail budget')
   const origin = center(scope.bounds),
     vertices = [],
     opaque = [],
@@ -150,7 +164,7 @@ export function makeBatch(plan, scope, detail = 'high') {
     unitShell(l, scope.prefix, writer)
     fixture = true
     for (const room of l.spaces)
-      for (const item of room.items) fittings(item, l.z, scope.prefix + item.id, writer, detail)
+      for (const item of room.items) emitFixture(item, l.z, scope.prefix + item.id, writer, detail)
   }
   for (const r of ranges) if (r.role === 'glass') r.start += opaque.length
   return {

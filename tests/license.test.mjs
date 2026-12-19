@@ -12,7 +12,7 @@ test('custom license, package metadata and generated applications agree', () => 
   assert.equal(checkLicense().licenseId, licenseId)
   assert.equal(pkg.private, true)
   assert(read('README.md', 'utf8').includes(licenseId))
-  for (const name of ['gallery', 'workbench', 'live-devices', 'styles'])
+  for (const name of ['gallery', 'workbench', 'live-devices', 'styles', 'tour'])
     assert(read('dist/' + name + '.html', 'utf8').includes(licenseId), name)
 })
 

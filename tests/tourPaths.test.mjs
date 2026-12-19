@@ -167,3 +167,24 @@ test('Sweeps detour around a floor opening, slide along oblique walls and stop a
   assert(slope.valid(corner))
   assert(dist(corner, rotate([0.3, 2.7])) < 1e-6)
 })
+
+test('A fast diagonal sweep detects a thin rotated fixture at a large offset', () => {
+  const level = pair()
+  const x = 180000,
+    y = -270000,
+    angle = 37
+  const screen = fixture('cabinet', 'screen', x, y, { width: 3, depth: 0.04, rotation: angle })
+  level.openings = []
+  level.spaces = [
+    { id: 'one', kind: 'living', polygon: rect2(x - 8, y - 8, 16, 16), items: [screen] },
+  ]
+  const nav = navigation(level)
+  function eye(offset) {
+    const [u, v] = spin([0, offset], angle)
+    return [x + u, y + v, 1.5]
+  }
+  const impact = nav.slide(eye(-6), spin([0, 12], angle))
+  assert(nav.valid(impact))
+  assert(dist(impact, eye(-0.24)) < 1e-6)
+  assert(check(nav, eye(-6), eye(6)).length > 2)
+})

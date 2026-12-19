@@ -23,6 +23,7 @@ Matched kit study SHA. Exercised 0–4, drag, wheel, reset, plan, light and Esca
 `node --test tests/profiles.test.mjs tests/tour*.test.mjs` passed (13). Rebuilt and ran `python3 tests/tour/review.py` twice with KIT, Playwright and CHROMIUM_PATH. Reviewed fixed pairs, seated and standing, close crop, contact sheet and 390×844. Camera positions and vertical FOV match the study, whose horizontal basis is mirrored relative to our right-handed view. The isolated fixture silhouette pass removes walls, so more distant objects also appear. See p2/ and the final regenerated review.json for model hashes.
 
 The old seat had an angular outer contour even with MSAA. The first loft still showed facets at cushion corners. Concentrating ring samples near diagonals corrected that close up. Separate inclined backs, piping, tapered feet and rolled arms cost 7652 triangles per high sofa versus 1636 low. Expanded portrait FOV to avoid cropping both arms. Shading uses a re-based directional depth map, filtered comparisons, linear-light response, mipmapped procedural noise and an analytic footprint field. Dusk and night add a local ceiling wash. Contact and lamp fields approximate rooms with oriented rectangles and can bleed across irregular boundaries. Glazing is sorted per part, without refraction. P3 needs to cover perimeter seams and the other room families.
+
 ## P3 • property detail
 
 Built the standalone file, ran the profiles and tour suites (20 passed), inspected Juniper, Birch, the eight furnished Juniper rooms, mirrored comparisons and glazing. See juniper.png, dollhouse.png, j1–8.png, birch-street.png, glazing.png, junction.png, matched.png and [catalog](tour-fixtures.md). Juniper is a public site with one placed family unit, custom prints, three anchors and ordinary site features. Shrubs are small tree features. The kitchen, wardrobe and upholstery profiles also appear on untouched family and studio units. Three utility kinds still use blocks. Landscaping is stylized, water has no reflections and night lights approximate a room wash.
@@ -34,3 +35,52 @@ Use the union perimeter and clipped facade apertures for the exterior. Explicit 
 Physical routing starts with the existing scene or spatial-index graph. Visibility A* caps at 600 nodes and sweeps a cylinder against full wall, jamb and obstacle footprints. Portals have padded approach intervals, which are conservative at oblique angles. A short fade replaces travel when either end or the path cannot be certified. Arclength easing stays on the validated polyline and bounds the frame step to 120 ms of motion. Slow devices extend elapsed time. The visitor never ascends a stair automatically. The selector makes a level transfer. Optional closed and locked extension fields also close the rendered opening.
 
 The initial Juniper kitchen and Birch dining eyes were isolated by furniture. Preferring reachable candidates fixed both while retaining the original living views. Ran 34 profiles and tour tests and the emitted-file interaction.py in Chromium. Reversing while crossing Birch produced depart, cancel, depart, arrive and the cancelled Promise returned false. The same test exercises Walk, keyboard control, plan return, focus, selection, all three apartments, midflight disposal and mobile layouts. See interaction.json and juniper-{390,844,1440,plan}.png. record.py uses real time and the rendered locator for the continuous path, and reuses the emitted library with supplemental source fixtures in memory for floor transfer, disconnected and blocked cases.
+
+## P5 • integration and reproducibility
+
+Use the self-contained HTML or the [typed opt-in entry](tours.md). There are no added runtime packages. The tour script is built separately. Art, shader code, procedural meshes and showcase are original work in the existing Bellotto project. The kit and its study camera poses are review inputs only. No Lake House assets were used. All evidence, the demo, machine-readable captures and the video are local under dist. No publication.
+
+The shared-channel browser test mounts two tours and the existing site and unit SVG viewers. It holds camera and selection through 1,000 updates with zero architecture rebuilds, zero uploads and zero bytes uploaded. After L1 retained “Value 999”, changing the kitchen during movement, switching units and reopening A preserved the values. B was unchanged. Shrinking one sofa rebuilt one fixture, reused 36 and replaced the active low tier once (1,701,272 bytes). CPU reuse is per level and fixture. The GPU has one combined active mesh. Changing just the site name while inside that apartment reused both. A replacement must have a newer revision. Invalid changes leave the previous scene and subscriptions intact.
+
+Twenty mount, visit and destroy cycles returned tracked listener scopes, subscriber counts and estimated GPU storage to zero. Verified zero width, resize, two simultaneous hosts, deliberately broken shader compilation, forced SVG operation, actual WEBGL_lose_context loss and restoration, and Chromium file and HTTP standalone startup with no extra requests. Playwright WebKit 26.5 also reported WebGL 2 for offline entry and plan interaction. This is a desktop browser run with emulated viewports. No physical phone measurement.
+
+### Replay
+
+Use Node 24, npm, the repository’s pinned Prettier, Python 3.12 with Playwright, Chromium, WebKit and the Playwright ffmpeg binary, plus ImageMagick. Set KIT to the extracted study directory and CHROMIUM_PATH to the Chromium executable. Set PLAYWRIGHT_BROWSERS_PATH if using a non-default browser cache. Commands below run from the worktree root.
+
+```sh
+npm ci --ignore-scripts --offline
+npm run build
+npm test
+npm run typecheck
+npm run check:api
+npm run package:check
+npm run pages:build
+npm run format:js:check
+git diff --check
+git diff --check a49ac0647ea30a9e288f4405bad6d6407e6196ca...HEAD
+git status --short --branch
+node --test tests/profiles.test.mjs tests/tour*.test.mjs
+node tests/tour/silhouette.mjs
+python3.12 tests/tour/interaction.py
+python3.12 tests/tour/lifecycle.py
+python3.12 tests/tour/review.py
+TOUR_DRIVER=metal python3.12 tests/tour/record.py
+python3.12 tests/tour/performance.py
+```
+
+The Python checks are explicit because npm test runs top-level Node tests. The performance command runs three 30-second traces and a separate software smoke when Metal is available. The comparison script verifies the kit SHA and compares the embedded model to a fresh public compiler output, then measures daylight render repeatability on the same driver. It saves the source commit and hashes in review.json. The two columns in matched.png are the original study and new renderer. The panels in showcase.png are generated viewpoints. The locator track and transfer reasons are in navigation.json. The visit.webm recording uses real browser time. The last three scenarios supply existing linked and altered studio inputs to the emitted library in memory.
+
+### Measurements
+
+On the Apple M3 Max, Chromium 158.0.8127.18 reported ANGLE Metal. Birch apartment A at 1440×900 DPR 1 used high detail, 56,422 triangles, 12 scene draw calls plus an occasional shadow pass, 2,860,432 uploaded architecture bytes, 21,123,131 estimated GPU bytes excluding the default framebuffer, and 6,680,466 peak cache bytes. Cold load through two animation frames was 419.3 ms, including 71.8 ms plan compilation, 273.6 ms mounting and 38.2 ms geometry generation within the mount. The second validation at mount trades cold time for stale plan checks.
+
+| Warmed trace | Intervals | p50 ms | p95 ms | p99 ms | Worst ms | Estimated missed 60 Hz slots | GL frames |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Orbit | 1801 | 16.7 | 16.7 | 16.8 | 16.8 | 0 | 1798 |
+| Guided visits | 1801 | 16.7 | 16.7 | 16.8 | 16.8 | 0 | 1801 |
+| 1,000 updates | 1801 | 16.7 | 16.7 | 16.8 | 16.8 | 0 | 0 |
+
+All three traces used browser animation timestamps over 30.016 seconds each. Five visits completed and the sixth began. No architectural rebuilds, uploads or fallbacks during the traces. Marker frames measure overlay work. This meets the initial desktop p95 goal for this configuration. It does not measure GPU completion latency. An earlier run with only orbit warmup saw a 316.8 ms first-visit stall, equivalent to 18 missed slots (performance-first.json). We culled distant collision edges and warmed up each scenario separately. The repeat did not reproduce the stall and its cause remains uncertain. The separate short SwiftShader sanity runs were very slow (orbit and visit p95 567 and 667 ms). The marker smoke had only three samples. Concurrent CPU tests during software checks make those times unsuitable for comparison. No mobile throughput claim.
+
+Repository checks passed with 265 Node tests and all eight API entries. Archive inspection counted 110 files, including 21 tour runtime and declaration files, 289,745 compressed bytes and 1,170,108 unpacked bytes. The local demo was 754,949 bytes. Gallery, workbench and styles sizes and both SVG hashes match P0. The installed offline consumer used both JS and TypeScript. Local Pages contained 12 apps, 80 examples and both benchmark reports.

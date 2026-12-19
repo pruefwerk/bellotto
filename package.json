@@ -17,6 +17,10 @@
       "types": "./src/viewer/viewer.d.ts",
       "default": "./src/viewer/viewer.js"
     },
+    "./tour": {
+      "types": "./src/tour/tour.d.ts",
+      "default": "./src/tour/tour.js"
+    },
     "./retained": {
       "types": "./src/viewer/retained.d.ts",
       "default": "./src/viewer/retained.js"
@@ -66,6 +70,7 @@
     "LICENSE",
     "NOTICE",
     "docs/api.md",
+    "docs/tours.md",
     "examples/spatial.json",
     "examples/linked.json",
     "examples/solar-court.json",

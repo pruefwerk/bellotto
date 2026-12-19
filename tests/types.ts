@@ -179,3 +179,25 @@ import {parseInput,parseDocument,BellottoError,type InputErrorCode} from '../src
 const unknownValue:unknown=parseInput('{}')
 const opened=createScene(parseDocument('{}',{maxBytes:500000}))
 const code:InputErrorCode=new BellottoError('INVALID_DOCUMENT','Bad document').code
+
+import {compileTour, createTourViewer, type TourPlan, type TourViewer} from '../src/tour/tour.js'
+const visit:TourPlan = compileTour(u, {eyeHeight:1.55, revision:1})
+const tour:TourViewer = createTourViewer(host,visit,{
+  lighting:'dusk',quality:'auto', reducedMotion:true, controls:false,
+  annotations:[{element:'l0-hall',title:'Hall',photo:{src:'hall.png',alt:'The gallery'}}],
+})
+const living=visit.stops.find(stop=>stop.roomKind==='living' && stop.available)
+if (living?.available) {
+  const [x,y,z] = living.eye
+  console.log(x,y,z,tour.goTo(living.id))
+}
+const off=tour.subscribe(event=>console.log(event.mode,event.stop))
+const {backend,stats,markers}=tour.getState()
+console.log(backend,stats.uploads,markers.map(m=>m.element))
+tour.replace(campus,{expectedRevision:1,revision:2})
+off()
+tour.destroy()
+// @ts-expect-error Unsupported lighting.
+tour.setLighting('noon')
+// @ts-expect-error A camera override requires a world-space target.
+compileTour(campus,{overrides:{bad:{eye:[0,1,2]}}})

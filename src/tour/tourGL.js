@@ -24,8 +24,10 @@ export function createGL(canvas, stats) {
     premultipliedAlpha: false,
   })
   if (!gl) throw Error('WebGL 2 unavailable')
+  const programs = []
   function link(vertex, fragment) {
     const program = gl.createProgram()
+    programs.push(program)
     for (const [type, src] of [
       [gl.VERTEX_SHADER, vertex],
       [gl.FRAGMENT_SHADER, fragment],
@@ -41,8 +43,14 @@ export function createGL(canvas, stats) {
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program))
     return program
   }
-  const program = link(vertex, fragment),
+  let program, depth
+  try {
+    program = link(vertex, fragment)
     depth = link(shadowVertex, shadowFragment)
+  } catch (error) {
+    for (const p of programs) gl.deleteProgram(p)
+    throw Error('Shader compilation failed · ' + error.message.slice(0, 128))
+  }
   let active = program
   const loc = (key) => gl.getUniformLocation(active, key)
   gl.useProgram(program)
@@ -156,6 +164,7 @@ export function createGL(canvas, stats) {
         gl.activeTexture(gl.TEXTURE1)
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, size, size, 0, gl.RGBA, gl.UNSIGNED_BYTE, data)
         gl.generateMipmap(gl.TEXTURE_2D)
+        if (gl.getError() !== gl.NO_ERROR) throw Error('Unable to allocate tour buffers')
         last = batch
         stats.uploads++
         stats.bytes = batch.vertices.byteLength + batch.indices.byteLength
@@ -163,8 +172,9 @@ export function createGL(canvas, stats) {
         stats.triangles = batch.indices.length / 3
       }
       lighting(batch, indoor, light, pass, low)
-      stats.gpuBytes =
-        stats.bytes + shadowSize ** 2 * 4 + ((batch.field.data.byteLength + 65536) * 4) / 3
+      stats.gpuBytes = Math.ceil(
+        stats.bytes + shadowSize ** 2 * 4 + ((batch.field.data.byteLength + 65536) * 4) / 3,
+      )
       const eye = sub(camera.eye, batch.origin),
         { near, far } = camera
       gl.viewport(0, 0, canvas.width, canvas.height)
@@ -189,7 +199,7 @@ export function createGL(canvas, stats) {
       stats.drawCalls = 1 + batch.glass.length
       stats.frames++
     },
-    dispose() {
+    dispose(release = false) {
       gl.deleteBuffer(v)
       gl.deleteBuffer(idx)
       gl.deleteProgram(program)
@@ -198,6 +208,8 @@ export function createGL(canvas, stats) {
       for (const tex of textures) gl.deleteTexture(tex)
       stats.gpuBytes = 0
       stats.bytes = 0
+      last = null
+      if (release) gl.getExtension('WEBGL_lose_context')?.loseContext()
     },
   }
 }

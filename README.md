@@ -74,6 +74,22 @@ export function mountApartment(host) {
 
 Use the returned viewer to change the view with `viewer.update({ view: 'floor' })`, get the current drawing with `viewer.exportSVG()`, and clean up with `viewer.destroy()` when the host unmounts. Pass a distinct `prefix` when mounting multiple drawings on the same page. The [developer guide](docs/api.md#live-annotations) shows how to share live annotations across viewers.
 
+## Explore a 3D tour
+
+Open `dist/tour.html` after building to explore Juniper House, Birch House or a studio offline. In a browser app, give the host a height such as `75vh` and mount the viewer after the host enters the DOM.
+
+```js
+import { apartment } from '@pruefwerk/bellotto'
+import { compileTour, createTourViewer } from '@pruefwerk/bellotto/tour'
+
+export function mountTour(host) {
+  const plan = compileTour(apartment('family'))
+  return createTourViewer(host, plan, { lighting: 'day' })
+}
+```
+
+Call `viewer.destroy()` when the host unmounts. The [tour guide](docs/tours.md) covers navigation and the SVG plan available when WebGL 2 is unavailable.
+
 ## Choose an import
 
 | Import path | Use it for |
@@ -81,6 +97,7 @@ Use the returned viewer to change the view with `viewer.update({ view: 'floor' }
 | `@pruefwerk/bellotto` | Creating and loading models, rendering SVG, and editing scenes |
 | `@pruefwerk/bellotto/engine` | Geometry, apartment rendering, and DXF without the full viewer |
 | `@pruefwerk/bellotto/viewer` | Mounting interactive drawings |
+| `@pruefwerk/bellotto/tour` | Compiling tours and mounting the WebGL 2 viewer with an SVG plan |
 | `@pruefwerk/bellotto/retained` | Updating drawing layers in an existing DOM |
 | `@pruefwerk/bellotto/styles` | Importing the optional `indigo` and `orchard` palettes |
 | `@pruefwerk/bellotto/element` | Registering a web component with `registerArchitecture` |

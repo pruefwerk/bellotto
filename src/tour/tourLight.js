@@ -1,5 +1,6 @@
 import { transform } from './tourPlan.js'
 import { sub, cross, unit, extent } from './tourCamera.js'
+import { roomContains } from '../engine/regions.js'
 import { bounds2 } from '../engine/polygon.js'
 
 // Rasterize contact footprints once in level coordinates. A soft skirt stays
@@ -40,10 +41,18 @@ export function lightField(level, scope, origin, size = 512) {
       if (r.kind !== 'balcony') {
         const cx = x + w / 2,
           cy = y + d / 2
+        const lamp = r.items.find((i) => i.kind === 'light')
+        const irregular =
+          r.polygon.length !== 4 ||
+          r.holes?.length ||
+          r.polygon.some(([a, b]) => (a !== x && a !== x + w) || (b !== y && b !== y + d))
         paint(cx, cy, w, d, 0, 0.001, 0, (id, u, v) => {
+          if (irregular && !roomContains(r, [cx + u, cy + v])) return
+          const dx = lamp ? cx + u - lamp.x : u,
+            dy = lamp ? cy + v - lamp.y : v
           const edge = Math.min(w * 0.5 - Math.abs(u), d * 0.5 - Math.abs(v))
           data[id + 1] = Math.max(0, 255 * (1 - edge / 0.45))
-          data[id + 2] = 230 / (1 + 0.53 * (u * u + v * v))
+          data[id + 2] = 230 / (1 + 0.53 * (dx * dx + dy * dy))
         })
       }
       for (const i of r.items)
@@ -189,11 +198,12 @@ void main(){
  vec3 env=reflect(-V,N);
  vec3 tint=mix(vec3(.12,.22,.21),vec3(.55,.79,.92),smoothstep(-.1,.4,env.z));
  lit=mix(lit,tint*(light==0?1.:.28),.53+.35*rim);
+ if(exterior&&light!=0)lit+=vec3(.8,.36,.065)*(.66+.055*pos.z/story);
  }
  if(pass==1)lit=base;
  if(pass==2){pixel=vec4(N*.5+.5,1.);return;}
  if(pass==3)lit=irradiance*ao*.55;
  if(pass==4){if(g!=4.)discard;lit=vec3(.025);}
  if(pass==0||pass==3)lit=lit*(1.+lit*.18)/(1.+lit*.62);
- pixel=vec4(pow(max(vec3(.0),lit),vec3(1./2.2)),m==7?min(.92,.18+rim*.58):1.);
+ pixel=vec4(pow(max(vec3(.0),lit),vec3(1./2.2)),m==7?min(.92,(exterior&&light!=0?.44:.18)+rim*.58):1.);
 }`

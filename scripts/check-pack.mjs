@@ -30,6 +30,7 @@ const expected = [
   'README.md',
   'schema.json',
   'docs/api.md',
+  'docs/tours.md',
   ...['spatial', 'linked', 'solar-court', 'maisonette', 'courtyard'].map(
     (n) => 'examples/' + n + '.json',
   ),

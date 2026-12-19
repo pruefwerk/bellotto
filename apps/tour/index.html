@@ -24,7 +24,15 @@ const plan = modules.tourPlan.compileTour(
     ? { presentation: true, apartment: Object.keys(input.interiors)[0] }
     : { presentation: example === 'juniper' },
 )
+// Synthetic readings. The library never starts a timer or fetches data.
+const markerChannel = example === 'birch' ? lib.createMarkerChannel(input) : undefined
+markerChannel?.patchMarkers([
+  { attachment: 'L1', text: '21.4 °C' },
+  { attachment: 'K1', text: 'Service due' },
+  { attachment: 'B1', text: 'Vacant' },
+])
 const viewer = modules.tourViewer.createTourViewer(document.querySelector('main'), plan, {
+  markerChannel,
   review: example === 'birch',
   annotations:
     example === 'juniper'
@@ -38,5 +46,5 @@ const viewer = modules.tourViewer.createTourViewer(document.querySelector('main'
       : [],
 })
 document.querySelector('main > div').append(house)
-if (example === 'birch') window.tourReview = { viewer, plan }
+if (example === 'birch') window.tourReview = { viewer, plan, markerChannel }
 </script></body></html>

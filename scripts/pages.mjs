@@ -30,6 +30,11 @@ const apps = [
     'Explore a building, its interiors, and linked annotations.',
   ],
   ['roof-studio.html', 'Roof studio', 'Compare roof forms and inspect intersections.'],
+  [
+    'tour.html',
+    'Architectural tours',
+    'Walk through furnished rooms or explore the site and floor plans.',
+  ],
   ['site.html', 'North Park', 'Explore a sample site with multiple buildings.'],
   ['styles.html', 'Atelier', 'Compare drawing styles on the same scene.'],
   ['gallery.html', 'Gallery', 'Try the Fresco cutaway, edit rooms, and export SVG.'],

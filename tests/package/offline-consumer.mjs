@@ -9,6 +9,7 @@ import {
   site,
   createSiteMeshModel,
 } from '@pruefwerk/bellotto'
+import { compileTour, createTourViewer } from '@pruefwerk/bellotto/tour'
 import { createRetainedRenderer } from '@pruefwerk/bellotto/retained'
 const d = apartment('family', { balcony: 'corner', rail: 'glass' })
 const m = createUnitMeshModel(d)
@@ -38,6 +39,15 @@ s.updateFloor('west', 'w0', 'f0', { name: 'Entrance' })
 assert.equal(s.mesh(), a)
 assert.equal(s.updateWing('west', 'w0', { roof: 'flat' }).retainedWings, 1)
 const doc = JSON.parse(readFileSync('node_modules/@pruefwerk/bellotto/examples/linked.json'))
+// Compiling a tour from the installed archive must work without the demo,
+// a DOM, a WebGL context, or any of the checkout's source files.
+const tour = compileTour(doc)
+assert.equal(tour.kind, 'bellotto-tour')
+assert.ok(tour.stops.some((stop) => stop.kind === 'room' && stop.available))
+assert.ok(compileTour(unitScene(d)).modes.includes('visit'))
+assert.equal(typeof createTourViewer, 'function')
+assert.ok(!('compileTour' in (await import('@pruefwerk/bellotto'))))
+console.log('Installed tour subpath passed')
 const model = createSiteMeshModel(doc)
 const id = Object.keys(doc.interiors)[0]
 model.editApartment(id, { action: 'levelHeight', id: 'l0', height: 2.9 })

@@ -353,10 +353,13 @@ const tourScript =
     'tourGarden',
     'tourLight',
     'tourBatch',
+    'tourCache',
+    'tourMarkers',
     'tourGL',
     'tourPanel',
     'tourTargets',
     'tourControls',
+    'tourSurface',
     'tourViewer',
   ]
     .map((name) => bundleModule(name))

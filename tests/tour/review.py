@@ -9,6 +9,7 @@ import json
 import math
 import os
 import subprocess
+import re
 
 from playwright.sync_api import sync_playwright
 
@@ -74,6 +75,12 @@ def run(browser):
     scope = page.evaluate('tourReview.plan.scopes.find(s=>!s.exterior)')
     model = page.evaluate('JSON.stringify(tourReview.plan.document)')
     meta['model'] = hashlib.sha256(model.encode()).hexdigest()
+    canonical = subprocess.check_output(['node', '--input-type=module', '-e',
+        "import {residence} from './examples/spatial.mjs';"
+        "import {compileTour} from './src/tour/tour.js';"
+        "process.stdout.write(JSON.stringify(compileTour(residence()).document))"], cwd=root)
+    assert hashlib.sha256(canonical).hexdigest() == meta['model'], 'Emitted Birch model drift'
+    assert meta['study']=='e90551f90acb6ebc617dd5f51d6c814975ae030fc1b13f75c40f48cd24238130'
     angle = math.radians(scope['angle'])
     ox, oy, oz = scope['origin']
 
@@ -93,6 +100,9 @@ def run(browser):
         capture(page, name, True)
 
     capture(page, 'overview')
+    page.evaluate("tourReview.viewer.goTo('overview')")
+    capture(page, 'birch-street')
+    page.evaluate("tourReview.viewer.goTo(tourReview.plan.initial)")
     for name in poses:
         go(name)
         capture(page, 'generated-' + name)
@@ -132,8 +142,37 @@ def run(browser):
     for light in ['dusk', 'night']:
         page.evaluate('k=>tourReview.viewer.setLighting(k)', light)
         review('living-' + light, eye, target, fov)
+    page.evaluate("tourReview.viewer.setLighting('day')")
+    review('repeat', eye, target, fov)
+    result = subprocess.run(['magick','compare','-metric','RMSE',str(out/'living-beauty.png'),
+                             str(out/'repeat.png'),'null:'], capture_output=True,text=True)
+    rmse=float(re.search(r'\(([0-9.eE+-]+)\)',result.stderr).group(1))
+    assert rmse < 0.015, result.stderr
+    meta['repeatRmse'] = rmse
+    page.set_viewport_size(desktop)
+    page.goto(demo.as_uri())
+    page.reload()
+    page.locator('.enter').wait_for()
+    capture(page,'juniper')
+    page.click('[data-light="dusk"]')
+    capture(page,'juniper-dusk')
+    page.click('[data-light="day"]')
+    page.click('.enter')
+    capture(page,'dollhouse')
+    interior = []
+    for i in range(1,9):
+        page.select_option('.rooms',index=i)
+        name='j'+str(i)
+        capture(page,name)
+        interior.append(name)
+    page.goto(demo.as_uri()+'#studio')
+    page.reload()
+    page.click('.enter')
+    capture(page,'studio')
     assert not errors, errors
     meta['sheets'] = {
+        'showcase': sheet('showcase', ['juniper','juniper-dusk','dollhouse']+interior+['studio'],3),
+        'details': sheet('details',['sofa-close','glazing','junction'],3),
         'matched': sheet('matched', [t + '-' + n for n in poses for t in ('study', 'matched')], 2),
         'passes': sheet('passes', ['living-'+s for s in
                                    ('silhouette', 'albedo', 'normal', 'light', 'beauty', 'dusk', 'night')]

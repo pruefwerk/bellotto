@@ -1,6 +1,7 @@
 """Record offline navigation after npm run build, using Playwright's Chromium and ffmpeg.
 
-Optional CHROMIUM_PATH selects a system executable. The two showcase tours
+CHROMIUM_PATH selects an executable, TOUR_DRIVER=metal requests Apple GPU
+acceleration in place of deterministic SwiftShader. The two showcase tours
 run directly from dist/tour.html. Extra fixtures reuse the same emitted modules
 in memory after unloading the demo viewer. No recording hooks ship with it.
 """
@@ -23,7 +24,12 @@ size = dict(width=960, height=600)
 def visit(page, record):
     page.goto(demo.as_uri())
     page.locator('.enter').wait_for()
-    assert page.locator('canvas').evaluate("c => !!c.getContext('webgl2')")
+    renderer = page.locator('canvas').evaluate("""c => {
+      const gl = c.getContext('webgl2')
+      const ext = gl.getExtension('WEBGL_debug_renderer_info')
+      return gl.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER)
+    }""")
+    print(renderer, flush=True)
     assert not page.evaluate("matchMedia('(prefers-reduced-motion: reduce)').matches")
     record('Juniper House')
     page.locator('.enter').click()
@@ -65,7 +71,7 @@ def visit(page, record):
       requestAnimationFrame(stable)
     })""")
     path = page.evaluate('() => {observer.disconnect(); return track}')
-    gaps = [math.hypot(b['x']-a['x'], b['y']-a['y']) for a,b in zip(path,path[1:])]
+    gaps = [math.hypot(b['x'] - a['x'], b['y'] - a['y']) for a, b in zip(path, path[1:])]
     assert path[0]['x'] < 5 < path[-1]['x'] and max(gaps) < .3
     record('Dining room', track=path, maxStepMetres=max(gaps))
     page.locator('.plan').click()
@@ -99,7 +105,8 @@ def visit(page, record):
         window.tourReview = {plan,viewer}
       }
     }""")
-    page.evaluate("model => mountModel(model)", json.loads((root/'examples/linked.json').read_text()))
+    linked = json.loads((root / 'examples/linked.json').read_text())
+    page.evaluate('model => mountModel(model)', linked)
     page.locator('.enter').click()
     record('Main floor', state=True)
     page.locator('.switch').select_option(index=2)
@@ -134,6 +141,7 @@ def visit(page, record):
         record('Corridor', state=True, transfer='direct')
         page.locator('.plan').click()
         record('Corridor', state=True, plan=True)
+    return renderer
 
 
 def run(browser):
@@ -143,40 +151,45 @@ def run(browser):
     page = context.new_page()
     errors, stops = [], []
     page.on('pageerror', lambda e: errors.append(str(e)))
+    digest = hashlib.sha256(demo.read_bytes()).hexdigest()
     start = monotonic()
 
     def record(name, state=False, transfer=None, **extra):
         shown = page.locator('.brand span').inner_text()
         assert shown == name, (shown, name)
-        row = dict(name=name, elapsed=round(monotonic()-start,3), **extra)
+        row = dict(name=name, elapsed=round(monotonic() - start, 3), **extra)
         if state:
             s = page.evaluate('tourReview.viewer.getState()')
-            assert s['backend']=='webgl2'
+            assert s['backend'] == 'webgl2'
             if transfer:
-                assert s['transfer']==transfer
-            row.update({k:s[k] for k in ('mode','stop','scope','transfer')})
-            row['eye']=s['pose']['eye']
+                assert s['transfer'] == transfer
+            row.update({k: s[k] for k in ('mode', 'stop', 'scope', 'transfer')})
+            row['eye'] = s['pose']['eye']
         stops.append(row)
-        print(row['elapsed'],name,flush=True)
+        print(row['elapsed'], name, flush=True)
         page.wait_for_timeout(770 if transfer else 520)
 
     try:
-        visit(page,record)
+        renderer = visit(page, record)
         assert not errors, errors
     finally:
         context.close()
-    movie = output/'visit.webm'
+    movie = output / 'visit.webm'
     Path(page.video.path()).replace(movie)
-    assert movie.stat().st_size>10000
-    data = dict(browser=browser.version, viewport=size, source=hashlib.sha256(demo.read_bytes()).hexdigest(),
+    assert movie.stat().st_size > 10000
+    data = dict(browser=browser.version, viewport=size, source=digest, renderer=renderer,
                 reducedMotion=False, stops=stops, errors=errors)
-    (output/'navigation.json').write_text(json.dumps(data,indent=2)+'\n')
+    (output / 'navigation.json').write_text(json.dumps(data, indent=2) + '\n')
 
 
 if __name__ == '__main__':
     with sync_playwright() as pw:
+        drivers = {
+            'metal': ['--enable-gpu', '--use-angle=metal'],
+            'swiftshader': ['--enable-unsafe-swiftshader', '--use-angle=swiftshader'],
+        }
         browser = pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'),
-                                    args=['--enable-unsafe-swiftshader','--use-angle=swiftshader'])
+                                     args=drivers[os.environ.get('TOUR_DRIVER', 'swiftshader')])
         try:
             run(browser)
         finally:

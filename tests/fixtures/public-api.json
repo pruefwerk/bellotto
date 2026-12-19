@@ -160,6 +160,10 @@
     "wallSurface",
     "writeDXF"
   ],
+  "./tour": [
+    "compileTour",
+    "createTourViewer"
+  ],
   "./styles": [
     "indigo",
     "orchard"

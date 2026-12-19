@@ -10,6 +10,22 @@ Use block and site for generated buildings, apartment and unitScene for interior
 
 Use scene.render for a string, scene.project for dimensions, drawing layers and picking, or createViewer to mount into a dedicated DOM element. Give simultaneous inline drawings distinct prefixes. Use exportSVG on a mounted viewer for its current presentation. Save the original JSON for editable models. View names depend on the document family. Use site, elevation or exploded for building views and floor, isometric, cutaway or section for an interior.
 
+## Architectural tours
+
+Choose Tours in the guide header to try the standalone demo. Import the tour entry separately to add a WebGL 2 viewer to your project. You can compile the plan in Node.js or in the browser. The browser viewer needs a host element with a nonzero height and displays an interactive SVG plan when WebGL 2 is unavailable.
+
+```js
+import { apartment } from '@pruefwerk/bellotto'
+import { compileTour, createTourViewer } from '@pruefwerk/bellotto/tour'
+
+const plan = compileTour(apartment('family'))
+const viewer = createTourViewer(document.getElementById('tour'), plan)
+const living = plan.stops.find(s => s.roomKind === 'living' && s.available)
+if (living) await viewer.goTo(living.id)
+```
+
+Pass a site with linked apartments to visit its interiors. A site with no linked apartments offers exterior views. Use viewer.getState() to inspect the active mode and stop. Call viewer.destroy() on unmount.
+
 ## Live annotations
 
 The following browser function accepts the parsed site from examples/spatial.json. It mounts two views, shares status changes and returns a cleanup function. Both hosts must be connected DOM elements. The host owns transport, authentication, timestamps, ordering and any event history.

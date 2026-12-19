@@ -40,6 +40,10 @@ const scene = createScene(model)
 writeFileSync('house.svg', scene.render({ view: 'site', style: 'storybook' }))
 ```
 
+Open `dist/gallery.html#fresco-section` to explore a [Fresco section](docs/api.md#fresco-section) with labeled rooms and equipment. The build also writes `examples/fresco-section.svg`.
+
+For a [Fresco cutaway](docs/api.md#fresco-cutaway) with an open top floor and a lifted tile roof, open `dist/gallery.html#fresco` after building. The standalone SVG is in `examples/fresco.svg`. To render the cutaway from a site model with sample device readings, run `node examples/fresco.mjs` and open `dist/fresco-scene.svg`.
+
 If you already have a site model, save it as `site.json` and pass its contents to `parseDocument`. For a sample, use the [spatial model](examples/spatial.json) included in the package.
 
 ```js

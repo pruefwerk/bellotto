@@ -32,7 +32,7 @@ const apps = [
   ['roof-studio.html', 'Roof studio', 'Compare roof forms and inspect intersections.'],
   ['site.html', 'North Park', 'Explore a sample site with multiple buildings.'],
   ['styles.html', 'Atelier', 'Compare drawing styles on the same scene.'],
-  ['gallery.html', 'Gallery', 'Browse building types, views, and equipment.'],
+  ['gallery.html', 'Gallery', 'Try the Fresco cutaway, edit rooms, and export SVG.'],
   ['geometry-lab.html', 'Apartment geometry lab', 'Inspect and edit geometry in an apartment.'],
   [
     'site-geometry-lab.html',

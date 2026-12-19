@@ -18,6 +18,21 @@ with sync_playwright() as pw:
    title=p.title()
    print(name,app,title,errors,flush=True)
    assert 'Bellotto' in title and 'bellotto' in p.locator('body').inner_text().lower() and not errors
+   if app=='gallery':
+    p.click('[data-view="cutaway"]')
+    assert p.input_value('#style')=='fresco'
+    p.select_option('#roof','gabled')
+    p.locator('#scene [data-room="r2-1"]').click()
+    assert p.input_value('#room')=='r2-1'
+    p.select_option('#piece','desk')
+    assert p.locator('#scene [data-room="r2-1"] [data-item="desk"]').count()==1
+    p.uncheck('#solar')
+    p.check('#transparent')
+    with p.expect_download() as save:p.click('#save')
+    svg=Path(save.value.path()).read_text()
+    assert 'data-item="desk"' in svg and 'data-equipment="solar"' not in svg
+    assert '<rect width="100%"' not in svg
+    assert not errors,errors
    if app=='styles':
     assert p.locator('#styles button').count()==17
     p.click('#ink')

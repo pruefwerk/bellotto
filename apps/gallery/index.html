@@ -22,6 +22,13 @@ nav{justify-content:start;padding-bottom:14px}
 #scene{max-height:74vh;overflow:auto;min-height:300px;display:grid;align-items:center}
 #scene svg{width:100%;height:auto;display:block}
 #scene.long svg{max-width:660px;margin:auto}
+#scene.cutaway{background:#fff3df;border-radius:6px}
+#scene.cutaway svg{height:min(72vh,1080px)}
+#scene.cutaway [data-room]:hover{opacity:.9}
+button[data-view=cutaway]{color:#28491d;border-color:#a9b592;background:#fff3df}
+button[data-view=cutaway][aria-pressed=true]{color:white;background:#234424;border-color:#234424}
+#equipment [hidden]{display:none}
+@media(max-width:850px){#scene.cutaway svg{height:min(58vh,98vw)}}
 #scene [data-room]{cursor:pointer}
 #scene [data-room]:hover{opacity:.79}
 footer{padding-top:15px;border-top:1px solid #ebeff4}
@@ -45,7 +52,7 @@ footer{padding-top:15px;border-top:1px solid #ebeff4}
 <label>Add furniture<select id="piece"></select></label>
 <button id="restore">Restore room preset</button></details>
 </aside><article>
-<nav><button data-view="section">Section</button><button data-view="apartment">Isometric</button><button data-view="exploded">Exploded</button></nav>
+<nav><button data-view="section">Section</button><button data-view="apartment">Isometric</button><button data-view="exploded">Exploded</button><button data-view="cutaway">Fresco cutaway</button></nav>
 <div id="scene"></div>
 <footer><small id="caption"></small><small>Choose a room to edit its interior</small></footer>
 </article></div></main>
@@ -97,6 +104,8 @@ function refresh() {
   doc.basement = $('basement').checked
   $('tanks').disabled = !doc.basement
   doc.equipment = catalog.equipment.filter((k) => $(k).checked && !$(k).disabled)
+  for (const key of ['heatPump', 'ventilation', 'tanks'])
+    $(key).parentElement?.toggleAttribute('hidden', view === 'cutaway')
   $('number').value = doc.floors.length
   $('heading').textContent = doc.name
   const options = {
@@ -108,11 +117,11 @@ function refresh() {
   const preview = render(doc, options)
   svg = $('transparent').checked ? render(doc, { ...options, transparent: true }) : preview
   $('scene').innerHTML = preview
-  $('scene').className = view === 'exploded' ? 'long' : ''
+  $('scene').className = view === 'exploded' ? 'long' : view
   $('caption').textContent =
     title(options.style) +
     ' · ' +
-    (view === 'apartment'
+    (view === 'apartment' || view === 'cutaway'
       ? level().name
       : doc.floors.length + ' occupied level' + (doc.floors.length === 1 ? '' : 's'))
   for (const btn of document.querySelectorAll('[data-view]'))
@@ -151,17 +160,22 @@ function load() {
   $('roof').value = doc.roof
   $('basement').checked = true
   for (const k of catalog.equipment) $(k).checked = true
-  levels()
+  levels(view === 'cutaway' ? doc.floors.at(-1).id : undefined)
 }
 $('type').onchange = load
 $('floors').oninput = () => {
   const count = +$('floors').value
   const next = building(doc.type, count)
   doc.floors = next.floors.map((f, i) => doc.floors[i] ?? f)
-  levels(doc.floors.some((f) => f.id === $('level').value) ? $('level').value : 'f0')
+  levels(
+    view === 'cutaway'
+      ? doc.floors.at(-1).id
+      : doc.floors.some((f) => f.id === $('level').value)
+        ? $('level').value
+        : 'f0',
+  )
 }
-for (const id of ['roof', 'style', 'basement', 'transparent', 'furnished', 'room'])
-  $(id).onchange = refresh
+for (const id of ['roof', 'basement', 'transparent', 'furnished', 'room']) $(id).onchange = refresh
 $('level').onchange = () => rooms()
 $('kind').onchange = () => {
   const r = room()
@@ -189,12 +203,21 @@ $('scene').onclick = (e) => {
   rooms(id)
   $('kind').focus()
 }
+function show(next) {
+  view = next
+  if (view === 'cutaway') {
+    $('style').value = 'fresco'
+    $('level').value = doc.floors.at(-1).id
+    rooms()
+  } else refresh()
+  $('scene').scrollTop = 0
+}
+$('style').onchange = () => {
+  if ($('style').value === 'fresco') show('cutaway')
+  else show(view === 'cutaway' ? 'section' : view)
+}
 for (const btn of document.querySelectorAll('[data-view]'))
-  btn.onclick = () => {
-    view = btn.dataset.view
-    refresh()
-    $('scene').scrollTop = 0
-  }
+  btn.onclick = () => show(btn.dataset.view)
 function download(body, mime, ext) {
   const a = document.createElement('a')
   a.href = URL.createObjectURL(new Blob([body], { type: mime }))
@@ -205,4 +228,11 @@ function download(body, mime, ext) {
 $('save').onclick = () => download(svg, 'image/svg+xml', 'svg')
 $('json').onclick = () => download(JSON.stringify(doc, null, 2), 'application/json', 'json')
 load()
+if (globalThis.location?.hash === '#fresco') {
+  $('roof').value = 'gabled'
+  show('cutaway')
+} else if (globalThis.location?.hash === '#fresco-section') {
+  $('style').value = 'fresco'
+  show('section')
+}
 </script></html>

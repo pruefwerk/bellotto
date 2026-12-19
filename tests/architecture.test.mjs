@@ -21,6 +21,81 @@ for (const type of catalog.types)
           assert.equal(value, render({ ...b, roof }, { view, style }))
         }
   })
+test('Fresco sections keep the floor labels clear of the soil and use independent materials', () => {
+  const options = { view: 'section', style: 'fresco', prefix: 'villa' }
+  for (const roof of catalog.roofs) {
+    const model = { ...building(), roof }
+    const svg = render(model, options)
+    verify(svg)
+    assert.equal(svg, render(model, { style: 'fresco', prefix: 'villa' }))
+    assert.match(svg, /data-equipment="solar"/)
+    assert.match(svg, /fill="url\(#villa-solar\)"/)
+    assert.match(svg, /fill="url\(#villa-leather\)"/)
+    if (['gabled', 'pitched'].includes(roof)) assert.match(svg, /fill="url\(#villa-tiles\)"/)
+    for (const view of [svg, render(model, { ...options, transparent: true })]) {
+      const soil = view.match(/<rect fill="url\(#villa-soil\)" x="([\d.]+)"/)
+      const label = view.match(
+        /<text x="([\d.]+)" [^>]*text-anchor="end" fill="#263f38"[^>]*>Basement<\/text>/,
+      )
+      assert.ok(label && soil && Number(label[1]) + 30 < Number(soil[1]))
+    }
+    const empty = render(
+      { ...model, equipment: [], basement: false },
+      { ...options, transparent: true, furnished: false },
+    )
+    verify(empty)
+    assert.doesNotMatch(
+      empty,
+      /data-item=|data-equipment=|url\(#villa-tooth\)|<rect width="100%"|>Basement<|>Plant room</,
+    )
+  }
+  const model = building('residential', 1)
+  model.floors[0].name = 'WWWWWWWWWWWWWW'
+  model.floors[0].rooms[0].name = 'Living & dining <east>'
+  const custom = render(model, options)
+  assert.match(custom, />W+…<\/text>/)
+  assert.match(custom, /<title>Living &amp; dining &lt;east&gt;<\/title>/)
+})
+
+test('Fresco cutaways follow the selected floor and keep the exported SVG self-contained', () => {
+  const options = { view: 'cutaway', style: 'fresco', prefix: 'villa' }
+  for (const type of catalog.types) {
+    const model = building(type)
+    for (const roof of catalog.roofs) {
+      const house = { ...model, roof }
+      const original = structuredClone(house)
+      const svg = render(house, options)
+      verify(svg)
+      assert.equal(svg, render(house, { ...options, floor: 'f2' }))
+      assert.deepEqual(house, original)
+      assert.match(svg, /data-room="r2-0"/)
+      assert.doesNotMatch(svg, /data-room="r0-/)
+      assert.match(svg, /data-equipment="solar"/)
+      assert.match(svg, /url\(#villa-tooth\)/)
+      assert(svg.includes('data-roof="' + roof + '"'))
+      const bare = render(
+        { ...house, equipment: [] },
+        { ...options, floor: 'f0', transparent: true, furnished: false },
+      )
+      verify(bare)
+      assert.match(bare, /data-room="r0-2"/)
+      assert.doesNotMatch(bare, /data-item=|data-equipment=|url\(#villa-tooth\)|<rect width="100%"/)
+    }
+  }
+  const b = building('residential', 1)
+  b.floors[0].rooms = catalog.furniture.slice(0, 12).map((k, i) => ({
+    kind: 'empty',
+    id: 'custom' + i,
+    name: '<room>',
+    items: [k, ...catalog.furniture.slice(9)],
+  }))
+  const edited = render(b, options)
+  verify(edited)
+  assert.match(edited, /&lt;room&gt;/)
+  for (const item of catalog.furniture) assert(edited.includes('data-item="' + item + '"'))
+  assert.throws(() => render(b, { ...options, floor: 'missing' }), /Unknown floor/)
+})
+
 test('individual components and custom furnishing', () => {
   for (const item of catalog.furniture) {
     verify(renderItem(item))
@@ -82,7 +157,9 @@ test('gallery initialization, controls and exports using simulated DOM', async (
     if (!dom.has(id)) dom.set(id, new Element())
     return dom.get(id)
   }
-  const tabs = catalog.views.map((view) => Object.assign(new Element(), { dataset: { view } }))
+  const tabs = [...catalog.views, 'cutaway'].map((view) =>
+    Object.assign(new Element(), { dataset: { view } }),
+  )
   get('furnished').checked = true
   const document = {
     getElementById: get,
@@ -136,6 +213,34 @@ test('gallery initialization, controls and exports using simulated DOM', async (
   assert.match(get('scene').innerHTML, /data-roof="gabled"/)
   assert.doesNotMatch(get('scene').innerHTML, /data-equipment="solar"/)
 
+  get('style').value = 'fresco'
+  get('style').onchange()
+  assert.equal(get('scene').className, 'cutaway')
+  assert.equal(get('level').value, 'f2')
+  const cutaway = get('scene').innerHTML
+  verify(cutaway)
+  assert.match(cutaway, /data-room="r2-0"/)
+  assert.doesNotMatch(cutaway, /data-equipment="solar"/)
+  get('save').click()
+  assert.equal(await exports.pop().text(), cutaway)
+  get('level').value = 'f1'
+  get('level').onchange()
+  get('piece').value = 'desk'
+  get('piece').onchange()
+  assert.match(get('scene').innerHTML, /data-room="r1-0"/)
+  assert.match(get('scene').innerHTML, /data-item="desk"/)
+  tabs.find((tab) => tab.dataset.view === 'section').click()
+  const section = get('scene').innerHTML
+  verify(section)
+  assert.match(section, /url\(#arch-tiles\)/)
+  assert.match(section, />Basement<\/text>/)
+  assert.match(section, /data-item="desk"/)
+  assert.doesNotMatch(section, /data-equipment="solar"/)
+  get('save').click()
+  assert.equal(await exports.pop().text(), section)
+  get('style').value = 'siteframe'
+  get('style').onchange()
+  assert.equal(get('scene').className, 'section')
   for (const type of catalog.types) {
     get('type').value = type
     get('type').onchange()

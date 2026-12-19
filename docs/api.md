@@ -43,7 +43,45 @@ The example badge can show a work order, occupancy change or measurement. Map do
 
 ## Styles
 
-Read styles for the 14 built-in names. Siteframe remains the default preset identifier. Select a built-in using viewer.update({style:'ink'}). Import indigo or orchard from the styles entry point as objects. For a custom palette use defineStyle({name:'autumn',base:'watercolor',palette:{roof:'#914832'}}). Atelier exports JSON that can be validated with defineStyle(parseInput(text)). SVG styles belong to the SVG backend. The optional CPU and WebGL previews use physical materials. Annotation colors are application-controlled.
+Read `styles` for the built-in names. Siteframe remains the default preset identifier. Select a built-in using viewer.update({style:'ink'}). Import indigo or orchard from the styles entry point as objects. For a custom palette use defineStyle({name:'autumn',base:'watercolor',palette:{roof:'#914832'}}). Atelier exports JSON that can be validated with defineStyle(parseInput(text)). SVG styles belong to the SVG backend. The optional CPU and WebGL previews use physical materials. Annotation colors are application-controlled.
+
+### Fresco section
+
+Open `dist/gallery.html#fresco-section` after building to see the illustrated section. The gallery and the library use the same roof tiles, solar panels, room labels, furniture, and mechanical equipment.
+
+```js
+import { building, render } from '@pruefwerk/bellotto'
+
+const svg = render(building('residential', 3), { view: 'section', style: 'fresco' })
+```
+
+For a site, pass `view: 'section'`, `style: 'fresco'`, and the wing ID to `scene.render()` or `scene.project()`. The illustrated section supports pitched, gabled, flat, and terrace roofs with equal room widths. Physical sections retain the model geometry and use the Fresco palette.
+
+### Fresco cutaway
+
+Use `render` with a version 1 building to draw the lifted roof, furnished rooms, and facade. Open `dist/gallery.html#fresco` after building to edit this example.
+
+```js
+import { building, render } from '@pruefwerk/bellotto'
+
+const house = building('residential', 3)
+house.roof = 'gabled'
+const svg = render(house, { view: 'cutaway', style: 'fresco' })
+```
+
+The cut defaults to the top floor. Pass `floor: 'f1'` to show the second floor and the facade below it. Use `furnished: false` for empty rooms or `transparent: true` to omit the paper. The illustration uses a fixed facade and equal room widths. It shows solar panels when present. Use Section to inspect mechanical equipment.
+
+For a version 2 site, select the wing you want to illustrate. Pass the same options to `scene.project()` or `createViewer()` for picking and annotations.
+
+```js
+import { block, createScene, site } from '@pruefwerk/bellotto'
+
+const model = site([block('villa', 'rectangle', { roof: 'gabled', floors: 3 })])
+const scene = createScene(model)
+const svg = scene.render({ style: 'fresco', view: 'cutaway', wing: 'villa/w0' })
+```
+
+The illustrated cutaway supports standard wings with a gabled, pitched, flat, or terrace roof. It shows annotations for the exposed floor, roof, and solar panels. The site overview, linked apartments, physical views, and other roof profiles keep their usual geometry with the Fresco palette and textures.
 
 ## Input and errors
 

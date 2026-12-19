@@ -70,7 +70,9 @@ function subjects(room, level) {
         point: [i.x, i.y],
         z: i.z + Math.min(i.height * 0.7, 1.25),
         item: i,
-        front: useful && spin([0, 1], i.rotation),
+        // A table seats people on either side. Penalising its reverse side
+        // can promote a window even with the whole table in the foreground.
+        front: useful && i.kind !== 'table' && spin([0, 1], i.rotation),
         width: Math.max(i.width, i.depth),
         value: (useful ? 3 : 1) * Math.min(1.6, Math.sqrt(area)),
       }

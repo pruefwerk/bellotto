@@ -101,12 +101,15 @@ function partition(draw, level, prefix, segment) {
   const { glazed, sill, head } = aperture(op.kind, h)
   const jamb = Math.min(0.025, length / 4)
   strip('plaster', 0, length, 0, sill)
-  strip('plaster', 0, length, head, h)
+  // The head frame owns the reveal. Starting the infill at the same
+  // elevation would draw a second, coplanar soffit across the doorway.
+  const frameTop = Math.min(h, head + 0.045)
+  strip('plaster', 0, length, frameTop, h)
   if (h - head > 0.09) mouldings(0, length, glazed)
   if (head <= sill) return
   const frame = glazed ? 'metal' : 'oak'
   for (const s of [0, length - jamb]) strip(frame, s, s + jamb, sill, head, t + 0.018)
-  strip(frame, 0, length, head, Math.min(h, head + 0.045), t + 0.018)
+  strip(frame, 0, length, head, frameTop, t + 0.018)
   for (const s of [-0.047, length])
     strip('wood', s, s + 0.047, sill, Math.min(h, head + 0.045), t + 0.032)
   strip('wood', -0.047, length + 0.047, head + 0.045, Math.min(h, head + 0.075), t + 0.032)

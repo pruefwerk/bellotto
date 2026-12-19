@@ -85,7 +85,13 @@ test('Tour partitions follow opening ownership and leave a single clear doorway'
   assert.equal(jambs.length, 2)
   assert.ok(jambs.every((j) => Math.abs(j.center[1] - 1.5) > 0.47))
   const lintel = shell.boxes.find((p) => p.id === 'home/unit/portal' && p.role === 'plaster')
-  assert.ok(Math.abs(lintel.center[2] - lintel.size[2] / 2 - 2.08) < 1e-8)
+  const frame = shell.boxes.find(
+    (p) => p.id === 'home/unit/portal' && p.role === 'oak' && p.center[2] > 2,
+  )
+  assert.ok(Math.abs(frame.center[2] - frame.size[2] / 2 - 2.08) < 1e-8)
+  assert.ok(
+    Math.abs(lintel.center[2] - lintel.size[2] / 2 - frame.center[2] - frame.size[2] / 2) < 1e-8,
+  )
 })
 
 test('Tour exterior applies building placement once, independently of interior origins', () => {

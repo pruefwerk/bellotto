@@ -62,6 +62,8 @@ test('Both homes keep original living framing and reach dining and kitchen aroun
       living,
       raw.find((s) => s.id === living.id),
     )
+    const table = level.spaces.find((s) => s.id === dining.id).items.find((i) => i.kind === 'table')
+    assert.deepEqual(dining.target.slice(0, 2), [table.x, table.y])
     assert(check(nav, living.eye, dining.eye).length > 2)
     assert(check(nav, dining.eye, kitchen.eye).length > 2)
     for (const s of stops) assert(nav.route(living.eye, s.eye), s.name)

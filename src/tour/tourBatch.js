@@ -1,3 +1,4 @@
+import { lightField } from './tourLight.js'
 import { roundedBox } from './profiles.js'
 import { siteShell, unitShell } from './tourShell.js'
 import { fittings } from './tourFittings.js'
@@ -24,7 +25,7 @@ const palette = {
   screen: '152435',
   brass: 'b58849',
 }
-const groups = ['solid', 'walls', 'ceiling', 'roof']
+const groups = ['solid', 'walls', 'ceiling', 'roof', 'fixture']
 export const stride = 11
 function material(role) {
   const hex = palette[role] ?? (role.startsWith('#') ? role.slice(1) : 'ccc0a6')
@@ -41,6 +42,7 @@ export function makeBatch(plan, scope, detail = 'high') {
     glass = [],
     ranges = [],
     boxes = new Map()
+  let fixture = false
   const writer = {
     box(owner, role, c, size, rotation = 0, radius = 0, group) {
       const key = size.join(',') + ':' + radius
@@ -69,7 +71,7 @@ export function makeBatch(plan, scope, detail = 'high') {
         group,
       )
     },
-    shape(owner, role, mesh, c, rotation = 0, group = 'solid') {
+    shape(owner, role, mesh, c, rotation = 0, group = fixture ? 'fixture' : 'solid') {
       const isGlass = role === 'glass',
         indices = isGlass ? glass : opaque,
         start = indices.length,
@@ -119,12 +121,22 @@ export function makeBatch(plan, scope, detail = 'high') {
   else {
     const l = levelOf(plan, scope)
     unitShell(l, scope.prefix, writer)
+    fixture = true
     for (const room of l.spaces)
       for (const item of room.items) fittings(item, l.z, scope.prefix + item.id, writer, detail)
   }
   for (const r of ranges) if (r.role === 'glass') r.start += opaque.length
   return {
     origin,
+    angle: scope.angle,
+    exterior: scope.exterior,
+    story: scope.bounds[5] - scope.bounds[2],
+    field: lightField(
+      scope.exterior ? null : levelOf(plan, scope),
+      scope,
+      origin,
+      detail === 'high' ? 512 : 256,
+    ),
     vertices: new Float32Array(vertices),
     indices: new Uint32Array(opaque.concat(glass)),
     ranges,

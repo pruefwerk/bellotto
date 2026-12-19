@@ -348,6 +348,7 @@ const tourScript =
     'tourPlan',
     'tourFittings',
     'tourShell',
+    'tourLight',
     'tourBatch',
     'tourGL',
     'tourPanel',

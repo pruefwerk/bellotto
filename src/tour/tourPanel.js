@@ -24,7 +24,7 @@ button:focus-visible,select:focus-visible,canvas:focus-visible{outline:3px solid
 .map{background:#f7f3e9;padding:84px 6% 90px}.map svg{width:100%;height:100%}.map [data-room]{cursor:pointer}.map [data-room]:hover{fill:#e2c697}
 .map.mini{inset:auto auto 90px 2.5%;width:174px;height:132px;padding:8px;border-radius:9px;box-shadow:0 2px 12px #11201425}
 .message{position:absolute;left:50%;top:92px;transform:translateX(-50%);border-radius:6px;background:#fffdf5;padding:8px 14px;text-align:center;max-width:80%;pointer-events:none}
-@container viewer (max-width:760px){.brand span{display:none}.brand b{font-size:21px}.bar{gap:4px}.brand{padding:8px}.switch{max-width:34vw}.tray button,.tray select{padding:0 9px}.map.mini{width:110px;height:90px}.top{top:10px;flex-wrap:wrap}.bottom{bottom:10px}.map{padding:122px 10px 80px}.message{top:114px}.frame{font-size:13px}.top .lights{margin-left:auto}.rooms{max-width:29vw}}
+@container viewer (max-width:760px){.brand span{display:none}.brand b{font-size:21px}.bar{gap:4px}.brand{padding:8px}.switch{max-width:34vw}.tray button,.tray select{padding:0 9px}.map.mini{width:110px;height:90px}.top{top:10px;flex-wrap:wrap}.bottom{bottom:10px}.map{padding:122px 10px 80px}.message{top:114px}.frame{font-size:13px}.top .lights{margin-left:auto}.switch{max-width:31vw}.tray.lights{padding:3px}.lights button{padding:0 6px}.top .brand{margin-right:0}.top{justify-content:space-between}.rooms{max-width:29vw}}
 @container viewer (max-height:490px){.bar.top{top:5px}.bottom{bottom:6px}.zoom,.map.mini{bottom:64px}.map{padding:66px 10px}.map.mini{width:105px;height:82px;padding:5px}.message{top:56px}}
 `
 export function panel(host, controls) {

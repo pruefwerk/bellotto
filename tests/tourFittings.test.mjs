@@ -1,12 +1,30 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { fixture, fixtures } from '../src/engine/apartment.js'
+import { roundedBox } from '../src/tour/profiles.js'
 import { fittings } from '../src/tour/tourFittings.js'
 
 const owner = 'house/flat/unit/chair'
-function boxes(item) {
+function boxes(item, detail = 'high') {
   const values = []
-  fittings(item, 3.2, owner, { box: (...args) => values.push(args) }, 'high')
+  fittings(
+    item,
+    3.2,
+    owner,
+    {
+      box: (id, role, center, size, angle, radius) =>
+        values.push([
+          id,
+          role,
+          center,
+          roundedBox(size, radius, detail === 'high' ? 3 : 1),
+          angle,
+          radius,
+        ]),
+      shape: (id, role, mesh, center, angle) => values.push([id, role, center, mesh, angle]),
+    },
+    detail,
+  )
   return values
 }
 
@@ -14,11 +32,17 @@ test('All catalog fixtures produce owned tour surfaces with physical extents', (
   for (const kind of Object.keys(fixtures)) {
     const parts = boxes(fixture(kind, 'fixture', 1, 2))
     assert(parts.length > 0, kind)
-    for (const [id, role, center, size] of parts) {
+    for (const [id, role, center, mesh] of parts) {
       assert.equal(id, owner)
       assert(role)
       assert(center.every(Number.isFinite))
-      assert(size.every((n) => n > 0 && Number.isFinite(n)))
+      assert(mesh.positions.every(Number.isFinite))
+      assert.equal(mesh.positions.length, mesh.normals.length)
+      assert(
+        mesh.indices.every((n) => n >= 0 && n < mesh.positions.length / 3 && Number.isInteger(n)),
+      )
+      for (let j = 0; j < mesh.normals.length; j += 3)
+        assert(Math.abs(Math.hypot(...mesh.normals.slice(j, j + 3)) - 1) < 1e-8, kind)
     }
   }
 })
@@ -35,11 +59,34 @@ test('Custom parts override sofa profiles and turn around the fixture center', (
   item.parts = [[0, 0.5, 0, 0.5, 0.5, 0.5, '#c8a47a']]
   const result = boxes(item)
   assert.equal(result.length, 1)
-  const [id, role, center, size, angle, radius] = result[0]
+  const [id, role, center, mesh, angle, radius] = result[0]
   assert.equal(id, owner)
   assert.equal(role, '#c8a47a')
   assert.deepEqual(center, [3.75, 5.5, 3.75])
-  assert.deepEqual(size, [1, 0.5, 0.5])
+  assert.deepEqual(mesh, roundedBox([1, 0.5, 0.5], 0))
   assert.equal(angle, 90)
   assert.equal(radius, 0)
+})
+
+test('Shaped furniture stays inside the same physical envelope at both detail levels', () => {
+  for (const kind of ['sofa', 'armchair', 'plant', 'coffeeTable', 'sideTable']) {
+    const item = fixture(kind, 'i', 0, 0)
+    const extent = [item.width / 2, item.depth / 2, item.height]
+    for (const detail of ['high', 'low']) {
+      const meshes = boxes(item, detail)
+      let floor = Infinity
+      let triangles = 0
+      for (const [, , center, { positions, indices }] of meshes) {
+        triangles += indices.length / 3
+        for (let i = 0; i < positions.length; i++) {
+          const axis = i % 3
+          const p = center[axis] + positions[i] - (axis === 2 ? 3.2 : 0)
+          if (axis === 2) floor = Math.min(floor, p)
+          assert(Math.abs(p) <= extent[axis] + 1e-8, kind + ' axis ' + axis + ' at ' + p)
+        }
+      }
+      assert(Math.abs(floor) < 1e-8, kind + ' contact')
+      assert(triangles <= (detail === 'high' ? 12000 : 3000), kind + ' budget')
+    }
+  }
 })

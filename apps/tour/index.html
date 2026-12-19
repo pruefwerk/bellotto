@@ -6,5 +6,7 @@
 /*LIB*/
 const site=modules.spatialExample.residence()
 const input=location.hash==='#studio'?lib.apartment('studio'):site
-const viewer=modules.tourViewer.createTourViewer(document.querySelector('main'),input,input===site?{apartment:Object.keys(site.interiors)[0]}:{})
+const plan=modules.tourPlan.compileTour(input,input===site?{apartment:Object.keys(site.interiors)[0]}:{})
+const viewer=modules.tourViewer.createTourViewer(document.querySelector('main'),plan,{review:location.hash==='#birch'})
+if(location.hash==='#birch')window.tourReview={viewer,plan}
 </script></body></html>

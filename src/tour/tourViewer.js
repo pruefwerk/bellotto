@@ -24,6 +24,26 @@ export function createTourViewer(host, input, options = {}) {
     backend,
     reason,
     disposed = false
+  let light = options.lighting ?? 'day',
+    pass = 'beauty'
+  function setLighting(value) {
+    if (!['day', 'dusk', 'night'].includes(value)) throw Error('Invalid lighting')
+    light = value
+    for (const button of root.querySelectorAll('[data-light]'))
+      button.setAttribute('aria-pressed', String(button.dataset.light === value))
+    get('.frame').style.background =
+      value === 'day'
+        ? ''
+        : value === 'dusk'
+          ? 'linear-gradient(#8796b7,#ffd3aa 63%,#b1aa9f)'
+          : 'linear-gradient(#142031,#405267)'
+    if (scope) draw()
+  }
+  get('.lights').hidden = false
+  get('.lights').onclick = (e) => {
+    if (e.target.dataset.light) setLighting(e.target.dataset.light)
+  }
+  setLighting(light)
   let yaw = 0.48,
     pitch = 0.98,
     zoom = 1,
@@ -79,7 +99,11 @@ export function createTourViewer(host, input, options = {}) {
       h = shell.clientHeight
     if (!w || !h) return
     if (stop.kind !== 'room') pose = orbitPose(stop.bounds, scope.exterior, w / h, yaw, pitch, zoom)
-    camera = perspective(pose, w, h, scope.bounds, plan.body.near)
+    const adjusted =
+      stop.kind === 'room' && w < h
+        ? { ...pose, fov: Math.min(96, pose.fov * Math.sqrt(h / w)) }
+        : pose
+    camera = perspective(adjusted, w, h, scope.bounds, plan.body.near)
     if (mode !== 'overview')
       map.innerHTML = floorPlan(
         plan,
@@ -101,7 +125,7 @@ export function createTourViewer(host, input, options = {}) {
       batch = makeBatch(plan, scope, options.quality === 'low' ? 'low' : 'high')
       stats.builds++
     }
-    backend.draw(batch, camera, mode !== 'overview')
+    backend.draw(batch, camera, mode !== 'overview', light, pass, options.quality === 'low')
     if (mode === 'overview' && options.controls !== false) {
       const used = []
       for (const s of choices().sort((a, b) => Number(b === focus()) - Number(a === focus()))) {
@@ -239,9 +263,20 @@ export function createTourViewer(host, input, options = {}) {
     goTo,
     setMode,
     reset,
+    setLighting,
+    ...(options.review
+      ? {
+          review(value, view = 'beauty') {
+            pass = view
+            pose = value ?? stop
+            draw()
+          },
+        }
+      : {}),
     getState: () => ({
       backend: backend ? 'webgl2' : 'svg',
       reason,
+      lighting: light,
       mode,
       stop: stop.id,
       scope: scope.id,

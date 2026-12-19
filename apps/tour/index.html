@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bellotto · Architectural tours</title>
+<style>body{margin:0}main{height:100dvh}</style></head>
+<body><main></main><script type="module">
+/*LIB*/
+const site=modules.spatialExample.residence()
+const input=location.hash==='#studio'?lib.apartment('studio'):site
+const viewer=modules.tourViewer.createTourViewer(document.querySelector('main'),input,input===site?{apartment:Object.keys(site.interiors)[0]}:{})
+</script></body></html>

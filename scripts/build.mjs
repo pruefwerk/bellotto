@@ -336,3 +336,28 @@ writeFileSync(
 
 await import('../examples/style-sheet.mjs')
 writeFileSync('dist/reports/example-drawings.json', JSON.stringify(drawings.sort()))
+
+// Keep the perspective renderer out of all SVG applications.
+const tourScript =
+  script +
+  '\n' +
+  [
+    'profiles',
+    'tourCamera',
+    'tourStops',
+    'tourPlan',
+    'tourFittings',
+    'tourShell',
+    'tourBatch',
+    'tourGL',
+    'tourPanel',
+    'tourViewer',
+  ]
+    .map((name) => bundleModule(name))
+    .join('\n') +
+  '\n' +
+  bundleModule('spatialExample', [], 'examples/spatial.mjs')
+writeFileSync(
+  'dist/tour.html',
+  readFileSync('apps/tour/index.html', 'utf8').replace('/*LIB*/', () => tourScript),
+)

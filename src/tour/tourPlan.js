@@ -1,0 +1,154 @@
+import { createScene, createSpatialIndex } from '../index.js'
+import { compile, bounds } from '../engine/geometry.js'
+import { spin } from '../engine/polygon.js'
+import { center, encompass, orbitPose } from './tourCamera.js'
+import { roomStops } from './tourStops.js'
+
+export function transform(scope, point, inverse = false) {
+  const { origin, angle } = scope
+  if (inverse)
+    return [...spin([point[0] - origin[0], point[1] - origin[1]], -angle), point[2] - origin[2]]
+  const [x, y] = spin(point, angle)
+  return [x + origin[0], y + origin[1], point[2] + origin[2]]
+}
+export const levelOf = (plan, scope) =>
+  (scope.apartment ? plan.document.interiors[scope.apartment] : plan.document).levels[scope.index]
+export function compileTour(input, options = {}) {
+  const raw = typeof input?.document === 'function' ? input.document() : input
+  if (!raw || !(raw.version >= 1 && raw.version <= 3)) throw Error('Expected Bellotto model')
+  const units = raw.version === 3 ? [raw] : Object.values(raw.interiors ?? {})
+  const spaces = units.flatMap((u) => u.levels.flatMap((l) => l.spaces))
+  if (
+    spaces.length > 1000 ||
+    spaces.reduce((n, r) => n + (r.items?.length ?? 0), 0) > 5000 ||
+    raw.buildings?.length > 250 ||
+    raw.features?.length > 2000
+  )
+    throw RangeError('Tour exceeds geometry budget')
+  const scene = createScene(raw),
+    document = scene.document(),
+    site = document.version === 2
+  const stops = [],
+    scopes = [],
+    diagnostics = [],
+    transitions = []
+  const body = { bodyRadius: 0.22, eyeHeight: 1.5, headroom: 1.85, near: 0.05 }
+  for (const key of Object.keys(body)) {
+    const n = options[key] ?? body[key]
+    if (!Number.isFinite(n) || n <= 0 || n > 4) throw Error('Invalid ' + key)
+    body[key] = n
+  }
+  if (body.headroom < body.eyeHeight || body.near > 0.15) throw Error('Invalid camera clearance')
+  const spatial = site ? createSpatialIndex(document) : null
+  function overview(scope, kind, id, name, box = scope.bounds) {
+    const pose = orbitPose(box, scope.exterior)
+    stops.push({
+      kind,
+      id,
+      name,
+      scope: scope.id,
+      element: scope.element,
+      available: true,
+      ...pose,
+      focus: center(box),
+      bounds: box,
+    })
+  }
+  if (site) {
+    const c = compile(document),
+      exterior = {
+        id: 'site',
+        exterior: true,
+        name: document.name,
+        element: document.id,
+        origin: [0, 0, 0],
+        angle: 0,
+        bounds: encompass(c.volumes.map(bounds)),
+      }
+    scopes.push(exterior)
+    overview(exterior, 'overview', 'overview', document.name)
+    for (const b of document.buildings) {
+      const box = encompass(c.volumes.filter((v) => v.owner.id === b.id).map(bounds))
+      overview(exterior, 'building', 'building/' + b.id, b.name ?? b.id, box)
+      stops.at(-1).element = b.id
+    }
+    if (!Object.keys(document.interiors ?? {}).length)
+      diagnostics.push('Exterior only. No linked apartments.')
+  }
+  for (const [address, unit] of site
+    ? Object.entries(document.interiors ?? {}).sort(([a], [b]) => a.localeCompare(b))
+    : [['', document]]) {
+    const prefix = address ? address + '/unit/' : ''
+    const toWorld = address ? (p) => spatial.unitToWorld(address, p) : (p) => p.slice()
+    const toLocal = address ? (p) => spatial.worldToUnit(address, p) : (p) => p.slice()
+    const origin = toWorld([0, 0, 0]),
+      x = toWorld([1, 0, 0])
+    const angle = (Math.atan2(x[1] - origin[1], x[0] - origin[0]) * 180) / Math.PI
+    for (const [index, l] of unit.levels.entries()) {
+      const box = encompass(l.spaces.flatMap((s) => s.polygon.map((p) => toWorld([...p, l.z]))))
+      box[5] += l.height
+      const scope = {
+        id: prefix + l.id,
+        element: prefix + l.id,
+        apartment: address,
+        level: l.id,
+        index,
+        prefix,
+        exterior: false,
+        name: unit.levels.length > 1 ? unit.name + ' · ' + l.name : unit.name,
+        origin,
+        angle,
+        bounds: box,
+      }
+      scopes.push(scope)
+      if (!index) {
+        if (!site) overview(scope, 'overview', 'overview', unit.name)
+        overview(scope, 'apartment', 'apartment/' + (address || unit.id), unit.name)
+      }
+      overview(scope, 'floor', 'floor/' + scope.id, l.name)
+      const rooms = roomStops(l, prefix, toWorld, {
+        ...body,
+        toLocal,
+        overrides: options.overrides ?? {},
+      })
+      for (const stop of rooms) {
+        stops.push({ ...stop, scope: scope.id })
+        if (!stop.available) diagnostics.push(stop.id + ': ' + stop.reason)
+      }
+      for (const door of l.openings.filter((o) => o.b))
+        transitions.push({
+          from: prefix + door.a,
+          to: prefix + door.b,
+          opening: prefix + door.id,
+          type: 'direct',
+          clear: false,
+        })
+    }
+  }
+  for (const id of Object.keys(options.overrides ?? {}))
+    if (!stops.some((s) => s.kind === 'room' && s.id === id))
+      throw Error('Unknown tour override ' + id)
+  const first = options.apartment
+    ? stops.find((s) => s.kind === 'apartment' && s.id === 'apartment/' + options.apartment)
+    : stops[0]
+  if (!first) throw Error('Unknown apartment')
+  return {
+    version: 1,
+    kind: 'bellotto-tour',
+    source: document.id,
+    revision: options.revision ?? 0,
+    frame: 'world-z-up-metres',
+    document,
+    body,
+    stops,
+    scopes,
+    initial: first.id,
+    transitions,
+    diagnostics,
+    modes: [
+      'overview',
+      'plan',
+      ...(stops.some((s) => s.kind === 'room' && s.available) ? ['visit'] : []),
+    ],
+  }
+}

@@ -63,7 +63,21 @@ export function compileTour(input, options = {}) {
         element: document.id,
         origin: [0, 0, 0],
         angle: 0,
-        bounds: encompass(c.volumes.map(bounds)),
+        bounds: encompass([
+          ...c.volumes.map((v) => {
+            const box = bounds(v)
+            box[5] += Math.min(v.d, v.w) * 0.5 * Math.tan((v.a.pitch * Math.PI) / 180)
+            return box
+          }),
+          ...document.features.map((f) => [
+            f.x,
+            f.y,
+            0,
+            f.x + f.width,
+            f.y + f.depth,
+            f.kind === 'tree' ? 1.9 * Math.min(f.width, f.depth) : 0,
+          ]),
+        ]),
       }
     scopes.push(exterior)
     overview(exterior, 'overview', 'overview', document.name)
@@ -134,6 +148,7 @@ export function compileTour(input, options = {}) {
   if (!first) throw Error('Unknown apartment')
   return {
     version: 1,
+    presentation: options.presentation === true,
     kind: 'bellotto-tour',
     source: document.id,
     revision: options.revision ?? 0,

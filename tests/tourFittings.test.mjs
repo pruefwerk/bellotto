@@ -1,18 +1,19 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { fixture, fixtures } from '../src/engine/apartment.js'
+import { cross, dot, sub } from '../src/tour/tourCamera.js'
 import { roundedBox } from '../src/tour/profiles.js'
 import { fittings } from '../src/tour/tourFittings.js'
 
 const owner = 'house/flat/unit/chair'
-function boxes(item, detail = 'high') {
+function boxes(item, detail = 'high', address = owner) {
   const values = []
   fittings(
     item,
     3.2,
-    owner,
+    address,
     {
-      box: (id, role, center, size, angle, radius) =>
+      box: (id, role, center, size, angle, radius = 0) =>
         values.push([
           id,
           role,
@@ -68,15 +69,32 @@ test('Custom parts override sofa profiles and turn around the fixture center', (
   assert.equal(radius, 0)
 })
 
+test('Print composition is stable across detail levels and varies by owner', () => {
+  const print = fixture('picture', 'art', 0, 0)
+  const composition = (address, detail) =>
+    boxes(print, detail, address).map(([, role, center]) => [role, center])
+  const first = composition('room/galleryA', 'high')
+  assert.deepEqual(composition('room/galleryA', 'low'), first)
+  assert.notDeepEqual(composition('room/galleryB', 'high'), first)
+})
+
 test('Shaped furniture stays inside the same physical envelope at both detail levels', () => {
-  for (const kind of ['sofa', 'armchair', 'plant', 'coffeeTable', 'sideTable']) {
+  for (const kind of Object.keys(fixtures)) {
     const item = fixture(kind, 'i', 0, 0)
     const extent = [item.width / 2, item.depth / 2, item.height]
     for (const detail of ['high', 'low']) {
       const meshes = boxes(item, detail)
       let floor = Infinity
       let triangles = 0
-      for (const [, , center, { positions, indices }] of meshes) {
+      for (const [, , center, { positions, indices, normals }] of meshes) {
+        const triple = (values, k) => values.slice(3 * k, 3 * k + 3)
+        for (let i = 0; i < indices.length; i += 3) {
+          const face = indices.slice(i, i + 3)
+          const [a, b, c] = face.map((k) => triple(positions, k))
+          const normal = cross(sub(b, a), sub(c, a))
+          const agreement = face.reduce((sum, k) => sum + dot(normal, triple(normals, k)), 0)
+          assert(agreement > 1e-14, kind + ' winding')
+        }
         triangles += indices.length / 3
         for (let i = 0; i < positions.length; i++) {
           const axis = i % 3

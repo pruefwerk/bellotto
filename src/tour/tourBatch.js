@@ -1,3 +1,4 @@
+import { landscape } from './tourGarden.js'
 import { lightField } from './tourLight.js'
 import { roundedBox } from './profiles.js'
 import { siteShell, unitShell } from './tourShell.js'
@@ -25,7 +26,7 @@ const palette = {
   screen: '152435',
   brass: 'b58849',
 }
-const groups = ['solid', 'walls', 'ceiling', 'roof', 'fixture']
+const groups = ['solid', 'walls', 'ceiling', 'roof', 'fixture', 'context', 'cap']
 export const stride = 11
 function material(role) {
   const hex = palette[role] ?? (role.startsWith('#') ? role.slice(1) : 'ccc0a6')
@@ -42,9 +43,27 @@ export function makeBatch(plan, scope, detail = 'high') {
     glass = [],
     ranges = [],
     boxes = new Map()
-  let fixture = false
+  let fixture = false,
+    context = false
+  const diagnostics = []
   const writer = {
     box(owner, role, c, size, rotation = 0, radius = 0, group) {
+      const height = scope.bounds[2] + 1.12 - scope.origin[2]
+      if (
+        !scope.exterior &&
+        group === 'walls' &&
+        c[2] - size[2] / 2 < height &&
+        c[2] + size[2] / 2 > height
+      )
+        writer.box(
+          owner,
+          '#edd3a9',
+          [c[0], c[1], height],
+          [size[0], size[1], 0.008],
+          rotation,
+          0,
+          'cap',
+        )
       const key = size.join(',') + ':' + radius
       if (!boxes.has(key)) boxes.set(key, roundedBox(size, radius, detail === 'high' ? 3 : 1))
       writer.shape(owner, role, boxes.get(key), c, rotation, group)
@@ -72,16 +91,18 @@ export function makeBatch(plan, scope, detail = 'high') {
       )
     },
     shape(owner, role, mesh, c, rotation = 0, group = fixture ? 'fixture' : 'solid') {
+      if (context && !scope.exterior) group = 'context'
+      if (scope.exterior && group === 'walls') group = 'solid'
       const isGlass = role === 'glass',
         indices = isGlass ? glass : opaque,
         start = indices.length,
         base = vertices.length / stride
       const { positions: p, normals: n } = mesh
       if (base + p.length / 3 > 1200000) throw RangeError('Tour vertex budget exhausted')
-      const angle = ((rotation + scope.angle) * Math.PI) / 180,
+      const angle = ((rotation + (context ? 0 : scope.angle)) * Math.PI) / 180,
         cs = Math.cos(angle),
         sn = Math.sin(angle)
-      const t = sub(transform(scope, c), origin),
+      const t = sub(context ? c : transform(scope, c), origin),
         color = material(role)
       const b = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity]
       for (let i = 0; i < p.length; i += 3) {
@@ -117,7 +138,13 @@ export function makeBatch(plan, scope, detail = 'high') {
       })
     },
   }
-  if (scope.exterior) siteShell(plan.document, writer)
+  if (plan.document.version === 2) {
+    context = true
+    landscape(plan.document, writer, plan.scopes[0].bounds, detail, plan.presentation)
+    context = false
+  }
+  if (scope.exterior)
+    siteShell(plan.document, writer, { presentation: plan.presentation, diagnostics })
   else {
     const l = levelOf(plan, scope)
     unitShell(l, scope.prefix, writer)
@@ -128,6 +155,8 @@ export function makeBatch(plan, scope, detail = 'high') {
   for (const r of ranges) if (r.role === 'glass') r.start += opaque.length
   return {
     origin,
+    diagnostics,
+    detail,
     angle: scope.angle,
     exterior: scope.exterior,
     story: scope.bounds[5] - scope.bounds[2],
@@ -156,7 +185,12 @@ export function intersect(batch, eye, dir, indoor, limit = Infinity) {
     return [v[i], v[i + 1], v[i + 2]]
   }
   for (const r of batch.ranges) {
-    if (r.role === 'glass' || (!indoor && r.group === 'ceiling')) continue
+    if (
+      r.role === 'glass' ||
+      (!indoor && ['ceiling', 'context'].includes(r.group)) ||
+      (indoor && r.group === 'cap')
+    )
+      continue
     let lo = 0.001,
       hi = limit
     for (let i = 0; i < 3; i++) {

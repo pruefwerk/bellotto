@@ -1,12 +1,32 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bellotto · Architectural tours</title>
-<style>body{margin:0}main{height:100dvh}</style></head>
-<body><main></main><script type="module">
+<style>body{margin:0}main{height:100dvh}#house{position:fixed;left:2.5%;bottom:23px;background:#fffdf6;color:#163f38;font:500 14px system-ui;border:1px solid #163f3825;border-radius:8px;padding:10px;max-width:23vw}
+@media(max-width:760px){#house{top:64px;bottom:auto;font-size:12px;max-width:44vw;padding:6px}}</style></head>
+<body><main></main><select id="house" aria-label="Tour example"><option value="juniper">Juniper House</option><option value="birch">Birch House</option><option value="studio">Studio</option></select>
+<script type="module">
 /*LIB*/
-const site=modules.spatialExample.residence()
-const input=location.hash==='#studio'?lib.apartment('studio'):site
-const plan=modules.tourPlan.compileTour(input,input===site?{apartment:Object.keys(site.interiors)[0]}:{})
-const viewer=modules.tourViewer.createTourViewer(document.querySelector('main'),plan,{review:location.hash==='#birch'})
-if(location.hash==='#birch')window.tourReview={viewer,plan}
+const house = document.querySelector('#house')
+const example = location.hash.slice(1) || 'juniper'
+house.value = example
+house.onchange = () => {
+  location.hash = house.value
+  location.reload()
+}
+const input =
+  example === 'studio'
+    ? lib.apartment('studio')
+    : example === 'birch'
+      ? modules.spatialExample.residence()
+      : modules.showcase.tourHouse()
+const plan = modules.tourPlan.compileTour(
+  input,
+  example === 'birch'
+    ? { presentation: true, apartment: Object.keys(input.interiors)[0] }
+    : { presentation: example === 'juniper' },
+)
+const viewer = modules.tourViewer.createTourViewer(document.querySelector('main'), plan, {
+  review: example === 'birch',
+})
+if (example === 'birch') window.tourReview = { viewer, plan }
 </script></body></html>

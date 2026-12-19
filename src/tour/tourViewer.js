@@ -51,7 +51,8 @@ export function createTourViewer(host, input, options = {}) {
     frame
   const choices = () => plan.stops.filter((s) => s.scope === scope.id && s.kind === 'room')
   const focus = () =>
-    choices().find((s) => s.available && s.name === 'Living') ?? choices().find((s) => s.available)
+    choices().find((s) => s.available && s.roomKind === 'living') ??
+    choices().find((s) => s.available)
   const start = (s) => (s.exterior ? 'overview' : 'floor/' + s.id)
   function option(select, text, value) {
     const el = host.ownerDocument.createElement('option')
@@ -98,12 +99,23 @@ export function createTourViewer(host, input, options = {}) {
     const w = shell.clientWidth,
       h = shell.clientHeight
     if (!w || !h) return
-    if (stop.kind !== 'room') pose = orbitPose(stop.bounds, scope.exterior, w / h, yaw, pitch, zoom)
+    if (stop.kind !== 'room')
+      pose = orbitPose(
+        stop.bounds,
+        scope.exterior,
+        w / h,
+        yaw,
+        pitch,
+        zoom * (scope.exterior ? 1 : 1.04),
+      )
     const adjusted =
       stop.kind === 'room' && w < h
         ? { ...pose, fov: Math.min(96, pose.fov * Math.sqrt(h / w)) }
         : pose
     camera = perspective(adjusted, w, h, scope.bounds, plan.body.near)
+    canvas.style.filter = mode === 'overview' ? 'drop-shadow(0 18px 14px #2817022b)' : 'none'
+    canvas.style.background =
+      light === 'day' && mode === 'visit' ? 'linear-gradient(#87bad9,#e3f3f8 39%,#e0dfbf 76%)' : ''
     if (mode !== 'overview')
       map.innerHTML = floorPlan(
         plan,
@@ -121,9 +133,19 @@ export function createTourViewer(host, input, options = {}) {
       canvas.width = W
       canvas.height = H
     }
-    if (!batch) {
-      batch = makeBatch(plan, scope, options.quality === 'low' ? 'low' : 'high')
+    const ppm = (h * camera.lens[1]) / (2 * Math.hypot(...sub(pose.eye, pose.target)))
+    const detail =
+      options.quality === 'low'
+        ? 'low'
+        : options.quality === 'high' ||
+            mode !== 'overview' ||
+            ppm > (batch?.detail === 'high' ? 32 : 44)
+          ? 'high'
+          : 'low'
+    if (batch?.detail !== detail) {
+      batch = makeBatch(plan, scope, detail)
       stats.builds++
+      stats.detail = detail
     }
     backend.draw(batch, camera, mode !== 'overview', light, pass, options.quality === 'low')
     if (mode === 'overview' && options.controls !== false) {
@@ -166,7 +188,7 @@ export function createTourViewer(host, input, options = {}) {
     if (scope !== nextScope) {
       batch = null
       yaw = 0.48
-      pitch = nextScope.exterior ? 0.44 : 0.97
+      pitch = nextScope.exterior ? 0.52 : 0.97
       zoom = 1
     }
     scope = nextScope
@@ -214,7 +236,7 @@ export function createTourViewer(host, input, options = {}) {
   buttons[1].onclick = () => magnify(1 / 1.16)
   function reset() {
     yaw = 0.48
-    pitch = scope.exterior ? 0.44 : 0.97
+    pitch = scope.exterior ? 0.52 : 0.97
     zoom = 1
     goTo(stop.id)
   }

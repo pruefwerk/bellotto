@@ -348,6 +348,7 @@ const tourScript =
     'tourPlan',
     'tourFittings',
     'tourShell',
+    'tourGarden',
     'tourLight',
     'tourBatch',
     'tourGL',
@@ -357,7 +358,9 @@ const tourScript =
     .map((name) => bundleModule(name))
     .join('\n') +
   '\n' +
-  bundleModule('spatialExample', [], 'examples/spatial.mjs')
+  bundleModule('spatialExample', [], 'examples/spatial.mjs') +
+  '\n' +
+  bundleModule('showcase', [], 'examples/tourHouse.mjs')
 writeFileSync(
   'dist/tour.html',
   readFileSync('apps/tour/index.html', 'utf8').replace('/*LIB*/', () => tourScript),

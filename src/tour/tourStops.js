@@ -274,6 +274,7 @@ export function roomStops(level, prefix, toWorld, options = {}) {
       return {
         id,
         kind: 'room',
+        roomKind: room.kind,
         name,
         element: id,
         ...pose,

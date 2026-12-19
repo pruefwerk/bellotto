@@ -113,6 +113,7 @@ def run(browser):
         const c=document.querySelector('main > div').shadowRoot.querySelector('canvas')
         return c.clientWidth===w && c.clientHeight===h
     }""", arg=[width, height])
+    page.locator('#house').evaluate('e=>e.hidden=true')
     # The study lens scales clip-space Y. Match vertical FOV, not horizontal.
     lens = min(1.46, max(.82, 1.13 * width / height / 1.53))
     fov = math.degrees(2 * math.atan(1 / lens))
@@ -120,7 +121,9 @@ def run(browser):
     for name, (_, eye, target) in poses.items():
         go(name)
         review('matched-' + name, eye, target, fov)
+    review('glazing', [5.4,8.5,1.36], [5.95,10,1.42], 55)
     go('living')
+    review('junction', [2.41,6.45,1.46], [2.2,5.775,2.0], 56)
     _, eye, target = poses['living']
     review('seated', [2.88, 9.21, 1.04], [1.58, 7.83, .55], 56)
     review('sofa-close', [2.44, 9.14, .78], [1.73, 7.9, .49], 48)

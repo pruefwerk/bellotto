@@ -97,7 +97,7 @@ export const shadowFragment = `#version 300 es
 precision highp float;
 in float z;flat in float g;
 uniform float cut;
-void main(){if((g==1.&&z>cut)||(g==2.&&cut<1000.))discard;}`
+void main(){if((g==1.&&z>cut)||((g==2.||g==5.)&&cut<1000.)||(g==6.&&cut>1000.))discard;}`
 export const fragment = `#version 300 es
 precision highp float;
 in vec3 pos,n;
@@ -121,7 +121,7 @@ float shadow(vec3 N){
 }
 float hash(vec2 p){vec3 a=fract(p.xyx*.1031);a+=dot(a,a.yzx+33.33);return fract((a.x+a.y)*a.z);}
 void main(){
- if((g==1.&&pos.z>cut)||(g==2.&&cut<1000.))discard;
+ if((g==1.&&pos.z>cut)||((g==2.||g==5.)&&cut<1000.)||(g==6.&&cut>1000.))discard;
  vec3 N=normalize(n),V=normalize(eye-pos);
  if(dot(N,V)<0.)N=-N;
  int m=int(round(albedo.w));
@@ -176,7 +176,16 @@ void main(){
    irradiance+=fill*(.1+.31*edge);
  }
  vec3 lit=base*irradiance*ao+(.015+.13*(1.-rough))*direct*gleam+rim*fill*(m==13?.19:.06);
- if(m==7||m==6){
+ if(m==8)lit*=.8+grain*.14+.05*sin(uv.y*3.);
+ if(m==11){
+ lit*=.79+.045*grain;
+ }
+ if(m==6){
+ float wave=sin(uv.x*9.+uv.y*13.+3.*sin(uv.y*2.))+sin(uv.y*9.+uv.x*7.);
+ lit=vec3(.014,.225,.245)*(.95+.065*wave+.22*grain)*(ambient+direct*diffuse);
+ lit+=.12*pow(max(0.,wave*.5),7.);
+ }
+ if(m==7){
  vec3 env=reflect(-V,N);
  vec3 tint=mix(vec3(.12,.22,.21),vec3(.55,.79,.92),smoothstep(-.1,.4,env.z));
  lit=mix(lit,tint*(light==0?1.:.28),.53+.35*rim);

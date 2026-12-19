@@ -1,10 +1,20 @@
-import { check } from '../engine/geometry.js'
+import { check, shape } from '../engine/geometry.js'
+import { catalog } from '../engine/model.js'
+import { resolveDrawing } from '../styles/drawing.js'
+import { frescoCutaway, frescoPoint, frescoRoofPoint } from './fresco.js'
+import { frescoSection } from './frescoSection.js'
 import { illustrate } from './illustration.js'
 export function detail(c, o) {
   const v = c.get(o.wing ?? c.volumes[0].id)
   check(v.kind === 'wing', 'Expected wing')
+  if (
+    o.view === 'cutaway' &&
+    o.style === resolveDrawing('fresco') &&
+    catalog.roofs.includes(v.a.roof)
+  )
+    return illustratedCutaway(v, o)
   const model = structuredClone(v.a.model)
-  model.roof = ['pitched', 'gabled', 'flat', 'terrace'].includes(v.a.roof) ? v.a.roof : 'flat'
+  model.roof = catalog.roofs.includes(v.a.roof) ? v.a.roof : 'flat'
   model.profile = v.a.roof
   model.inclination = v.a.pitch
   const floors = model.floors,
@@ -26,7 +36,12 @@ export function detail(c, o) {
       depth = 264 / Math.ceil(count / cols)
     return [(j % cols) * width, row * depth, width, depth]
   }
-  if (view === 'floor') {
+  const painted =
+    view === 'section' && o.style === resolveDrawing('fresco') && catalog.roofs.includes(v.a.roof)
+  if (painted) {
+    check(o.furnished === undefined || typeof o.furnished === 'boolean', 'Invalid render options')
+    ;[w, h, svg] = frescoSection({ ...v.model, roof: v.a.roof }, o, v.id)
+  } else if (view === 'floor') {
     subset.forEach((r, j) => {
       const [x, y, a, b] = dims(subset.length, j)
       svg +=
@@ -147,5 +162,56 @@ export function detail(c, o) {
       .map((q) => point(e, q))
       .filter(Boolean)
   }
-  return { w, h, svg, point, polygon }
+  return { w, h, svg, point, polygon, painted }
+}
+
+// The illustrated scene exposes only the open floor and lifted roof. Keep
+// anchors for hidden rooms and equipment out of this view's overlay layer.
+function illustratedCutaway(wing, options) {
+  check(
+    options.furnished === undefined || typeof options.furnished === 'boolean',
+    'Invalid render options',
+  )
+  const model = { ...wing.model, roof: wing.a.roof }
+  const floorId = options.floor ?? model.floors.at(-1).id
+  const [w, h, svg] = frescoCutaway(
+    model,
+    {
+      floor: floorId,
+      furnished: options.furnished ?? true,
+      transparent: options.transparent,
+    },
+    wing.id,
+  )
+  const selected = wing.id + '/floor/' + floorId
+  function point(e, q) {
+    if (e !== wing && e.v !== wing) return null
+    if (e.kind === 'roof') {
+      const offset = q[2] - shape(wing.a, q[0], q[1])
+      return frescoRoofPoint(model.roof, q[0] / e.w, q[1] / e.d, (offset * 100) / 3)
+    }
+    if (e.id === wing.id + '/equipment/solar') {
+      const sloped = model.roof === 'pitched' || model.roof === 'gabled'
+      return frescoRoofPoint(model.roof, 0.5, sloped ? 0.75 : 0.5)
+    }
+    const floor = e.kind === 'floor' ? e : e.floor
+    if (e !== wing && (floor?.id !== selected || e.kind === 'stairs')) return null
+    const room = e.host ?? (e.kind === 'room' ? e : null)
+    const frame = room ?? wing
+    const u = (e.x + q[0] - frame.x) / frame.w
+    const v = (e.y + q[1] - frame.y) / frame.d
+    const z = floor ? (100 * (e.z + q[2] - floor.z)) / floor.h : 0
+    return frescoPoint(room ? (room.j + u) / room.n : u, v, z)
+  }
+  function polygon(e) {
+    return [
+      [0, 0, 0],
+      [e.w, 0, 0],
+      [e.w, e.d, 0],
+      [0, e.d, 0],
+    ]
+      .map((q) => point(e, q))
+      .filter(Boolean)
+  }
+  return { w, h, svg, point, polygon, painted: true }
 }

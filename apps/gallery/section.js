@@ -1,5 +1,5 @@
 import { escape } from '../../src/engine/model.js'
-import { cap, items } from '../../src/renderers/section.js'
+import { cap, items, plantRoom } from '../../src/renderers/section.js'
 import { defs, group, path, rect, times, use } from '../../src/renderers/symbols.js'
 
 const ink = '#495a70'
@@ -235,7 +235,7 @@ function garden(x, y, w, depth) {
   return group(
     x - 115,
     y,
-    rect(0, 0, w + 259, depth + 18, 'url(#section-earth)') +
+    rect(115, 0, w + 144, depth + 18, 'url(#section-earth)') +
       line(`M-8 0H${w + 267}`, '#8b9c91', 1.8) +
       path(`M5 0Q20-13 34-4Q42-24 64-5Q87-14 102 0M${w + 157} 0q25-20 45-6q16-10 34 6`, '#a9bca8') +
       planting(w + 206, 0, 0.88) +
@@ -355,56 +355,6 @@ function roomFittings(room, w, h, variant, options) {
   const accents =
     home && w > 130 && artX !== undefined ? artwork(artX, 24 + (variant % 2) * 2, variant) : ''
   return backdrop + accents + lighting + group(position, h - 2, furniture, scale)
-}
-
-function plantRoom(width, height, roof, equipment, style) {
-  const floor = height - 4
-  const hvac = (x, y, scale) => {
-    const unit = use('hvac', x, y, scale)
-    return style === 'siteframe' ? `<g filter="url(#section-furniture)">${unit}</g>` : unit
-  }
-  const cabinet = (x, y, w, h) =>
-    rect(x, y, w, h, 'url(#metal)', 2, 'stroke="' + edge + '"') +
-    line(`M${x + 3} ${y + 3}h${w - 6}`, '#e4ebf2') +
-    line(`M${x + 7} ${y + h * 0.55}h7`, '#778da2', 2)
-  if (roof) {
-    let drawing = ''
-    if (equipment.includes('ventilation')) {
-      drawing +=
-        times(3, (i) => {
-          const duct = `M${width - 58 - i * 8} ${floor}V${13 + i * 5}H${366 + i * 15}V40`
-          return line(duct, '#8398ac', 3.2) + line(duct, '#cbd8e3', 1.15)
-        }) +
-        rect(238, 42, 74, floor - 42, '#c2cfdb', 2, 'stroke="' + edge + '"') +
-        times(7, (i) => line(`M246 ${48 + i * 3.7}h58`, '#879bae')) +
-        cabinet(width - 43, 24, 21, floor - 24)
-    }
-    if (equipment.includes('heatPump'))
-      drawing += hvac(349, floor - 34, 0.87) + hvac(432, floor - 34, 0.87)
-    return drawing
-  }
-  if (!equipment.includes('tanks')) return ''
-  return (
-    times(3, (i) => {
-      const pipe = `M4 ${floor - 8 - i * 5}H${148 - i * 5}V${25 - i * 5}H${width - 26 - i * 6}V${floor}`
-      return line(pipe, '#8197ac', 3.2) + line(pipe, '#d7e1ec', 1.2)
-    }) +
-    line(`M72 ${floor - 17}v-14m-7 0h14`, '#879aaf', 3) +
-    rect(67, floor - 23, 10, 20, '#a0b0c1', 1) +
-    cabinet(193, floor - 45, 54, 45) +
-    cabinet(251, floor - 41, 43, 41) +
-    hvac(307, floor - 31, 0.75) +
-    times(3, (i) =>
-      group(
-        width - 234 + i * 56,
-        floor,
-        line('M24-38v-16', '#657e8e', 2) +
-          rect(0, -47, 47, 43, 'url(#metal)', 9, 'stroke="#8296a3"') +
-          line('M1-17h45M7-5v5m32-5v5', '#758b9a', 1.4) +
-          '<circle cx="23" cy="-35" r="4" fill="#f1f4f3" stroke="#8296a3"/>',
-      ),
-    )
-  )
 }
 
 export function gallerySection(building, options) {

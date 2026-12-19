@@ -1,22 +1,25 @@
 import { normalize, catalog, escape } from '../engine/model.js'
 import { section, component } from './section.js'
 import { iso } from './iso.js'
+import { frescoSection } from './frescoSection.js'
+import { frescoCutaway } from './fresco.js'
 export { catalog, building } from '../engine/model.js'
 
 import { resolveDrawing, drawing } from '../styles/drawing.js'
 import { tint } from '../styles/tint.js'
 export function illustrate(input, options = {}, drawSection = section) {
   const b = normalize(input)
+  const cutaway = options.style === 'fresco' && options.view === 'cutaway'
   const opts = {
     view: 'section',
     style: 'siteframe',
-    floor: b.floors[0].id,
+    floor: cutaway ? b.floors.at(-1).id : b.floors[0].id,
     furnished: true,
     prefix: 'arch',
     ...options,
   }
   if (
-    !catalog.views.includes(opts.view) ||
+    (!cutaway && !catalog.views.includes(opts.view)) ||
     (!catalog.styles.includes(opts.style) && !resolveDrawing(opts.style)) ||
     typeof opts.furnished !== 'boolean' ||
     typeof opts.prefix !== 'string' ||
@@ -30,8 +33,15 @@ export function illustrate(input, options = {}, drawSection = section) {
     floor.rooms = floor.rooms.filter((r) => opts.rooms.includes(r.id))
     if (floor.rooms.length !== opts.rooms.length) throw Error('Invalid apartment room')
   }
-  const scene = opts.view === 'section' ? drawSection(b, opts) : iso(b, opts)
-  return documentSVG(scene, b.name + ' · ' + opts.view, opts)
+  const paintedSection = opts.style === 'fresco' && opts.view === 'section'
+  const scene = cutaway
+    ? frescoCutaway(b, opts)
+    : paintedSection
+      ? frescoSection(b, opts)
+      : opts.view === 'section'
+        ? drawSection(b, opts)
+        : iso(b, opts)
+  return documentSVG(scene, b.name + ' · ' + opts.view, opts, cutaway || paintedSection)
 }
 export function renderItem(name, options = {}) {
   const opts = { style: 'siteframe', transparent: true, prefix: 'item', ...options }
@@ -44,21 +54,20 @@ export function renderItem(name, options = {}) {
     throw Error('Invalid component options')
   return documentSVG(component(name), name, opts)
 }
-function documentSVG([w, h, body], titleText, opts) {
+function documentSVG([w, h, body], titleText, opts, painted = false) {
   body = body.replace(
     /(\bid="|href="#|url\(#)([a-zA-Z0-9_-]+)/g,
     (_, a, id) => a + opts.prefix + '-' + id,
   )
-  const pen = catalog.styles.includes(opts.style)
-    ? null
-    : drawing(resolveDrawing(opts.style), opts.prefix)
+  const profile = catalog.styles.includes(opts.style) ? null : resolveDrawing(opts.style)
+  const pen = !profile || painted ? null : drawing(profile, opts.prefix)
   const bg =
-    pen?.paper ??
+    profile?.palette.paper ??
     { siteframe: '#ffffff', sandstone: '#fffaf3', blueprint: '#0d305b', graphite: '#ffffff' }[
       opts.style
     ]
   if (pen) body = pen.defs + (opts.transparent ? '' : pen.paperGrid) + pen.legacy(body)
-  else if (opts.style !== 'siteframe')
+  else if (!painted && opts.style !== 'siteframe')
     body = body.replace(
       /((?:fill|stroke|stop-color)=")(#[\da-fA-F]{6}|white)"/g,
       (_, a, c) => a + tint(c === 'white' ? '#ffffff' : c, opts.style) + '"',

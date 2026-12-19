@@ -20,7 +20,7 @@ function use(id, x, y, k = 1) {
 const draw = (d, width = 1, color = blue) => path(d, 'none', color, width)
 const disk = (cx, cy, r, fill) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}"/>`
 const legs = (x, y, n) => draw(`M${x} ${y}V0m${n} ${y}V0`, 2)
-function furnishings() {
+export function furnishings() {
   const chair = rect(0, -29, 4, 19, oak, 2) + rect(0, -17, 16, 4, oak, 2) + legs(2, -13, 12)
   const leaf = (x, y, a) =>
     `<ellipse cx="${x}" cy="${y}" rx="4" ry="10" transform="rotate(${a} ${x} ${y})" fill="${a > 0 ? pine : '#81ac76'}"/>`

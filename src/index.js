@@ -105,9 +105,11 @@ export function createScene(input) {
 export function render(input, options = {}) {
   if (
     input.version === 1 &&
-    (!options.view || ['section', 'apartment', 'exploded'].includes(options.view)) &&
+    (!options.view ||
+      ['section', 'apartment', 'exploded'].includes(options.view) ||
+      (options.style === 'fresco' && options.view === 'cutaway')) &&
     (!options.style ||
-      ['siteframe', 'graphite', 'blueprint', 'sandstone'].includes(options.style)) &&
+      ['siteframe', 'graphite', 'blueprint', 'sandstone', 'fresco'].includes(options.style)) &&
     !options.overlays
   )
     return illustrate(input, options)
@@ -209,11 +211,12 @@ function siteProjector(c, map) {
       const markup = scene.paint ? scene.paint(pen) : scene.svg
       const { w, h } = scene
       const bg = pen?.paper ?? '#ffffff'
-      const artwork = pen
-        ? pen.defs +
-          (o.transparent ? '' : pen.paperGrid) +
-          (exterior || usePhysical ? markup : pen.legacy(markup))
-        : markup
+      const artwork =
+        pen && !scene.painted
+          ? pen.defs +
+            (o.transparent ? '' : pen.paperGrid) +
+            (exterior || usePhysical ? markup : pen.legacy(markup))
+          : markup
       const body = artwork.replace(
         /(\bid="|href="#|url\(#)([a-zA-Z0-9_-]+)/g,
         (_, k, id) => k + o.prefix + '-' + id,

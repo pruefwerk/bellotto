@@ -13,6 +13,11 @@ for (const [i, type] of catalog.types.entries()) {
   writeFileSync('examples/' + type + '.json', JSON.stringify(b, null, 2))
   for (const view of catalog.views) writeDrawing(type + '-' + view + '.svg', render(b, { view }))
 }
+writeDrawing(
+  'fresco.svg',
+  render({ ...building(), roof: 'gabled' }, { style: 'fresco', view: 'cutaway' }),
+)
+writeDrawing('fresco-section.svg', render(building(), { style: 'fresco', view: 'section' }))
 const suite = catalog.styles.map((style, i) => render(building(catalog.types[i]), { style }))
 suite.forEach((s, i) => writeDrawing(catalog.styles[i] + '.svg', s))
 import { demo } from '../src/demo.js'
@@ -89,6 +94,12 @@ for (const name of [
   'tint',
   'finishes',
   'drawing',
+  'frescoGarden',
+  'frescoProjection',
+  'frescoFurniture',
+  'frescoRooms',
+  'fresco',
+  'frescoSection',
   'illustration',
   'polygon',
   'regions',
@@ -165,6 +176,12 @@ const gallery = [
   'tint',
   'finishes',
   'drawing',
+  'frescoGarden',
+  'frescoProjection',
+  'frescoFurniture',
+  'frescoRooms',
+  'fresco',
+  'frescoSection',
   'illustration',
 ]
 const galleryLib =

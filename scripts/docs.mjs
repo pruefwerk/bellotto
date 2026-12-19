@@ -118,7 +118,11 @@ function reference(heading, resources = '') {
   })
 }
 
+// Inline GitHub's mark so the guide and API reference also work offline.
+// https://github.githubassets.com/favicons/favicon.svg
+const repository = `<a class="repository" href="https://github.com/pruefwerk/bellotto" aria-label="Bellotto on GitHub" title="Bellotto on GitHub">${text('docs/github.svg')}</a>`
 const parts = {
+  REPOSITORY: repository,
   STYLE: style,
   LICENSE: esc(license),
   ART: art,
@@ -133,6 +137,7 @@ mkdirSync('dist/api', { recursive: true })
 write(
   'dist/api/index.html',
   renderTemplate('docs/api.html', {
+    REPOSITORY: repository,
     STYLE: style,
     REFERENCE: reference(
       '<h1>API reference</h1>',
